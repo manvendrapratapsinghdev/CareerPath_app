@@ -79,9 +79,75 @@
     "agent_notes": {
       "type": "array",
       "items": {"type": "string", "minLength": 1}
+    },
+    "course_fees": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/courseFee"}
+    },
+    "institute_fees": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/instituteFee"}
     }
   },
   "$defs": {
+    "courseFee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "course_id",
+        "academic_year",
+        "fee_type",
+        "amount_inr",
+        "per",
+        "category",
+        "seat_type",
+        "source_url",
+        "source_kind",
+        "notes"
+      ],
+      "properties": {
+        "course_id": {"type": "string", "minLength": 1},
+        "academic_year": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+        "fee_type": {
+          "enum": ["tuition", "programme_total", "admission", "exam", "other"]
+        },
+        "amount_inr": {"type": "integer", "minimum": 0},
+        "per": {"enum": ["year", "semester", "programme"]},
+        "category": {
+          "enum": [
+            "all", "general", "obc", "sc", "st", "ews", "pwd", "management", "nri"
+          ]
+        },
+        "seat_type": {"type": "string"},
+        "source_url": {"type": "string", "pattern": "^https?://"},
+        "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
+    "instituteFee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "academic_year",
+        "fee_type",
+        "amount_inr",
+        "per",
+        "source_url",
+        "source_kind",
+        "notes"
+      ],
+      "properties": {
+        "academic_year": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+        "fee_type": {
+          "enum": ["hostel", "mess", "caution_deposit", "admission", "other"]
+        },
+        "amount_inr": {"type": "integer", "minimum": 0},
+        "per": {"enum": ["month", "semester", "year", "one_time"]},
+        "source_url": {"type": "string", "pattern": "^https?://"},
+        "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
+        "notes": {"type": ["string", "null"]}
+      }
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,

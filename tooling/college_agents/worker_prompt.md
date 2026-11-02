@@ -53,6 +53,25 @@ Research rules:
     error occurs, curl --insecure may be used for public GET requests after
     confirming the requested hostname is the expected official/search domain.
     Note this fallback in agent_notes. Never send credentials or private data.
+13. Fees. Record a fee only when an official fee page, an official fee PDF,
+    or a regulator / state fee-committee notification states the amount
+    explicitly. Put course fees in course_fees (course_id must be one of this
+    result's courses) and hostel, mess and deposit fees in institute_fees.
+    - Never estimate, average, convert, round, or infer a fee. A fee shown only
+      as an approximate figure or a range is skipped; say so in agent_notes.
+    - Every row needs academic_year (YYYY-YY, the year the source states),
+      amount_inr (integer rupees), per, and source_url (the exact page or PDF
+      that states it). source_kind is institute for the institution's own
+      site, regulator for a national regulator, state_fee_committee for a
+      state fee committee.
+    - Use category "all" when the fee is not split. Add one row per category
+      (general, obc, sc, st, ews, pwd, management, nri) only when the source
+      lists them separately.
+    - Fees must not come from Shiksha, Careers360, Collegedunia, CollegeDekho,
+      GetMyUni, Wikipedia or any other aggregator. If no official fee is
+      published, leave course_fees and institute_fees empty; that is a valid
+      result. Do not download a separate brochure per programme just to find
+      fees (rule 7); use central fee pages and notices.
 
 Outcome rules:
 

@@ -61,6 +61,10 @@ def normalize_agent_result(
                 mapping["career_breadcrumb"] = node["breadcrumb"]
         if course.get("career_path_mappings"):
             course["mapping_gap"] = None
+    for fee in result.get("course_fees", []):
+        course_id = fee.get("course_id")
+        if isinstance(course_id, str) and not course_id.startswith(prefix):
+            fee["course_id"] = f"{prefix}{course_id}"
     if result.get("verification_outcome") == "verified":
         verified_prerequisites = (
             result.get("website_verification_status") == "verified"
@@ -215,6 +219,57 @@ def load_career_nodes(
             current_id = current["parent_id"]
         node["breadcrumb"] = " > ".join(reversed(names))
     return nodes
+
+
+# Aggregators are never fee sources (worker_prompt.md rule 4, docs/plans/DATA_EXPANSION_PLAN.md).
+AGGREGATOR_DOMAINS = frozenset({
+    "shiksha.com", "careers360.com", "collegedunia.com", "collegedekho.com",
+    "getmyuni.com", "wikipedia.org", "youtube.com", "facebook.com",
+})
+
+
+def validate_fees(
+    result: dict[str, Any],
+    course_ids: set[str],
+    domains: set[str],
+) -> list[str]:
+    """Rules for the optional course_fees / institute_fees arrays.
+
+    Schema validation has already checked each fee's shape; this checks what a
+    schema cannot: the fee names a course of this result, is not repeated,
+    and cites a source that is allowed for its kind.
+    """
+    errors: list[str] = []
+
+    def check_source(label: str, fee: dict[str, Any]) -> None:
+        url = fee["source_url"]
+        host = normalized_hostname(url)
+        if any(host == bad or host.endswith(f".{bad}") for bad in AGGREGATOR_DOMAINS):
+            errors.append(f"{label}: aggregator source is not allowed: {url}")
+        elif fee["source_kind"] == "institute" and domains and not is_official_url(url, domains):
+            errors.append(f"{label}: institute fee source is outside official domains: {url}")
+
+    seen: set[tuple[str, ...]] = set()
+    for fee in result.get("course_fees", []):
+        label = f"fee for {fee['course_id']}"
+        if fee["course_id"] not in course_ids:
+            errors.append(f"{label}: unknown course_id")
+        key = (fee["course_id"], fee["academic_year"], fee["fee_type"],
+               fee["category"], fee["seat_type"])
+        if key in seen:
+            errors.append(f"{label}: duplicate fee {key[1:]}")
+        seen.add(key)
+        check_source(label, fee)
+
+    seen_institute: set[tuple[str, ...]] = set()
+    for fee in result.get("institute_fees", []):
+        label = f"institute fee {fee['fee_type']}"
+        key = (fee["academic_year"], fee["fee_type"])
+        if key in seen_institute:
+            errors.append(f"{label}: duplicate fee {key}")
+        seen_institute.add(key)
+        check_source(label, fee)
+    return errors
 
 
 def validate_agent_result(
@@ -419,4 +474,5 @@ def validate_agent_result(
                 errors.append(
                     f"{course_id}: breadcrumb mismatch for career node {node_id}"
                 )
+    errors.extend(validate_fees(result, course_ids, domains))
     return errors
