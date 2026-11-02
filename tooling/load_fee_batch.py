@@ -100,31 +100,31 @@ def load_file(db: sqlite3.Connection, payload: dict[str, Any], default_confidenc
     for fee in payload.get("course_fees", []):
         db.execute(
             "INSERT INTO course_fees (course_id, academic_year, fee_type, amount_inr, per, category, seat_type,"
-            " source_url, source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(course_id, academic_year, fee_type, category, seat_type) DO UPDATE SET"
+            " label, source_url, source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(course_id, academic_year, fee_type, category, seat_type, label) DO UPDATE SET"
             " amount_inr=excluded.amount_inr, per=excluded.per, source_url=excluded.source_url,"
             " source_kind=excluded.source_kind, verified_at=excluded.verified_at,"
             " confidence=excluded.confidence, notes=excluded.notes",
             (int(fee["course_id"]), fee["academic_year"], fee["fee_type"], fee["amount_inr"], fee["per"],
-             fee["category"], fee["seat_type"], fee["source_url"], fee["source_kind"], today,
+             fee["category"], fee["seat_type"], fee.get("label", ""), fee["source_url"], fee["source_kind"], today,
              fee.get("confidence", default_confidence), fee["notes"]))
         counts["course_fees"] += 1
     for fee in payload.get("institute_fees", []):
         db.execute(
-            "INSERT INTO institute_fees (institute_id, academic_year, fee_type, amount_inr, per, source_url,"
-            " source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(institute_id, academic_year, fee_type) DO UPDATE SET amount_inr=excluded.amount_inr,"
+            "INSERT INTO institute_fees (institute_id, academic_year, fee_type, amount_inr, per, label, source_url,"
+            " source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+            " ON CONFLICT(institute_id, academic_year, fee_type, label) DO UPDATE SET amount_inr=excluded.amount_inr,"
             " per=excluded.per, source_url=excluded.source_url, source_kind=excluded.source_kind,"
             " verified_at=excluded.verified_at, confidence=excluded.confidence, notes=excluded.notes",
             (payload["institute_id"], fee["academic_year"], fee["fee_type"], fee["amount_inr"], fee["per"],
-             fee["source_url"], fee["source_kind"], today, fee.get("confidence", default_confidence),
+             fee.get("label", ""), fee["source_url"], fee["source_kind"], today, fee.get("confidence", default_confidence),
              fee["notes"]))
         counts["institute_fees"] += 1
     return counts
 
 
 SHEET_COLUMNS = ("institute_id", "institute_name", "kind", "course_id", "course_name", "academic_year",
-                 "fee_type", "amount_inr", "per", "category", "seat_type", "source_url", "evidence")
+                 "fee_type", "label", "amount_inr", "per", "category", "seat_type", "source_url", "evidence")
 
 
 def verification_rows(db: sqlite3.Connection, payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -139,7 +139,7 @@ def verification_rows(db: sqlite3.Connection, payload: dict[str, Any]) -> list[d
                 name = found[0] if found else ""
             rows.append({"institute_id": payload["institute_id"], "institute_name": payload.get("institute_name", ""),
                          "kind": kind, "course_id": fee.get("course_id", ""), "course_name": name,
-                         **{c: fee.get(c, "") for c in ("academic_year", "fee_type", "amount_inr", "per",
+                         **{c: fee.get(c, "") for c in ("academic_year", "fee_type", "label", "amount_inr", "per",
                                                          "category", "seat_type", "source_url", "evidence")}})
     return rows
 

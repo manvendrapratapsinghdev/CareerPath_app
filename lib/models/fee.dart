@@ -28,12 +28,15 @@ class CourseFee {
   final String feeType;
   final int amountInr;
 
-  /// `year`, `semester` or `programme`.
+  /// `year`, `term`, `semester` or `programme`.
   final String per;
 
   /// `all`, `general`, `obc`, `sc`, `st`, `ews`, `pwd`, `management`, `nri`.
   final String category;
   final String seatType;
+
+  /// Tells apart several fees of one type in a year, e.g. `registration`.
+  final String label;
   final String sourceUrl;
 
   /// `institute`, `regulator` or `state_fee_committee`.
@@ -50,6 +53,7 @@ class CourseFee {
     required this.per,
     this.category = 'all',
     this.seatType = '',
+    this.label = '',
     required this.sourceUrl,
     required this.sourceKind,
     required this.verifiedAt,
@@ -65,6 +69,7 @@ class CourseFee {
     per: json['per'] as String,
     category: json['category'] as String? ?? 'all',
     seatType: json['seat_type'] as String? ?? '',
+    label: json['label'] as String? ?? '',
     sourceUrl: json['source_url'] as String? ?? '',
     sourceKind: json['source_kind'] as String? ?? 'institute',
     verifiedAt: json['verified_at'] as String? ?? '',
@@ -80,6 +85,7 @@ class CourseFee {
     'per': per,
     'category': category,
     'seat_type': seatType,
+    'label': label,
     'source_url': sourceUrl,
     'source_kind': sourceKind,
     'verified_at': verifiedAt,
@@ -88,10 +94,11 @@ class CourseFee {
   };
 
   /// `₹50,000 per year`.
-  String get label => '${formatInr(amountInr)} per $per';
+  String get amountLabel => '${formatInr(amountInr)} per $per';
 
   @override
-  String toString() => 'CourseFee($courseId, $academicYear, $feeType, $label)';
+  String toString() =>
+      'CourseFee($courseId, $academicYear, $feeType, $amountLabel)';
 }
 
 /// An official institute-level fee such as hostel or caution deposit
@@ -104,8 +111,11 @@ class InstituteFee {
   final String feeType;
   final int amountInr;
 
-  /// `month`, `semester`, `year` or `one_time`.
+  /// `month`, `term`, `semester`, `year` or `one_time`.
   final String per;
+
+  /// Tells apart several fees of one type in a year, e.g. `electricity and water`.
+  final String label;
   final String sourceUrl;
   final String sourceKind;
   final String verifiedAt;
@@ -118,6 +128,7 @@ class InstituteFee {
     required this.feeType,
     required this.amountInr,
     required this.per,
+    this.label = '',
     required this.sourceUrl,
     required this.sourceKind,
     required this.verifiedAt,
@@ -131,6 +142,7 @@ class InstituteFee {
     feeType: json['fee_type'] as String,
     amountInr: (json['amount_inr'] as num).toInt(),
     per: json['per'] as String,
+    label: json['label'] as String? ?? '',
     sourceUrl: json['source_url'] as String? ?? '',
     sourceKind: json['source_kind'] as String? ?? 'institute',
     verifiedAt: json['verified_at'] as String? ?? '',
@@ -144,6 +156,7 @@ class InstituteFee {
     'fee_type': feeType,
     'amount_inr': amountInr,
     'per': per,
+    'label': label,
     'source_url': sourceUrl,
     'source_kind': sourceKind,
     'verified_at': verifiedAt,
@@ -152,7 +165,7 @@ class InstituteFee {
   };
 
   /// `₹3,000 per month` (`one_time` reads `₹10,000 one time`).
-  String get label => per == 'one_time'
+  String get amountLabel => per == 'one_time'
       ? '${formatInr(amountInr)} one time'
       : '${formatInr(amountInr)} per $per';
 

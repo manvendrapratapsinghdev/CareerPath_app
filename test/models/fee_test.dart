@@ -26,6 +26,7 @@ void main() {
       'per': 'year',
       'category': 'sc',
       'seat_type': 'state quota',
+      'label': '',
       'source_url': 'https://example.edu/fees',
       'source_kind': 'institute',
       'verified_at': '2026-11-02',
@@ -38,7 +39,8 @@ void main() {
       expect(fee.courseId, 12);
       expect(fee.amountInr, 125000);
       expect(fee.category, 'sc');
-      expect(fee.label, '₹1,25,000 per year');
+      expect(fee.amountLabel, '₹1,25,000 per year');
+      expect(fee.label, '');
 
       expect(CourseFee.fromJson(fee.toJson()).toJson(), row);
     });
@@ -55,6 +57,17 @@ void main() {
       expect(fee.seatType, '');
       expect(fee.notes, isNull);
       expect(fee.sourceUrl, '');
+    });
+
+    test('carries a label and the term unit', () {
+      final fee = CourseFee.fromJson({
+        ...row,
+        'per': 'term',
+        'label': 'registration',
+      });
+      expect(fee.label, 'registration');
+      expect(fee.amountLabel, '₹1,25,000 per term');
+      expect(CourseFee.fromJson(fee.toJson()).label, 'registration');
     });
 
     test('accepts an amount that arrives as a double', () {
@@ -76,7 +89,7 @@ void main() {
         'verified_at': '2026-11-02',
         'confidence': 'medium',
       });
-      expect(hostel.label, '₹3,000 per month');
+      expect(hostel.amountLabel, '₹3,000 per month');
       expect(InstituteFee.fromJson(hostel.toJson()).amountInr, 3000);
 
       final deposit = InstituteFee.fromJson({
@@ -85,7 +98,17 @@ void main() {
         'amount_inr': 10000,
         'per': 'one_time',
       });
-      expect(deposit.label, '₹10,000 one time');
+      expect(deposit.amountLabel, '₹10,000 one time');
+
+      final light = InstituteFee.fromJson({
+        ...hostel.toJson(),
+        'fee_type': 'other',
+        'label': 'electricity and water',
+        'per': 'term',
+      });
+      expect(light.label, 'electricity and water');
+      expect(light.amountLabel, '₹3,000 per term');
+      expect(InstituteFee.fromJson(light.toJson()).label, light.label);
     });
   });
 }

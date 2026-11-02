@@ -134,7 +134,10 @@ void main() {
       '2025-26',
       '2024-25',
     ]);
-    expect((await service.instituteFees(10)).single.label, '₹3,000 per month');
+    expect(
+      (await service.instituteFees(10)).single.amountLabel,
+      '₹3,000 per month',
+    );
   });
 
   test('works against a DB without the fee tables', () async {

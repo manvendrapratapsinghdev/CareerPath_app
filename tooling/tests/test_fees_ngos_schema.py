@@ -85,6 +85,25 @@ class FeesNgosSchemaTest(unittest.TestCase):
         connection.execute("DELETE FROM institute_courses WHERE id = 1")
         self.assertEqual(connection.execute("SELECT COUNT(*) FROM course_fees").fetchone()[0], 0)
 
+    def test_label_tells_apart_fees_of_the_same_type_and_term_is_a_unit(self) -> None:
+        connection = _database()
+        _insert(connection, "course_fees", {**FEE, "per": "term"})
+        _insert(connection, "course_fees", {**FEE, "label": "registration"})
+        with self.assertRaises(sqlite3.IntegrityError):
+            _insert(connection, "course_fees", {**FEE, "label": "registration"})
+
+        hostel = {
+            "institute_id": 1, "academic_year": "2025-26", "fee_type": "other", "amount_inr": 2500,
+            "per": "term", "source_url": "https://example.edu/h", "source_kind": "institute",
+            "verified_at": "2026-11-02", "confidence": "high", "label": "electricity and water",
+        }
+        _insert(connection, "institute_fees", hostel)
+        _insert(connection, "institute_fees", {**hostel, "label": "mess deposit", "amount_inr": 9000})
+        with self.assertRaises(sqlite3.IntegrityError):
+            _insert(connection, "institute_fees", hostel)
+        with self.assertRaises(sqlite3.IntegrityError):
+            _insert(connection, "institute_fees", {**hostel, "per": "decade", "label": "x"})
+
     def test_institute_fee_rules(self) -> None:
         connection = _database()
         row = {

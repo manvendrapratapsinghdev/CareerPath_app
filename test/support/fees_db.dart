@@ -9,12 +9,13 @@ const feesSchema = [
   'CREATE TABLE course_fees (id INTEGER PRIMARY KEY AUTOINCREMENT, '
       'course_id INTEGER, academic_year TEXT, fee_type TEXT, amount_inr INTEGER, '
       "per TEXT, category TEXT DEFAULT 'all', seat_type TEXT DEFAULT '', "
+      "label TEXT DEFAULT '', "
       'source_url TEXT, source_kind TEXT, verified_at TEXT, confidence TEXT, '
       'notes TEXT)',
   'CREATE TABLE institute_fees (id INTEGER PRIMARY KEY AUTOINCREMENT, '
       'institute_id INTEGER, academic_year TEXT, fee_type TEXT, '
-      'amount_inr INTEGER, per TEXT, source_url TEXT, source_kind TEXT, '
-      'verified_at TEXT, confidence TEXT, notes TEXT)',
+      "amount_inr INTEGER, per TEXT, label TEXT DEFAULT '', source_url TEXT, "
+      'source_kind TEXT, verified_at TEXT, confidence TEXT, notes TEXT)',
   'CREATE TABLE ngos (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT, '
       'name TEXT, kind TEXT, registration_id TEXT, website TEXT, states TEXT, '
       'description TEXT, source_url TEXT, verified_at TEXT, confidence TEXT)',

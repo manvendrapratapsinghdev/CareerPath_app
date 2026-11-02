@@ -111,6 +111,18 @@ class LoadFeeBatchTest(unittest.TestCase):
                 self.assertIn("bad.json", str(caught.exception))
                 self.assertEqual(self._counts(), (-1, -1), "the good file must not be loaded either")
 
+    def test_labelled_fees_of_one_type_load_side_by_side(self) -> None:
+        other = {**self.hostel, "fee_type": "other", "per": "term"}
+        fees = [{**other, "label": "electricity and water", "amount_inr": 2500},
+                {**other, "label": "mess deposit", "amount_inr": 9000, "evidence": "mess deposit 9000"}]
+        sheet = self.root / "sheet.csv"
+        load_batch([self._file(self._payload(institute_fees=fees))], self.db_path, write=True, sheet=sheet)
+        db = sqlite3.connect(self.db_path)
+        self.assertEqual(db.execute("select label, amount_inr from institute_fees order by amount_inr").fetchall(),
+                         [("electricity and water", 2500), ("mess deposit", 9000)])
+        with sheet.open(newline="", encoding="utf-8") as handle:
+            self.assertIn("mess deposit", [r["label"] for r in csv.DictReader(handle)])
+
     def test_unknown_institute_and_duplicates_are_reported(self) -> None:
         db = sqlite3.connect(self.db_path)
         self.assertEqual(validate_file(db, self._payload(institute_id=-5)), ["unknown institute_id -5"])

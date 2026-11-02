@@ -140,6 +140,16 @@ class ValidateFeesTest(unittest.TestCase):
         fee = {**COURSE_FEE, "source_url": "https://shiksha.com./x", "source_kind": "regulator"}
         self.assertTrue(any("aggregator" in e for e in self._errors(course_fees=[fee])))
 
+    def test_label_separates_fees_of_one_type_and_term_is_a_valid_unit(self) -> None:
+        deposit = {**INSTITUTE_FEE, "fee_type": "other", "per": "one_time"}
+        labelled = [{**deposit, "label": "electricity"}, {**deposit, "label": "mess deposit"}]
+        self.assertEqual(self._errors(institute_fees=labelled), [])
+        self.assertTrue(any("duplicate" in e for e in self._errors(institute_fees=[deposit, deposit])))
+        self.assertTrue(any("duplicate" in e for e in self._errors(institute_fees=[labelled[0], labelled[0]])))
+        term = {**COURSE_FEE, "per": "term", "label": "tuition (first year)"}
+        self.assertEqual(list(_validator("courseFee").iter_errors(term)), [])
+        self.assertEqual(list(_validator("instituteFee").iter_errors({**INSTITUTE_FEE, "per": "term"})), [])
+
     def test_academic_year_must_be_consecutive(self) -> None:
         for year in ("2025-24", "2025-99", "2025-25"):
             with self.subTest(year=year):

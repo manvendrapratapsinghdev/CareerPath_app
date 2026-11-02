@@ -112,13 +112,14 @@
           "enum": ["tuition", "programme_total", "admission", "exam", "other"]
         },
         "amount_inr": {"type": "integer", "minimum": 0},
-        "per": {"enum": ["year", "semester", "programme"]},
+        "per": {"enum": ["year", "term", "semester", "programme"]},
         "category": {
           "enum": [
             "all", "general", "obc", "sc", "st", "ews", "pwd", "management", "nri"
           ]
         },
         "seat_type": {"type": "string"},
+        "label": {"type": "string"},
         "source_url": {"type": "string", "pattern": "^https?://[^\\\\@\\s]+$"},
         "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
         "notes": {"type": ["string", "null"]}
@@ -142,7 +143,8 @@
           "enum": ["hostel", "mess", "caution_deposit", "admission", "other"]
         },
         "amount_inr": {"type": "integer", "minimum": 0},
-        "per": {"enum": ["month", "semester", "year", "one_time"]},
+        "per": {"enum": ["month", "term", "semester", "year", "one_time"]},
+        "label": {"type": "string"},
         "source_url": {"type": "string", "pattern": "^https?://[^\\\\@\\s]+$"},
         "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
         "notes": {"type": ["string", "null"]}

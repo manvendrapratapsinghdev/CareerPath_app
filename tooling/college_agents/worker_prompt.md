@@ -64,6 +64,14 @@ Research rules:
       that states it). source_kind is institute for the institution's own
       site, regulator for a national regulator, state_fee_committee for a
       state fee committee.
+    - per is year, term, semester or programme (use term for a trimester or
+      "term" system such as an IIM's; never relabel a term as a semester).
+      When one fee type appears more than once for the same year (for example
+      two different deposits), give each row a short label such as
+      "electricity and water" so they can be told apart.
+    - academic_year must be stated by the source, or be the start year of the
+      batch the source explicitly names (say so in notes). Never infer it
+      from instalment dates or guess it.
     - Use category "all" when the fee is not split. Add one row per category
       (general, obc, sc, st, ews, pwd, management, nri) only when the source
       lists them separately.

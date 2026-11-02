@@ -286,7 +286,7 @@ def validate_fees(
         if fee["course_id"] not in course_ids:
             errors.append(f"{label}: unknown course_id")
         key = (fee["course_id"], fee["academic_year"], fee["fee_type"],
-               fee["category"], fee["seat_type"])
+               fee["category"], fee["seat_type"], fee.get("label", ""))
         if key in seen:
             errors.append(f"{label}: duplicate fee {key[1:]}")
         seen.add(key)
@@ -296,7 +296,7 @@ def validate_fees(
     seen_institute: set[tuple[str, ...]] = set()
     for fee in result.get("institute_fees", []):
         label = f"institute fee {fee['fee_type']}"
-        key = (fee["academic_year"], fee["fee_type"])
+        key = (fee["academic_year"], fee["fee_type"], fee.get("label", ""))
         if key in seen_institute:
             errors.append(f"{label}: duplicate fee {key}")
         seen_institute.add(key)

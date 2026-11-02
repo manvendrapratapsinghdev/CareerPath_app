@@ -40,16 +40,17 @@ CREATE TABLE IF NOT EXISTS course_fees (
   fee_type TEXT NOT NULL CHECK (fee_type IN
     ('tuition', 'programme_total', 'admission', 'exam', 'other')),
   amount_inr INTEGER NOT NULL CHECK (amount_inr >= 0),
-  per TEXT NOT NULL CHECK (per IN ('year', 'semester', 'programme')),
+  per TEXT NOT NULL CHECK (per IN ('year', 'term', 'semester', 'programme')),
   category TEXT NOT NULL DEFAULT 'all' CHECK (category IN
     ('all', 'general', 'obc', 'sc', 'st', 'ews', 'pwd', 'management', 'nri')),
   seat_type TEXT NOT NULL DEFAULT '',
+  label TEXT NOT NULL DEFAULT '',        -- tells apart several fees of one type, e.g. 'registration'
   source_url TEXT NOT NULL CHECK (source_url <> ''),
   source_kind TEXT NOT NULL {_SOURCE_KIND_CHECK},
   verified_at TEXT NOT NULL,
   confidence TEXT NOT NULL {_CONFIDENCE_CHECK},
   notes TEXT,
-  UNIQUE (course_id, academic_year, fee_type, category, seat_type)
+  UNIQUE (course_id, academic_year, fee_type, category, seat_type, label)
 );
 CREATE INDEX IF NOT EXISTS idx_course_fees_course ON course_fees(course_id);
 
@@ -60,13 +61,14 @@ CREATE TABLE IF NOT EXISTS institute_fees (
   fee_type TEXT NOT NULL CHECK (fee_type IN
     ('hostel', 'mess', 'caution_deposit', 'admission', 'other')),
   amount_inr INTEGER NOT NULL CHECK (amount_inr >= 0),
-  per TEXT NOT NULL CHECK (per IN ('month', 'semester', 'year', 'one_time')),
+  per TEXT NOT NULL CHECK (per IN ('month', 'term', 'semester', 'year', 'one_time')),
+  label TEXT NOT NULL DEFAULT '',        -- e.g. 'electricity and water', 'institute caution money'
   source_url TEXT NOT NULL CHECK (source_url <> ''),
   source_kind TEXT NOT NULL {_SOURCE_KIND_CHECK},
   verified_at TEXT NOT NULL,
   confidence TEXT NOT NULL {_CONFIDENCE_CHECK},
   notes TEXT,
-  UNIQUE (institute_id, academic_year, fee_type)
+  UNIQUE (institute_id, academic_year, fee_type, label)
 );
 CREATE INDEX IF NOT EXISTS idx_institute_fees_institute ON institute_fees(institute_id);
 

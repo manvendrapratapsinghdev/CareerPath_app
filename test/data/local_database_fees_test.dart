@@ -46,7 +46,7 @@ void main() {
         '2025-26 sc',
         '2024-25 all',
       ]);
-      expect(fees.first.label, '₹1,10,000 per year');
+      expect(fees.first.amountLabel, '₹1,10,000 per year');
     });
 
     test('getCourseFees is empty for a course with no fees', () async {

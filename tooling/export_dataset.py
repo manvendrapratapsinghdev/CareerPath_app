@@ -63,9 +63,9 @@ _COURSES = ("id", "source_id", "institute_id", "name", "level", "credential", "s
 _RANKINGS = ("institute_id", "system", "year", "category", "rank", "rank_band", "score", "source_url")
 _ACCREDITATIONS = ("institute_id", "body", "programme", "grade", "status", "valid_until", "source_url")
 _NODES = ("id", "slug", "stream_id", "parent_id", "name", "intro")
-_COURSE_FEES = ("id", "course_id", "academic_year", "fee_type", "amount_inr", "per", "category",
+_COURSE_FEES = ("id", "course_id", "academic_year", "fee_type", "label", "amount_inr", "per", "category",
                 "seat_type", "source_url", "source_kind", "verified_at", "confidence", "notes")
-_INSTITUTE_FEES = ("id", "institute_id", "academic_year", "fee_type", "amount_inr", "per",
+_INSTITUTE_FEES = ("id", "institute_id", "academic_year", "fee_type", "label", "amount_inr", "per",
                    "source_url", "source_kind", "verified_at", "confidence", "notes")
 _NGOS = ("id", "slug", "name", "kind", "registration_id", "website", "states", "description",
          "source_url", "verified_at", "confidence")

@@ -544,7 +544,7 @@ class LocalDatabase {
     if (!await _hasTables(const ['course_fees'])) return const [];
     final rows = await db.rawQuery(
       'SELECT * FROM course_fees WHERE course_id = ? '
-      'ORDER BY academic_year DESC, fee_type, category, seat_type',
+      'ORDER BY academic_year DESC, fee_type, label, category, seat_type',
       [courseId],
     );
     return rows.map(CourseFee.fromJson).toList(growable: false);
@@ -567,7 +567,7 @@ class LocalDatabase {
       'SELECT f.* FROM course_fees f '
       'JOIN institute_courses c ON c.id = f.course_id '
       'WHERE c.institute_id = ? $latest'
-      'ORDER BY f.course_id, f.academic_year DESC, f.fee_type, f.category',
+      'ORDER BY f.course_id, f.academic_year DESC, f.fee_type, f.label, f.category',
       [instituteId],
     );
     return rows.map(CourseFee.fromJson).toList(growable: false);
@@ -578,7 +578,7 @@ class LocalDatabase {
     if (!await _hasTables(const ['institute_fees'])) return const [];
     final rows = await db.rawQuery(
       'SELECT * FROM institute_fees WHERE institute_id = ? '
-      'ORDER BY academic_year DESC, fee_type',
+      'ORDER BY academic_year DESC, fee_type, label',
       [instituteId],
     );
     return rows.map(InstituteFee.fromJson).toList(growable: false);
