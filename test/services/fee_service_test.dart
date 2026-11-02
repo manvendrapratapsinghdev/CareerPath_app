@@ -67,6 +67,42 @@ void main() {
     expect(summary.label, '₹1,20,000 per year');
   });
 
+  test('a newer year without comparable tuition does not hide an older one', () async {
+    final localDb = await openFeesDb([
+      ...feesSchema,
+      ..._seed([
+        _fee(1, '2024-25', 'tuition', 100000, 'year', 'all'),
+        // The newest year only has a reserved-category and an admission fee.
+        _fee(1, '2025-26', 'tuition', 0, 'year', 'sc'),
+        _fee(1, '2025-26', 'admission', 5000, 'programme', 'all'),
+      ]),
+    ]);
+    addTearDown(localDb.close);
+
+    final summary = await FeeService(localDb).summaryForInstitute(10);
+    expect(summary, isNotNull);
+    expect(summary!.academicYear, '2024-25');
+    expect(summary.label, '₹1,00,000 per year');
+  });
+
+  test('zero amounts and special seat types never set the range', () async {
+    final localDb = await openFeesDb([
+      ...feesSchema,
+      ..._seed([
+        _fee(1, '2025-26', 'tuition', 0, 'year', 'all'),
+        _fee(2, '2025-26', 'tuition', 150000, 'year', 'all'),
+      ]),
+      "UPDATE course_fees SET seat_type = 'NRI quota', amount_inr = 900000 "
+          "WHERE course_id = 1",
+    ]);
+    addTearDown(localDb.close);
+
+    final summary = await FeeService(localDb).summaryForInstitute(10);
+    expect(summary!.minPerYear, 150000);
+    expect(summary.maxPerYear, 150000);
+    expect(summary.courseCount, 1);
+  });
+
   test('no comparable fee means no summary', () async {
     final localDb = await openFeesDb([
       ...feesSchema,

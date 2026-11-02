@@ -49,25 +49,37 @@ class FeeService {
   /// The yearly tuition range across an institute's courses, or null when no
   /// comparable fee is published.
   Future<FeeSummary?> summaryForInstitute(int instituteId) async {
-    final fees = await _db.getCourseFeesForInstitute(
-      instituteId,
-      latestYearOnly: true,
+    final fees = await _db.getCourseFeesForInstitute(instituteId);
+    // Comparable means: yearly tuition for general (or all) seats, with no
+    // special seat type (management/NRI quota) and a real amount. A zero is
+    // a probable parse failure, so it never sets the low end of a range.
+    final comparable = fees.where(
+      (fee) =>
+          fee.feeType == 'tuition' &&
+          fee.per == 'year' &&
+          (fee.category == 'all' || fee.category == 'general') &&
+          fee.seatType.isEmpty &&
+          fee.amountInr > 0,
     );
-    final comparable = fees
-        .where(
-          (fee) =>
-              fee.feeType == 'tuition' &&
-              fee.per == 'year' &&
-              (fee.category == 'all' || fee.category == 'general'),
-        )
-        .toList(growable: false);
-    if (comparable.isEmpty) return null;
 
-    // Courses can have different newest years; compare only the newest one.
-    final year = comparable
-        .map((fee) => fee.academicYear)
-        .reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
-    final inYear = comparable.where((fee) => fee.academicYear == year);
+    // Each course keeps its newest comparable year (a newer year that only
+    // has, say, a reserved-category fee must not hide an older tuition fee).
+    final newestPerCourse = <int, String>{};
+    for (final fee in comparable) {
+      final current = newestPerCourse[fee.courseId];
+      if (current == null || fee.academicYear.compareTo(current) > 0) {
+        newestPerCourse[fee.courseId] = fee.academicYear;
+      }
+    }
+    if (newestPerCourse.isEmpty) return null;
+
+    // Courses can end on different years; compare only the newest year.
+    final year = newestPerCourse.values.reduce(
+      (a, b) => a.compareTo(b) >= 0 ? a : b,
+    );
+    final inYear = comparable.where(
+      (fee) => fee.academicYear == year && newestPerCourse[fee.courseId] == year,
+    );
     final amounts = inYear.map((fee) => fee.amountInr);
     return FeeSummary(
       academicYear: year,

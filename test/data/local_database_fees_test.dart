@@ -125,6 +125,27 @@ void main() {
     });
   });
 
+  test('getNgos by state copes with ; separators, spacing and wildcards', () async {
+    final localDb = await openFeesDb([
+      ...feesSchema,
+      "INSERT INTO ngos (slug, name, kind, states, source_url, verified_at, "
+          "confidence) VALUES "
+          "('semi', 'Semi', 'mixed', 'Delhi; Haryana', 'u', 'd', 'high'), "
+          "('wide', 'Wide', 'mixed', 'Delhi,  Haryana', 'u', 'd', 'high'), "
+          "('mp', 'MP', 'mixed', 'Madhya Pradesh', 'u', 'd', 'high')",
+    ]);
+    addTearDown(localDb.close);
+
+    expect((await localDb.getNgos(state: 'haryana')).map((n) => n.slug), [
+      'semi',
+      'wide',
+    ]);
+    // LIKE wildcards in the argument are plain text, not patterns.
+    expect(await localDb.getNgos(state: '%'), isEmpty);
+    expect(await localDb.getNgos(state: 'm_dhya pradesh'), isEmpty);
+    expect((await localDb.getNgos(state: ' Madhya Pradesh ')).single.slug, 'mp');
+  });
+
   test('every query is empty when the tables are not in the DB', () async {
     final localDb = await openFeesDb(const []);
     addTearDown(localDb.close);

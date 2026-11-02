@@ -588,26 +588,23 @@ class LocalDatabase {
   /// NGOs that work in that state or are national (no states listed).
   Future<List<Ngo>> getNgos({String? kind, String? state}) async {
     if (!await _hasTables(const ['ngos'])) return const [];
-    final where = <String>[];
-    final args = <Object?>[];
-    if (kind != null) {
-      where.add('kind = ?');
-      args.add(kind);
-    }
-    if (state != null) {
-      where.add(
-        "(states IS NULL OR states = '' OR "
-        "(',' || REPLACE(LOWER(states), ', ', ',') || ',') LIKE ?)",
-      );
-      args.add('%,${state.trim().toLowerCase()},%');
-    }
     final rows = await db.rawQuery(
-      'SELECT * FROM ngos '
-      '${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')} '}'
+      'SELECT * FROM ngos ${kind == null ? '' : 'WHERE kind = ? '}'
       'ORDER BY name',
-      args,
+      [?kind],
     );
-    return rows.map(Ngo.fromJson).toList(growable: false);
+    final ngos = rows.map(Ngo.fromJson);
+    if (state == null) return ngos.toList(growable: false);
+    // Matched on the parsed list (comma or semicolon separated), not with
+    // LIKE, so spacing, ';' and wildcard characters in [state] cannot skew it.
+    final wanted = state.trim().toLowerCase();
+    return ngos
+        .where(
+          (ngo) =>
+              ngo.isNational ||
+              ngo.states.any((name) => name.toLowerCase() == wanted),
+        )
+        .toList(growable: false);
   }
 
   /// The programmes one NGO runs, by name.
