@@ -415,6 +415,82 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
     ]
 
 
+PERSONAL_CONTACT = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.-]+"          # e-mail address
+    r"|(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)"  # Indian mobile number
+)
+MAX_PLAUSIBLE_TUITION = 5_000_000        # INR per year; above this is a parse error until proven otherwise
+STALE_YEARS = 2                          # a fee this many academic years behind the newest is stale
+
+
+def check_fees_ngos(db: sqlite3.Connection) -> list[Finding]:
+    """Checks for the tables from tooling/fees_ngos_schema.py; empty until they exist."""
+    if not table_exists(db, "course_fees"):
+        return []
+    nonempty = "source_url not like 'http%'"
+    # Personal contact details must never be stored (organisation-level facts only).
+    contact_rows: Rows = []
+    for table, columns in (("ngos", ("name", "description", "website")),
+                           ("ngo_programmes", ("name", "eligibility", "benefit", "application_url"))):
+        for column in columns:
+            for key, value in db.execute(
+                    f"select id, {column} from {table} where {column} is not null"):
+                if PERSONAL_CONTACT.search(value):
+                    contact_rows.append((f"{table}.{column}#{key}", value[:120]))
+
+    newest_year = db.execute("select max(substr(academic_year, 1, 4)) from course_fees").fetchone()[0]
+    stale_before = f"{int(newest_year) - STALE_YEARS}" if newest_year else "0"
+    return [
+        Finding("F1", "Fees & NGOs", "high", "Fees or NGO sources that are not http(s) URLs",
+                "A number the app cannot trace to its source must not be shown.",
+                query(db, f"""select 'course_fees#' || id, source_url from course_fees where {nonempty}
+                              union all
+                              select 'institute_fees#' || id, source_url from institute_fees where {nonempty}
+                              union all
+                              select 'ngos#' || id, source_url from ngos where {nonempty}
+                              union all
+                              select 'ngo_programmes#' || id, source_url from ngo_programmes where {nonempty}""")),
+        Finding("F2", "Fees & NGOs", "high", "Personal contact details (e-mail or mobile number) in NGO text",
+                "Only organisation-level public facts may be stored; contact details are personal data.",
+                contact_rows),
+        Finding("F3", "Fees & NGOs", "medium", "Zero tuition for general/all-category seats",
+                "Usually a parse failure; a genuinely free course needs a note.",
+                query(db, """select f.id, c.name || ' [' || f.academic_year || '] ' || f.category
+                             from course_fees f join institute_courses c on c.id = f.course_id
+                             where f.fee_type = 'tuition' and f.amount_inr = 0
+                               and f.category in ('all', 'general') and ifnull(f.notes, '') = ''""")),
+        Finding("F4", "Fees & NGOs", "medium", f"Yearly tuition above INR {MAX_PLAUSIBLE_TUITION:,}",
+                "Usually a programme total or a unit error recorded as a yearly fee.",
+                query(db, f"""select f.id, c.name || ': ' || f.amount_inr || ' per year [' || f.academic_year || ']'
+                              from course_fees f join institute_courses c on c.id = f.course_id
+                              where f.fee_type = 'tuition' and f.per = 'year'
+                                and f.amount_inr > {MAX_PLAUSIBLE_TUITION}""")),
+        Finding("F5", "Fees & NGOs", "low", f"Courses whose newest fee is {STALE_YEARS}+ academic years old",
+                "A stale fee misleads; the app should show the year or hide it.",
+                query(db, f"""select course_id, 'newest fee ' || max(academic_year) from course_fees
+                              group by course_id having substr(max(academic_year), 1, 4) < '{stale_before}'""")),
+        Finding("F6", "Fees & NGOs", "medium", "NGOs with neither a registration id nor a website",
+                "Cannot be verified as a real organisation.",
+                query(db, """select id, name from ngos
+                             where registration_id is null and (website is null or website = '')""")),
+        Finding("F7", "Fees & NGOs", "low", "NGOs with no programmes",
+                "A listing the student cannot act on.",
+                query(db, """select id, name from ngos
+                             where id not in (select ngo_id from ngo_programmes)""")),
+        Finding("F8", "Fees & NGOs", "low", "Programmes linked to no career node",
+                "Never shown under a career path.",
+                query(db, """select id, name from ngo_programmes
+                             where id not in (select programme_id from ngo_programme_career_nodes)""")),
+        Finding("F9", "Fees & NGOs", "info", "Institutes with courses but no published course fee",
+                "Fee coverage gap: the app shows 'fee not listed' for these.",
+                query(db, """select i.id, i.name from institutes i
+                             where i.id in (select institute_id from institute_courses)
+                               and i.id not in (select c.institute_id from institute_courses c
+                                                join course_fees f on f.course_id = c.id)
+                             order by i.id""")),
+    ]
+
+
 def check_app_impact(db: sqlite3.Connection, lib: Path) -> list[Finding]:
     source = "\n".join(p.read_text(errors="ignore") for p in lib.rglob("*.dart")) if lib.is_dir() else ""
     unused = [t for t in tables(db) if not re.search(rf"\b{re.escape(t)}\b", source)]
@@ -486,7 +562,8 @@ def md_table(headers: list[str], rows: list[list]) -> str:
 
 def run_checks(db: sqlite3.Connection, lib: Path) -> list[Finding]:
     return (check_integrity(db) + check_structure(db) + check_coverage(db)
-            + check_quality(db) + check_taxonomy(db) + check_app_impact(db, lib))
+            + check_quality(db) + check_taxonomy(db) + check_fees_ngos(db)
+            + check_app_impact(db, lib))
 
 
 def sorted_findings(findings: list[Finding]) -> list[Finding]:

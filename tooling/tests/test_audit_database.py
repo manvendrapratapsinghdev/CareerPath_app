@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "tooling"))
 from audit_database import (  # noqa: E402
     audit, doc_counts, normalise, sha256, variant_key,
 )
+from fees_ngos_schema import apply as apply_fees_ngos  # noqa: E402
 from load_family_batch import DEFAULT_DATABASE  # noqa: E402
 
 CYRILLIC_U = "у"
@@ -89,6 +90,60 @@ class AuditTests(unittest.TestCase):
         by_id = {f.id: f for f in findings}
         self.assertEqual(by_id["I1"].rows, [])
         self.assertEqual(by_id["I2"].rows, [])
+
+
+class FeeNgoAuditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db_path = Path(self.tmp.name) / "career_path.db"
+        shutil.copyfile(DEFAULT_DATABASE, self.db_path)
+        self.out_dir = Path(self.tmp.name) / "audit"
+
+    def _seed(self) -> None:
+        db = sqlite3.connect(self.db_path)
+        db.execute("PRAGMA foreign_keys = ON")
+        apply_fees_ngos(db)
+        course = db.execute("select id from institute_courses order by id limit 1").fetchone()[0]
+        common = "verified_at, confidence"
+        db.execute(
+            f"insert into course_fees (course_id, academic_year, fee_type, amount_inr, per, source_url,"
+            f" source_kind, {common}) values (?, '2025-26', 'tuition', 0, 'year', 'https://ok.example',"
+            f" 'institute', '2026-11-02', 'high')", (course,))
+        db.execute(
+            f"insert into course_fees (course_id, academic_year, fee_type, amount_inr, per, category,"
+            f" source_url, source_kind, {common}) values (?, '2020-21', 'tuition', 6000000, 'year', 'sc',"
+            f" 'file:///fees.pdf', 'institute', '2026-11-02', 'low')", (course + 1,))
+        db.execute(
+            f"insert into ngos (slug, name, kind, description, source_url, {common}) values"
+            f" ('audit-ngo', 'Audit NGO', 'mixed', 'Write to help@audit-ngo.example or call 9876543210',"
+            f" 'https://ngodarpan.gov.in/', '2026-11-02', 'high')")
+        db.execute(
+            f"insert into ngo_programmes (ngo_id, name, type, source_url, verified_at)"
+            f" select id, 'Orphan programme', 'scholarship', 'https://ok.example', '2026-11-02'"
+            f" from ngos where slug = 'audit-ngo'")
+        db.commit()
+        db.close()
+
+    def test_flags_seeded_fee_and_ngo_defects(self) -> None:
+        self._seed()
+        findings, unchanged = audit(self.db_path, self.out_dir, DOC, LIB)
+        by_id = {f.id: f for f in findings}
+
+        self.assertTrue(unchanged)
+        self.assertTrue(any("file:///" in d for _, d in by_id["F1"].rows), "non-http source")
+        self.assertEqual([r.split("#")[0] for r, _ in by_id["F2"].rows], ["ngos.description"],
+                         "one description holds both an e-mail and a number")
+        self.assertEqual(len(by_id["F3"].rows), 1, "zero general tuition")
+        self.assertTrue(any("6000000" in d for _, d in by_id["F4"].rows), "implausible tuition")
+        self.assertTrue(any("2020-21" in d for _, d in by_id["F5"].rows), "stale fee")
+        self.assertTrue(any("Audit NGO" in d for _, d in by_id["F6"].rows), "no registration id or website")
+        self.assertEqual(by_id["F7"].rows, [])
+        self.assertTrue(any("Orphan programme" in d for _, d in by_id["F8"].rows), "no career node")
+
+    def test_fee_checks_are_skipped_when_the_tables_do_not_exist(self) -> None:
+        findings, _ = audit(self.db_path, self.out_dir, DOC, LIB)
+        self.assertFalse([f.id for f in findings if f.id.startswith("F")])
 
 
 if __name__ == "__main__":
