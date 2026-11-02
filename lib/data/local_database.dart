@@ -11,9 +11,11 @@ import '../models/institute_domain_tier.dart';
 import '../models/place_alias.dart';
 import '../models/place_record.dart';
 import '../models/district_region.dart';
+import '../models/fee.dart';
 import '../models/institute_verification.dart';
 import '../models/institution_family.dart';
 import '../models/institution_group.dart';
+import '../models/ngo.dart';
 import '../models/state_region.dart';
 import 'local_database_platform.dart';
 
@@ -532,6 +534,107 @@ class LocalDatabase {
       [instituteId],
     );
     return rows.map(InstituteAccreditation.fromJson).toList(growable: false);
+  }
+
+  // ── Fees, NGOs and scholarships ─────────────────────────────────────────
+  // Each query returns empty when its tables are not in the bundled DB yet.
+
+  /// Official fees for one course, newest academic year first.
+  Future<List<CourseFee>> getCourseFees(int courseId) async {
+    if (!await _hasTables(const ['course_fees'])) return const [];
+    final rows = await db.rawQuery(
+      'SELECT * FROM course_fees WHERE course_id = ? '
+      'ORDER BY academic_year DESC, fee_type, category, seat_type',
+      [courseId],
+    );
+    return rows.map(CourseFee.fromJson).toList(growable: false);
+  }
+
+  /// Fees for every course of an institute. With [latestYearOnly], only the
+  /// newest academic year each course has a fee for.
+  Future<List<CourseFee>> getCourseFeesForInstitute(
+    int instituteId, {
+    bool latestYearOnly = false,
+  }) async {
+    if (!await _hasTables(const ['course_fees', 'institute_courses'])) {
+      return const [];
+    }
+    final latest = latestYearOnly
+        ? 'AND f.academic_year = (SELECT MAX(academic_year) FROM course_fees '
+              'WHERE course_id = f.course_id) '
+        : '';
+    final rows = await db.rawQuery(
+      'SELECT f.* FROM course_fees f '
+      'JOIN institute_courses c ON c.id = f.course_id '
+      'WHERE c.institute_id = ? $latest'
+      'ORDER BY f.course_id, f.academic_year DESC, f.fee_type, f.category',
+      [instituteId],
+    );
+    return rows.map(CourseFee.fromJson).toList(growable: false);
+  }
+
+  /// Hostel, mess and deposit fees for one institute, newest year first.
+  Future<List<InstituteFee>> getInstituteFees(int instituteId) async {
+    if (!await _hasTables(const ['institute_fees'])) return const [];
+    final rows = await db.rawQuery(
+      'SELECT * FROM institute_fees WHERE institute_id = ? '
+      'ORDER BY academic_year DESC, fee_type',
+      [instituteId],
+    );
+    return rows.map(InstituteFee.fromJson).toList(growable: false);
+  }
+
+  /// Student-support NGOs by name. [kind] limits to one kind; [state] keeps
+  /// NGOs that work in that state or are national (no states listed).
+  Future<List<Ngo>> getNgos({String? kind, String? state}) async {
+    if (!await _hasTables(const ['ngos'])) return const [];
+    final where = <String>[];
+    final args = <Object?>[];
+    if (kind != null) {
+      where.add('kind = ?');
+      args.add(kind);
+    }
+    if (state != null) {
+      where.add(
+        "(states IS NULL OR states = '' OR "
+        "(',' || REPLACE(LOWER(states), ', ', ',') || ',') LIKE ?)",
+      );
+      args.add('%,${state.trim().toLowerCase()},%');
+    }
+    final rows = await db.rawQuery(
+      'SELECT * FROM ngos '
+      '${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')} '}'
+      'ORDER BY name',
+      args,
+    );
+    return rows.map(Ngo.fromJson).toList(growable: false);
+  }
+
+  /// The programmes one NGO runs, by name.
+  Future<List<NgoProgramme>> getNgoProgrammes(int ngoId) async {
+    if (!await _hasTables(const ['ngo_programmes'])) return const [];
+    final rows = await db.rawQuery(
+      'SELECT * FROM ngo_programmes WHERE ngo_id = ? ORDER BY name',
+      [ngoId],
+    );
+    return rows.map(NgoProgramme.fromJson).toList(growable: false);
+  }
+
+  /// Programmes linked to a career node, by name.
+  Future<List<NgoProgramme>> getNgoProgrammesForNode(int nodeId) async {
+    if (!await _hasTables(const [
+      'ngo_programmes',
+      'ngo_programme_career_nodes',
+    ])) {
+      return const [];
+    }
+    final rows = await db.rawQuery(
+      'SELECT p.* FROM ngo_programmes p '
+      'JOIN ngo_programme_career_nodes n ON n.programme_id = p.id '
+      'WHERE n.node_id = ? ORDER BY p.name',
+      [nodeId],
+    );
+    return rows.map(NgoProgramme.fromJson).toList(growable: false);
   }
 
   /// One institute's rankings for [system], newest year first. With
