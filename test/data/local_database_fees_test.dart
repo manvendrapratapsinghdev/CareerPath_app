@@ -2,31 +2,7 @@ import 'package:career_path/data/local_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// The fee and NGO tables from tooling/fees_ngos_schema.py, trimmed to the
-/// columns the queries read, plus the course table they join.
-const _schema = [
-  'CREATE TABLE institute_courses (id INTEGER PRIMARY KEY, '
-      'institute_id INTEGER, name TEXT)',
-  'CREATE TABLE course_fees (id INTEGER PRIMARY KEY AUTOINCREMENT, '
-      'course_id INTEGER, academic_year TEXT, fee_type TEXT, amount_inr INTEGER, '
-      "per TEXT, category TEXT DEFAULT 'all', seat_type TEXT DEFAULT '', "
-      'source_url TEXT, source_kind TEXT, verified_at TEXT, confidence TEXT, '
-      'notes TEXT)',
-  'CREATE TABLE institute_fees (id INTEGER PRIMARY KEY AUTOINCREMENT, '
-      'institute_id INTEGER, academic_year TEXT, fee_type TEXT, '
-      'amount_inr INTEGER, per TEXT, source_url TEXT, source_kind TEXT, '
-      'verified_at TEXT, confidence TEXT, notes TEXT)',
-  'CREATE TABLE ngos (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT, '
-      'name TEXT, kind TEXT, registration_id TEXT, website TEXT, states TEXT, '
-      'description TEXT, source_url TEXT, verified_at TEXT, confidence TEXT)',
-  'CREATE TABLE ngo_programmes (id INTEGER PRIMARY KEY AUTOINCREMENT, '
-      'ngo_id INTEGER, name TEXT, type TEXT, education_level TEXT, '
-      'eligibility TEXT, benefit TEXT, amount_inr INTEGER, '
-      'application_url TEXT, deadline_text TEXT, states TEXT, source_url TEXT, '
-      'verified_at TEXT)',
-  'CREATE TABLE ngo_programme_career_nodes (programme_id INTEGER, '
-      'node_id INTEGER, PRIMARY KEY (programme_id, node_id))',
-];
+import '../support/fees_db.dart';
 
 const _seed = [
   "INSERT INTO institute_courses VALUES (1, 10, 'B.Tech'), (2, 10, 'M.Tech'), "
@@ -54,24 +30,13 @@ const _seed = [
   'INSERT INTO ngo_programme_career_nodes VALUES (1, 100), (3, 100), (3, 200)',
 ];
 
-Future<LocalDatabase> _open(List<String> statements) async {
-  final database = await databaseFactoryFfi.openDatabase(
-    inMemoryDatabasePath,
-    options: OpenDatabaseOptions(singleInstance: false),
-  );
-  for (final sql in statements) {
-    await database.execute(sql);
-  }
-  return LocalDatabase.withDatabase(database);
-}
-
 void main() {
   setUpAll(sqfliteFfiInit);
 
   group('with the fee and NGO tables', () {
     late LocalDatabase localDb;
 
-    setUp(() async => localDb = await _open([..._schema, ..._seed]));
+    setUp(() async => localDb = await openFeesDb([...feesSchema, ..._seed]));
     tearDown(() => localDb.close());
 
     test('getCourseFees lists a course newest year first', () async {
@@ -161,7 +126,7 @@ void main() {
   });
 
   test('every query is empty when the tables are not in the DB', () async {
-    final localDb = await _open(const []);
+    final localDb = await openFeesDb(const []);
     addTearDown(localDb.close);
 
     expect(await localDb.getCourseFees(1), isEmpty);
