@@ -23,11 +23,14 @@ import csv
 import datetime
 import hashlib
 import json
+import shutil
 import sqlite3
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from audit_database import find_personal_contacts
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = REPO_ROOT / "assets/data/career_path.db"
@@ -100,10 +103,13 @@ EXPORTS: tuple[Export, ...] = (
            _select(_PROGRAMMES, "ngo_programmes p", "p.ngo_id, p.name", alias="p")
            .replace(" ORDER BY", " WHERE p.ngo_id IN (SELECT id FROM ngos WHERE confidence IN ({confidence})) ORDER BY"),
            ("ngo_programmes", "ngos"), True, "SELECT COUNT(*) FROM ngo_programmes"),
-    Export("ngo_programme_career_nodes", "Career nodes each programme helps with.",
+    Export("ngo_programme_career_nodes", "Career nodes each exported programme helps with.",
            ("programme_id", "node_id"),
-           "SELECT programme_id, node_id FROM ngo_programme_career_nodes ORDER BY programme_id, node_id",
-           ("ngo_programme_career_nodes",)),
+           "SELECT programme_id, node_id FROM ngo_programme_career_nodes "
+           "WHERE programme_id IN (SELECT id FROM ngo_programmes WHERE ngo_id IN "
+           "(SELECT id FROM ngos WHERE confidence IN ({confidence}))) ORDER BY programme_id, node_id",
+           ("ngo_programme_career_nodes", "ngo_programmes", "ngos"), True,
+           "SELECT COUNT(*) FROM ngo_programme_career_nodes"),
 )
 
 
@@ -177,6 +183,14 @@ def export_dataset(database: Path, out_dir: Path, version: str, min_confidence: 
     db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
     try:
         present = existing_tables(db)
+        if {"ngos", "ngo_programmes"} <= present:
+            contacts = find_personal_contacts(db)
+            if contacts:
+                # Organisation-level facts only: never publish a dataset that holds contact details.
+                where = ", ".join(ref for ref, _ in contacts[:10])
+                raise ValueError(f"NGO text holds personal contact details ({len(contacts)}): {where}")
+        if target.exists():  # --force: replace the export, do not overlay stale files on it
+            shutil.rmtree(target)
         confidences = allowed_confidences(min_confidence)
         marks = ", ".join("?" for _ in confidences)
         target.mkdir(parents=True, exist_ok=True)
@@ -229,7 +243,7 @@ def main() -> int:
     args = parse_args()
     try:
         manifest = export_dataset(args.database, args.out_dir, args.version, args.min_confidence, args.force)
-    except FileExistsError as error:
+    except (FileExistsError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
     for name, info in manifest["tables"].items():

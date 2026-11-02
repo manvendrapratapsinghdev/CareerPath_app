@@ -141,6 +141,64 @@ class FeeNgoAuditTests(unittest.TestCase):
         self.assertEqual(by_id["F7"].rows, [])
         self.assertTrue(any("Orphan programme" in d for _, d in by_id["F8"].rows), "no career node")
 
+    def test_contact_details_are_caught_in_common_formats_and_never_echoed(self) -> None:
+        self._seed()
+        db = sqlite3.connect(self.db_path)
+        for number in ("98765 43210", "+91 98765-43210", "011-26591234"):
+            db.execute(
+                "insert into ngo_programmes (ngo_id, name, type, eligibility, source_url, verified_at)"
+                " select id, ?, 'other', ?, 'https://ok.example', '2026-11-02' from ngos where slug = 'audit-ngo'",
+                (f"Call {number}", f"Phone {number} for details"))
+        db.commit()
+        db.close()
+
+        findings, _ = audit(self.db_path, self.out_dir, DOC, LIB)
+        f2 = {f.id: f for f in findings}["F2"]
+        refs = [ref.split("#")[0] for ref, _ in f2.rows]
+        self.assertEqual(refs.count("ngo_programmes.eligibility"), 3)
+        self.assertEqual(refs.count("ngo_programmes.name"), 3)
+        # The values must not appear in the findings or in the generated files.
+        everything = " ".join(detail for _, detail in f2.rows)
+        report = " ".join(p.read_text() for p in self.out_dir.glob("*") if p.suffix in {".md", ".csv"})
+        for secret in ("9876543210", "98765 43210", "98765-43210", "26591234", "help@audit-ngo"):
+            self.assertNotIn(secret, everything)
+            self.assertNotIn(secret, report)
+
+    def test_stale_boundary_year_format_and_url_checks(self) -> None:
+        self._seed()
+        db = sqlite3.connect(self.db_path)
+        course = db.execute("select id from institute_courses order by id limit 1").fetchone()[0]
+        ids = [r[0] for r in db.execute("select id from institute_courses where id > ? order by id limit 4", (course + 1,))]
+        columns = ("course_id, academic_year, fee_type, amount_inr, per, source_url, source_kind,"
+                   " verified_at, confidence")
+        for course_id, year in ((ids[0], "2023-24"), (ids[1], "2024-25"), (ids[2], "2025-99")):
+            db.execute(f"insert into course_fees ({columns}) values (?, ?, 'tuition', 50000, 'year',"
+                       f" 'https://ok.example', 'institute', '2026-11-02', 'high')", (course_id, year))
+        db.execute("update ngos set website = 'httpfoo' where slug = 'audit-ngo'")
+        db.execute("insert into course_fees (course_id, academic_year, fee_type, amount_inr, per, source_url,"
+                   " source_kind, verified_at, confidence) values (?, '2025-26', 'exam', 100,'year',"
+                   " 'http:garbage', 'institute', '2026-11-02', 'high')", (ids[3],))
+        db.commit()
+        db.close()
+
+        findings, _ = audit(self.db_path, self.out_dir, DOC, LIB)
+        by_id = {f.id: f for f in findings}
+        stale = {ref for ref, _ in by_id["F5"].rows}
+        self.assertIn(str(ids[0]), stale, "2023-24 is two years behind 2025-26")
+        self.assertNotIn(str(ids[1]), stale, "2024-25 is only one year behind")
+        self.assertTrue(any("2025-99" in d for _, d in by_id["F10"].rows))
+        sources = [ref for ref, _ in by_id["F1"].rows]
+        self.assertTrue(any(r.startswith("ngos.website#") for r in sources), "httpfoo is not a URL")
+        self.assertTrue(any(r.startswith("course_fees#") for r in sources), "http:garbage is not a URL")
+
+    def test_partial_schema_is_skipped_not_a_crash(self) -> None:
+        db = sqlite3.connect(self.db_path)
+        db.execute("create table course_fees (id integer primary key, academic_year text)")
+        db.commit()
+        db.close()
+        findings, _ = audit(self.db_path, self.out_dir, DOC, LIB)
+        self.assertFalse([f.id for f in findings if f.id.startswith("F")])
+
     def test_fee_checks_are_skipped_when_the_tables_do_not_exist(self) -> None:
         findings, _ = audit(self.db_path, self.out_dir, DOC, LIB)
         self.assertFalse([f.id for f in findings if f.id.startswith("F")])

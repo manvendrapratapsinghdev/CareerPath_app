@@ -115,6 +115,44 @@ class ExportDatasetTest(unittest.TestCase):
             export_dataset(self.db_path, self.out_dir, "test")
         export_dataset(self.db_path, self.out_dir, "test", force=True)
 
+    def test_link_rows_of_excluded_programmes_are_not_exported(self) -> None:
+        self._seed_fees_and_ngos()
+        db = sqlite3.connect(self.db_path)
+        node = db.execute("select id from career_nodes order by id limit 1").fetchone()[0]
+        db.execute("insert into ngo_programme_career_nodes (programme_id, node_id)"
+                   " select id, ? from ngo_programmes", (node,))
+        db.commit()
+        db.close()
+
+        manifest = export_dataset(self.db_path, self.out_dir, "test", min_confidence="medium")
+        target = self.out_dir / "career_path_test"
+        programme_ids = {row["id"] for row in _read_csv(target / "ngo_programmes.csv")}
+        links = _read_csv(target / "ngo_programme_career_nodes.csv")
+        self.assertEqual(len(links), 1)
+        self.assertEqual({row["programme_id"] for row in links}, programme_ids)
+        self.assertEqual(manifest["tables"]["ngo_programme_career_nodes"]["excluded_below_min_confidence"], 1)
+
+    def test_force_replaces_the_export_instead_of_overlaying_it(self) -> None:
+        self._seed_fees_and_ngos()
+        export_dataset(self.db_path, self.out_dir, "test")
+        stale = self.out_dir / "career_path_test" / "stale_leftover.csv"
+        stale.write_text("old\n")
+        export_dataset(self.db_path, self.out_dir, "test", force=True)
+        self.assertFalse(stale.exists())
+
+    def test_refuses_to_export_ngo_text_with_contact_details(self) -> None:
+        self._seed_fees_and_ngos()
+        db = sqlite3.connect(self.db_path)
+        db.execute("update ngos set description = 'Call 98765 43210 or mail info@ngo.example' where slug = 'good-ngo'")
+        db.commit()
+        db.close()
+
+        with self.assertRaises(ValueError) as caught:
+            export_dataset(self.db_path, self.out_dir, "test")
+        self.assertIn("ngos.description#", str(caught.exception))
+        self.assertNotIn("98765", str(caught.exception))
+        self.assertFalse((self.out_dir / "career_path_test").exists())
+
     def test_allowed_confidences(self) -> None:
         self.assertEqual(allowed_confidences("high"), ["high"])
         self.assertEqual(set(allowed_confidences("medium")), {"medium", "high"})

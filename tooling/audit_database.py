@@ -415,41 +415,82 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
     ]
 
 
-PERSONAL_CONTACT = re.compile(
-    r"[\w.+-]+@[\w-]+\.[\w.-]+"          # e-mail address
-    r"|(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)"  # Indian mobile number
+PERSONAL_CONTACT = {
+    "email": re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),
+    # Indian mobile numbers, with or without +91 and a space/dash in the middle (98765 43210).
+    "phone": re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)"),
+    # STD landlines such as 011-26591234.
+    "landline": re.compile(r"(?<!\d)0\d{2,4}[\s-]\d{6,8}(?!\d)"),
+}
+NGO_TEXT_COLUMNS = (
+    ("ngos", ("name", "description", "website", "registration_id", "states")),
+    ("ngo_programmes", ("name", "eligibility", "benefit", "application_url", "deadline_text", "states")),
 )
+
+
+def personal_contact_kind(text: str) -> str | None:
+    """Which kind of personal contact detail ('email', 'phone', 'landline') the text holds, if any."""
+    return next((kind for kind, pattern in PERSONAL_CONTACT.items() if pattern.search(text)), None)
+
+
+def redact(text: str) -> str:
+    """Replace anything that looks like a contact detail, so reports never carry one."""
+    for pattern in PERSONAL_CONTACT.values():
+        text = pattern.sub("[redacted]", text)
+    return text
+
+
+def find_personal_contacts(db: sqlite3.Connection) -> Rows:
+    """(table.column#id, kind) for NGO text that holds a contact detail. The value is never returned."""
+    found: Rows = []
+    for table, columns in NGO_TEXT_COLUMNS:
+        for column in columns:
+            for key, value in db.execute(f"select id, {column} from {table} where {column} is not null"):
+                kind = personal_contact_kind(str(value))
+                if kind:
+                    found.append((f"{table}.{column}#{key}", kind))
+    return found
+
+
 MAX_PLAUSIBLE_TUITION = 5_000_000        # INR per year; above this is a parse error until proven otherwise
 STALE_YEARS = 2                          # a fee this many academic years behind the newest is stale
 
 
 def check_fees_ngos(db: sqlite3.Connection) -> list[Finding]:
     """Checks for the tables from tooling/fees_ngos_schema.py; empty until they exist."""
-    if not table_exists(db, "course_fees"):
+    required = ("course_fees", "institute_fees", "ngos", "ngo_programmes", "ngo_programme_career_nodes")
+    if not all(table_exists(db, table) for table in required):
         return []
-    nonempty = "source_url not like 'http%'"
-    # Personal contact details must never be stored (organisation-level facts only).
-    contact_rows: Rows = []
-    for table, columns in (("ngos", ("name", "description", "website")),
-                           ("ngo_programmes", ("name", "eligibility", "benefit", "application_url"))):
-        for column in columns:
-            for key, value in db.execute(
-                    f"select id, {column} from {table} where {column} is not null"):
-                if PERSONAL_CONTACT.search(value):
-                    contact_rows.append((f"{table}.{column}#{key}", value[:120]))
+    not_http = "(%s is not null and %s <> '' and %s not like 'http://%%' and %s not like 'https://%%')"
+    bad = lambda column: not_http % ((column,) * 4)  # noqa: E731
+    # Personal contact details must never be stored (organisation-level public facts only).
+    # Only the location and kind are reported: the value itself must not reach the report files.
+    contact_rows = [(ref, f"{kind} number or address (value withheld)") for ref, kind in find_personal_contacts(db)]
+    odd_years: Rows = []
+    for table, key in (("course_fees", "id"), ("institute_fees", "id")):
+        for row_id, year in db.execute(f"select {key}, academic_year from {table}"):
+            start, end = year.split("-")
+            if (int(start) + 1) % 100 != int(end):
+                odd_years.append((f"{table}#{row_id}", f"academic_year {year} is not consecutive"))
 
     newest_year = db.execute("select max(substr(academic_year, 1, 4)) from course_fees").fetchone()[0]
-    stale_before = f"{int(newest_year) - STALE_YEARS}" if newest_year else "0"
+    # "2+ years behind": 2025-26 is newest, so 2023-24 is stale (2024-25 is not).
+    stale_before = f"{int(newest_year) - STALE_YEARS + 1}" if newest_year else "0"
     return [
         Finding("F1", "Fees & NGOs", "high", "Fees or NGO sources that are not http(s) URLs",
                 "A number the app cannot trace to its source must not be shown.",
-                query(db, f"""select 'course_fees#' || id, source_url from course_fees where {nonempty}
+                query(db, f"""select 'course_fees#' || id, source_url from course_fees where {bad('source_url')}
                               union all
-                              select 'institute_fees#' || id, source_url from institute_fees where {nonempty}
+                              select 'institute_fees#' || id, source_url from institute_fees where {bad('source_url')}
                               union all
-                              select 'ngos#' || id, source_url from ngos where {nonempty}
+                              select 'ngos#' || id, source_url from ngos where {bad('source_url')}
                               union all
-                              select 'ngo_programmes#' || id, source_url from ngo_programmes where {nonempty}""")),
+                              select 'ngos.website#' || id, website from ngos where {bad('website')}
+                              union all
+                              select 'ngo_programmes#' || id, source_url from ngo_programmes where {bad('source_url')}
+                              union all
+                              select 'ngo_programmes.application_url#' || id, application_url
+                              from ngo_programmes where {bad('application_url')}""")),
         Finding("F2", "Fees & NGOs", "high", "Personal contact details (e-mail or mobile number) in NGO text",
                 "Only organisation-level public facts may be stored; contact details are personal data.",
                 contact_rows),
@@ -481,6 +522,8 @@ def check_fees_ngos(db: sqlite3.Connection) -> list[Finding]:
                 "Never shown under a career path.",
                 query(db, """select id, name from ngo_programmes
                              where id not in (select programme_id from ngo_programme_career_nodes)""")),
+        Finding("F10", "Fees & NGOs", "medium", "Academic years that are not consecutive (e.g. 2025-99)",
+                "Breaks newest-year ordering, so the app could show the wrong year's fee.", odd_years),
         Finding("F9", "Fees & NGOs", "info", "Institutes with courses but no published course fee",
                 "Fee coverage gap: the app shows 'fee not listed' for these.",
                 query(db, """select i.id, i.name from institutes i
@@ -626,6 +669,9 @@ def audit(database: Path, out_dir: Path, doc: Path, lib: Path) -> tuple[list[Fin
     db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
     try:
         findings = run_checks(db, lib)
+        for finding in findings:
+            if finding.section == "Fees & NGOs":  # these list free text (names, descriptions)
+                finding.rows = [(redact(ref), redact(detail)) for ref, detail in finding.rows]
         drift, undocumented = reconcile(db, doc)
         profile = profile_columns(db)
         table_count = len(tables(db))
