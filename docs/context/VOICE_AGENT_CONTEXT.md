@@ -239,7 +239,7 @@ Order of construction: `SharedPreferences` → repositories/services (bookmarks,
 
 Row counts verified 2026-10-02: streams 3 · career_nodes 380 · books 1 111 · institutes 951 · job_sectors 476 ·
 institute_courses 8 376 · node_books 2 751 · node_institutes 6 204 · node_job_sectors 1 375 · course_career_nodes 9 495
-· institute_categories 409 · institute_rankings 447 · institution_groups 13 · families 114 · institute_classification
+· institute_categories 409 · institute_rankings 576 · institution_groups 13 · families 114 · institute_classification
 708 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 784 · places 100 ·
 place_aliases 3 · campuses 231 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 600.
 
@@ -394,7 +394,7 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
   Look-alike real names stay as they are: Kannur, Lovely Professional, Bhupal Nobles', Narsee Monjee, Sanskriti.
   `SearchSpellCorrector` trusts every data word as spelled.
 - **institute_categories:** ~35 distinct labels (College 92, Engineering 63, Management 63, Overall 61, Pharmacy 28, Law 23, …).
-- **institute_rankings:** 447 rows, NIRF 2025 only (incl. Research, Innovation, SDG Institutions). `rank` may be NULL with
+- **institute_rankings:** 576 rows, NIRF 2025 only (incl. Research, Innovation, SDG Institutions). `rank` may be NULL with
   `rank_band` set (e.g. IIT Goa Engineering 101-150). Batch loads replace an institute's rows for the snapshot year.
 - **Taxonomy coverage (Wave A, batches A1–A5b, done — every G1 family):** all 23 IITs + IISc (A1), all 22 IIMs (A2, incl. IIM Guwahati, added
   to the IIM Act in 2025, no NIRF rank, website NULL), all 23 AIIMS + JIPMER, PGIMER, NIMHANS (A3), the 7 IISERs,
@@ -557,6 +557,12 @@ Fakes: the controller accepts injected `client` (`GeminiLiveClient`) and `audio`
 Update this doc in the same commit when you: add/rename a voice tool or intent; change `AiProviderConfig` voice/model values;
 change any DB table/column or ship a new `career_path.db` (then also re-run `tooling/build_search_aliases.py`); add a SharedPreferences key;
 change the search pipeline in §6; move/rename a file listed in §3.
+Tables the app never queries (build-time/taxonomy work, found by `tooling/audit_database.py` 2026-11-02, none named in `lib/`):
+`taxonomy_categories` 43 · `taxonomy_category_details` 43 · `taxonomy_keyword_rules` 55 · `domain_category_map` 39 ·
+`course_category_map` 5 656 · `course_domain_category_map` 5 656 (views `v_course_taxonomy`, `v_unmapped_courses`,
+`v_institute_taxonomy`, `v_institute_profiles`) · `nirf_2025_source_records` 1 866 · `nirf_2025_institute_matches` 514 ·
+`countries` 1. `institute_accreditations` is empty, so NAAC grades never show.
+For a full integrity/coverage/quality pass run `python3 tooling/audit_database.py` (read-only; writes `research/audit/`).
 Re-verify counts with:
 ```bash
 for t in $(sqlite3 assets/data/career_path.db "select name from sqlite_master where type='table' and name not like 'sqlite_%'"); do echo "$t: $(sqlite3 assets/data/career_path.db "select count(*) from $t")"; done
