@@ -100,12 +100,54 @@ class ValidateFeesTest(unittest.TestCase):
     def test_institute_fee_must_come_from_an_official_domain(self) -> None:
         offsite = {**COURSE_FEE, "source_url": "https://other-site.org/fees"}
         self.assertTrue(any("outside official domains" in e for e in self._errors(course_fees=[offsite])))
-        # A regulator or state committee page may be on another domain.
-        regulator = {**offsite, "source_kind": "state_fee_committee"}
-        self.assertEqual(self._errors(course_fees=[regulator]), [])
         # A subdomain of the official site is official.
         sub = {**COURSE_FEE, "source_url": "https://admissions.example.edu/fees"}
         self.assertEqual(self._errors(course_fees=[sub]), [])
+        # A look-alike that merely ends with the domain text is not.
+        lookalike = {**COURSE_FEE, "source_url": "https://example.edu.evil.com/fees"}
+        self.assertTrue(self._errors(course_fees=[lookalike]))
+
+    def test_institute_fee_without_any_official_domain_is_rejected(self) -> None:
+        errors = validate_fees({"course_fees": [COURSE_FEE]}, COURSES, set())
+        self.assertTrue(any("needs an official domain" in e for e in errors))
+
+    def test_regulator_and_committee_sources_must_be_government_hosts(self) -> None:
+        for host in ("fee.gov.in", "admissions.nic.in", "www.ugc.ac.in", "nmc.org.in", "mcc.nmc.org.in",
+                     "aicte-india.org"):
+            fee = {**COURSE_FEE, "source_url": f"https://{host}/fees", "source_kind": "state_fee_committee"}
+            with self.subTest(host=host):
+                self.assertEqual(self._errors(course_fees=[fee]), [])
+        for host in ("jagranjosh.com", "notshiksha.com", "collegebatch.com", "gov.in.evil.com"):
+            fee = {**COURSE_FEE, "source_url": f"https://{host}/fees", "source_kind": "regulator"}
+            with self.subTest(host=host):
+                self.assertTrue(any("allowlist" in e or "aggregator" in e
+                                    for e in self._errors(course_fees=[fee])))
+
+    def test_url_parser_tricks_are_rejected(self) -> None:
+        tricks = [
+            "https://shiksha.com./x",                 # trailing-dot host
+            "https://shiksha.com\\@example.edu/x",    # backslash + user-info: parsers disagree on the host
+            "https://example.edu@shiksha.com/x",      # user-info
+            "https://example.edu/x y",                # whitespace
+        ]
+        for url in tricks:
+            for kind in ("institute", "regulator"):
+                fee = {**COURSE_FEE, "source_url": url, "source_kind": kind}
+                with self.subTest(url=url, kind=kind):
+                    self.assertTrue(self._errors(course_fees=[fee]))
+
+    def test_trailing_dot_aggregator_is_named_as_an_aggregator(self) -> None:
+        fee = {**COURSE_FEE, "source_url": "https://shiksha.com./x", "source_kind": "regulator"}
+        self.assertTrue(any("aggregator" in e for e in self._errors(course_fees=[fee])))
+
+    def test_academic_year_must_be_consecutive(self) -> None:
+        for year in ("2025-24", "2025-99", "2025-25"):
+            with self.subTest(year=year):
+                self.assertTrue(any("consecutive" in e for e in
+                                    self._errors(course_fees=[{**COURSE_FEE, "academic_year": year}])))
+        self.assertEqual(self._errors(course_fees=[{**COURSE_FEE, "academic_year": "1999-00"}]), [])
+        self.assertTrue(any("consecutive" in e for e in
+                            self._errors(institute_fees=[{**INSTITUTE_FEE, "academic_year": "2025-30"}])))
 
 
 class NormalizeFeesTest(unittest.TestCase):

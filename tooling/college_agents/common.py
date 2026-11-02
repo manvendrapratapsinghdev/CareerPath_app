@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -161,7 +162,7 @@ def build_prompt(
 
 
 def normalized_hostname(value: str) -> str:
-    hostname = urlparse(value).hostname or ""
+    hostname = (urlparse(value).hostname or "").rstrip(".")
     return hostname.casefold().removeprefix("www.")
 
 
@@ -228,6 +229,18 @@ AGGREGATOR_DOMAINS = frozenset({
 })
 
 
+# Regulator and state-fee-committee sources must be government or named regulator hosts.
+GOVERNMENT_SUFFIXES = (".gov.in", ".nic.in", ".ac.in", ".edu.in")
+REGULATOR_DOMAINS = frozenset({"aicte-india.org", "nmc.org.in", "bciindia.com", "councilofarchitecture.org"})
+UNSAFE_URL_CHARACTERS = re.compile(r"[\\@\s\x00-\x1f]")
+
+
+def is_government_source(host: str) -> bool:
+    return host.endswith(GOVERNMENT_SUFFIXES) or any(
+        host == domain or host.endswith(f".{domain}") for domain in REGULATOR_DOMAINS
+    )
+
+
 def validate_fees(
     result: dict[str, Any],
     course_ids: set[str],
@@ -243,11 +256,29 @@ def validate_fees(
 
     def check_source(label: str, fee: dict[str, Any]) -> None:
         url = fee["source_url"]
+        if UNSAFE_URL_CHARACTERS.search(url):
+            # Backslashes, user-info and whitespace make parsers disagree about the host.
+            errors.append(f"{label}: source URL has unsafe characters: {url!r}")
+            return
         host = normalized_hostname(url)
         if any(host == bad or host.endswith(f".{bad}") for bad in AGGREGATOR_DOMAINS):
             errors.append(f"{label}: aggregator source is not allowed: {url}")
-        elif fee["source_kind"] == "institute" and domains and not is_official_url(url, domains):
-            errors.append(f"{label}: institute fee source is outside official domains: {url}")
+        elif fee["source_kind"] == "institute":
+            if not domains:
+                errors.append(f"{label}: institute fee needs an official domain for the institution")
+            elif not is_official_url(url, domains):
+                errors.append(f"{label}: institute fee source is outside official domains: {url}")
+        elif not is_government_source(host):
+            errors.append(
+                f"{label}: {fee['source_kind']} source is not on the government allowlist "
+                f"(needs manual review): {url}"
+            )
+
+    def check_year(label: str, fee: dict[str, Any]) -> None:
+        # '2025-26': the second part must be the following year.
+        start, end = fee["academic_year"].split("-")
+        if (int(start) + 1) % 100 != int(end):
+            errors.append(f"{label}: academic_year {fee['academic_year']!r} is not consecutive")
 
     seen: set[tuple[str, ...]] = set()
     for fee in result.get("course_fees", []):
@@ -259,6 +290,7 @@ def validate_fees(
         if key in seen:
             errors.append(f"{label}: duplicate fee {key[1:]}")
         seen.add(key)
+        check_year(label, fee)
         check_source(label, fee)
 
     seen_institute: set[tuple[str, ...]] = set()
@@ -268,6 +300,7 @@ def validate_fees(
         if key in seen_institute:
             errors.append(f"{label}: duplicate fee {key}")
         seen_institute.add(key)
+        check_year(label, fee)
         check_source(label, fee)
     return errors
 

@@ -119,7 +119,7 @@
           ]
         },
         "seat_type": {"type": "string"},
-        "source_url": {"type": "string", "pattern": "^https?://"},
+        "source_url": {"type": "string", "pattern": "^https?://[^\\\\@\\s]+$"},
         "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
         "notes": {"type": ["string", "null"]}
       }
@@ -143,7 +143,7 @@
         },
         "amount_inr": {"type": "integer", "minimum": 0},
         "per": {"enum": ["month", "semester", "year", "one_time"]},
-        "source_url": {"type": "string", "pattern": "^https?://"},
+        "source_url": {"type": "string", "pattern": "^https?://[^\\\\@\\s]+$"},
         "source_kind": {"enum": ["institute", "regulator", "state_fee_committee"]},
         "notes": {"type": ["string", "null"]}
       }
