@@ -339,6 +339,14 @@ class LocalAiGroundingService {
             ? AiProviderConfig.maxNarrowedInstitutes
             : AiProviderConfig.maxGroundingInstitutes,
       );
+      // The ladder lists tiered institutes by domain. A degree or name asked
+      // for may still be offered by institutes it has no tier for, so try the
+      // course and name search before reporting a gap.
+      if (ladderListings != null &&
+          ladderListings.isEmpty &&
+          catalog.find(query, limit: 1).hits.isNotEmpty) {
+        ladderListings = null;
+      }
       if (ladderListings != null) {
         rankings = const [];
         found = (
@@ -352,6 +360,7 @@ class LocalAiGroundingService {
           place: catalog.resolvePlaceLabel(query),
           inPlace: ladderListings.length,
           levels: const <String>{},
+          unreviewedLocation: false,
         );
       } else {
         found = catalog.find(
@@ -636,6 +645,14 @@ class LocalAiGroundingService {
     InstituteCatalogService catalog,
   ) {
     final place = found.place;
+    if (place != null &&
+        found.unreviewedLocation &&
+        found.totalInstitutes > 0) {
+      return 'None of these institutes has a reviewed campus location in '
+          '${_titleCase(place)} yet. They are placed by the city in their '
+          'existing records, which has not been reviewed. Say the list may be '
+          'incomplete; do not name colleges from other places.';
+    }
     if (place == null || found.totalInstitutes > 0) return null;
     final name = _titleCase(place);
     if (found.inPlace == 0) {

@@ -81,6 +81,26 @@ class ResolvedPlace {
         stateKey == LocationService.compact(region.name);
   }
 
+  /// Stricter than [matches], for rows with no reviewed campus: a district is
+  /// matched by its stored district or city, never by the state alone (that
+  /// would place every district-less row of the state in the district).
+  bool matchesStoredText({String? city, String? district, String? state}) {
+    if (level != PlaceLevel.district) {
+      return matches(city: city, district: district, state: state);
+    }
+    final wanted = LocationService.compact(this.district);
+    if (wanted.isEmpty) return false;
+    final stateKey = LocationService.compact(state);
+    final wantedState = LocationService.compact(this.state?.name);
+    if (stateKey.isNotEmpty &&
+        wantedState.isNotEmpty &&
+        stateKey != wantedState) {
+      return false;
+    }
+    return LocationService.compact(district) == wanted ||
+        LocationService.compact(city) == wanted;
+  }
+
   bool matchesCampus(InstituteCampus campus) {
     if (level == PlaceLevel.state) {
       return campus.stateCode == state?.code ||

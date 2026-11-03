@@ -22,7 +22,9 @@ typedef InstituteMatch = ({
 /// Best [InstituteMatch]es plus how many institutes and courses matched.
 /// [place] is the state, city or district the question named, if any, and
 /// [inPlace] how many institutes are there before any subject or level
-/// filter; [levels] are the course levels asked for.
+/// filter; [levels] are the course levels asked for. [unreviewedLocation] is
+/// true when none of the hits has a mapped campus, so they were placed by the
+/// city/state text of their existing records instead.
 typedef InstituteMatches = ({
   List<InstituteMatch> hits,
   int totalInstitutes,
@@ -30,6 +32,7 @@ typedef InstituteMatches = ({
   String? place,
   int inPlace,
   Set<String> levels,
+  bool unreviewedLocation,
 });
 
 /// The UGC line on an institute card (plan §8.6): only private rows are
@@ -411,6 +414,7 @@ class InstituteCatalogService {
         place: null,
         inPlace: 0,
         levels: const {},
+        unreviewedLocation: false,
       );
     }
     final requestedState = _requestedState(tokens);
@@ -418,64 +422,86 @@ class InstituteCatalogService {
     final resolvedPlace = _locations?.resolveLoaded(query);
     final levels = CourseLevels.requested(tokens);
     final words = tokens.where((t) => !CourseLevels.isLevelWord(t)).toSet();
-    final scored = <(InstituteMatch, int, bool)>[];
+    // Words that only name the place ("Kolkata" in "colleges in Kolkata") are
+    // not a subject: an institute named after the city but stored elsewhere
+    // (IISER Kolkata, in Mohanpur) must not push out every other college.
+    final labelWords = resolvedPlace == null
+        ? const <String>{}
+        : {
+            for (final text in [
+              resolvedPlace.label,
+              resolvedPlace.district,
+              resolvedPlace.state?.name,
+            ])
+              ...RegExp(
+                r'[a-z0-9]+',
+              ).allMatches((text ?? '').toLowerCase()).map((m) => m.group(0)!),
+          };
+    final placeWords = resolvedPlace == null
+        ? const <String>{}
+        : {
+            for (final word in words)
+              if (labelWords.contains(word) ||
+                  _stateAliases.containsKey(word) ||
+                  _multiWordStates.any(
+                    (state) => state.$1 == word || state.$2 == word,
+                  ) ||
+                  _locations?.resolveLoaded(word) != null)
+                word,
+          };
+    final subjectWords = words.difference(placeWords);
+    bool storedInPlace(InstituteRecord record) =>
+        record.campuses.isEmpty &&
+        resolvedPlace!.matchesStoredText(
+          city: record.institute.city,
+          district: record.institute.district,
+          state: record.institute.state,
+        );
+    var scored = <(InstituteMatch, int, bool)>[];
     var inPlace = 0;
-    for (final record in records) {
-      final matchesPlace = resolvedPlace == null
-          ? _isIn(record, requestedState, requestedPlaces)
-          : _locations!.matchesRecord(resolvedPlace, record);
-      if (!matchesPlace) continue;
-      final (:name, :place, state: _) = _searchText(record);
-      inPlace++;
-      final atLevel = levels.isEmpty
-          ? record.courses
-          : record.courses
-                .where(
-                  (c) => CourseLevels.ofCourse(c.level).any(levels.contains),
-                )
-                .toList(growable: false);
-      if (levels.isNotEmpty && atLevel.isEmpty) continue;
-      final matched = <InstituteCourse>[];
-      // A requested state that matched already confirms relevance, even when
-      // the query used an abbreviation ("UP") that never appears in the
-      // stored place text.
-      var score = requestedState != null ? 6 : 0;
-      var allWordsFound = words.isNotEmpty;
-      var subjectFound = false;
-      for (final token in words) {
-        final hits = atLevel.where((c) => _hasWord(_courseText(c), token));
-        for (final course in hits) {
-          if (!matched.contains(course)) matched.add(course);
-        }
-        if (_hasWord(name, token)) {
-          score += 10;
-          // "Delhi" in "Delhi School of Economics" is the place, not a
-          // subject such as "engineering".
-          if (!_hasWord(place, token)) subjectFound = true;
-        } else if (_hasWord(place, token)) {
-          score += 6;
-        } else if (hits.isNotEmpty) {
-          score += 2;
-          subjectFound = true;
-        } else {
-          allWordsFound = false;
-        }
+    var usedLegacy = false;
+    // Mapped campuses are the reviewed place data, so they decide first. Only
+    // 231 of the 951 institutes have one; when none is in the place named, the
+    // city/state text of the existing records is used rather than reporting
+    // that CareerPath has nothing there.
+    for (final useLegacy in const [false, true]) {
+      if (useLegacy && (resolvedPlace == null || inPlace > 0)) break;
+      scored = <(InstituteMatch, int, bool)>[];
+      inPlace = 0;
+      usedLegacy = useLegacy;
+      for (final record in records) {
+        final matchesPlace = resolvedPlace == null
+            ? _isIn(record, requestedState, requestedPlaces)
+            : useLegacy
+            ? storedInPlace(record)
+            : _locations!.matchesRecord(resolvedPlace, record) ||
+                  // Where only some institutes have a campus record (UP, RJ,
+                  // MP), one the student named by a word of its name is still
+                  // theirs to find: "IIT Kanpur" has none.
+                  (storedInPlace(record) &&
+                      subjectWords.any(
+                        (word) => _hasWord(_searchText(record).name, word),
+                      ));
+        if (!matchesPlace) continue;
+        inPlace++;
+        _scoreRecord(
+          record,
+          scored: scored,
+          words: words,
+          placeWords: placeWords,
+          levels: levels,
+          requestedState: requestedState,
+        );
       }
-      // Every word found, some only in a course ("B.Pharm colleges"): the
-      // institute offers what was asked for.
-      if (allWordsFound && matched.isNotEmpty) score += 4;
-      if (score < 6) continue;
-      final courses = matched.isNotEmpty
-          ? matched
-          : levels.isNotEmpty
-          ? atLevel
-          : const <InstituteCourse>[];
-      scored.add(((record: record, courses: courses), score, subjectFound));
     }
     // With a place named, every college there scores; once some also match
     // the subject ("engineering colleges in Maharashtra"), the rest go.
     if (scored.any((entry) => entry.$3)) {
       scored.removeWhere((entry) => !entry.$3);
+    } else if (usedLegacy && subjectWords.isNotEmpty) {
+      // Stored city text says where an institute is, not what it teaches, so
+      // a subject nobody matched ("B.Tech" in Maharashtra) lists nothing.
+      scored.clear();
     }
     scored.sort((a, b) {
       final order = b.$2.compareTo(a.$2);
@@ -506,7 +532,74 @@ class InstituteCatalogService {
           ? inPlace
           : 0,
       levels: levels,
+      unreviewedLocation:
+          resolvedPlace != null &&
+          scored.isNotEmpty &&
+          scored.every((entry) => entry.$1.record.campuses.isEmpty),
     );
+  }
+
+  /// Scores one institute already known to be in the place asked for and, when
+  /// it matches the words and levels, adds it to [scored].
+  void _scoreRecord(
+    InstituteRecord record, {
+    required List<(InstituteMatch, int, bool)> scored,
+    required Set<String> words,
+    required Set<String> placeWords,
+    required Set<String> levels,
+    required String? requestedState,
+  }) {
+    final (:name, :place, state: _) = _searchText(record);
+    {
+      final atLevel = levels.isEmpty
+          ? record.courses
+          : record.courses
+                .where(
+                  (c) => CourseLevels.ofCourse(c.level).any(levels.contains),
+                )
+                .toList(growable: false);
+      if (levels.isNotEmpty && atLevel.isEmpty) return;
+      final matched = <InstituteCourse>[];
+      // A requested state that matched already confirms relevance, even when
+      // the query used an abbreviation ("UP") that never appears in the
+      // stored place text.
+      var score = requestedState != null ? 6 : 0;
+      var allWordsFound = words.isNotEmpty;
+      var subjectFound = false;
+      for (final token in words) {
+        final hits = atLevel.where((c) => _hasWord(_courseText(c), token));
+        for (final course in hits) {
+          if (!matched.contains(course)) matched.add(course);
+        }
+        if (_hasWord(name, token)) {
+          score += 10;
+          // "Delhi" in "Delhi School of Economics" is the place, not a
+          // subject such as "engineering".
+          if (!_hasWord(place, token) && !placeWords.contains(token)) {
+            subjectFound = true;
+          }
+        } else if (_hasWord(place, token) || placeWords.contains(token)) {
+          // A place word is met by the record having matched the place, even
+          // when it is stored under another spelling (Calcutta, Bombay).
+          score += 6;
+        } else if (hits.isNotEmpty) {
+          score += 2;
+          subjectFound = true;
+        } else {
+          allWordsFound = false;
+        }
+      }
+      // Every word found, some only in a course ("B.Pharm colleges"): the
+      // institute offers what was asked for.
+      if (allWordsFound && matched.isNotEmpty) score += 4;
+      if (score < 6) return;
+      final courses = matched.isNotEmpty
+          ? matched
+          : levels.isNotEmpty
+          ? atLevel
+          : const <InstituteCourse>[];
+      scored.add(((record: record, courses: courses), score, subjectFound));
+    }
   }
 
   /// Ids of the institutes in the state, city or district [query] names;
@@ -1004,6 +1097,9 @@ class InstituteCatalogService {
         'Mapped campus locations: ${record.campuses.map((campus) => '${campus.placeName}, ${campus.stateName}').toSet().join('; ')}',
       if (record.campuses.any(_hasUnverifiedLocation))
         'Location provenance: mapped from existing institute records; not independently verified',
+      if (record.campuses.isEmpty && institute.city?.trim().isNotEmpty == true)
+        'Listed location (from the existing institute record, not reviewed): '
+            '${[institute.city!.trim(), if (institute.state?.trim().isNotEmpty == true) institute.state!.trim()].join(', ')}',
       if (institute.website?.isNotEmpty == true)
         'Website: ${institute.website}',
       if (institute.description?.trim().isNotEmpty == true)
