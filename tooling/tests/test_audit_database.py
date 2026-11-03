@@ -91,6 +91,45 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(by_id["I1"].rows, [])
         self.assertEqual(by_id["I2"].rows, [])
 
+    def test_unmapped_courses_are_split_by_whether_a_reason_is_recorded(self) -> None:
+        db = sqlite3.connect(self.db_path)
+        institute_id = db.execute("select id from institutes order by id limit 1").fetchone()[0]
+        for slug, gap in (("audit-no-reason", None), ("audit-blank-reason", "  "),
+                          ("audit-with-reason", "No library science node exists.")):
+            db.execute(
+                "insert into institute_courses (source_id, institute_id, name, level, official_course_url, "
+                "verification_status, mapping_gap) values (?, ?, ?, 'UG', 'https://example.edu', 'verified', ?)",
+                (slug, institute_id, slug, gap))
+        db.commit()
+        db.close()
+        by_id = {f.id: f for f in self._run()[0]}
+        unexplained = " ".join(d for _, d in by_id["T9"].rows)
+        explained = " ".join(d for _, d in by_id["T12"].rows)
+        self.assertIn("audit-no-reason", unexplained)
+        self.assertIn("audit-blank-reason", unexplained, "a blank reason is no reason")
+        self.assertNotIn("audit-with-reason", unexplained)
+        self.assertIn("audit-with-reason | No library science node exists.", explained)
+        self.assertNotIn("audit-no-reason", explained)
+        self.assertEqual(by_id["T12"].severity, "info")
+
+    def test_no_state_is_flagged_unless_the_city_is_a_placeholder(self) -> None:
+        db = sqlite3.connect(self.db_path)
+        db.executemany("insert into institutes (name, city, state) values (?, ?, NULL)", [
+            ("Audit Chain Various", "Various"), ("Audit Online Provider", "Online"),
+            ("Audit Real Town College", "Jaipur"), ("Audit No City College", None),
+        ])
+        db.commit()
+        db.close()
+        by_id = {f.id: f for f in self._run()[0]}
+        flagged = " ".join(d for _, d in by_id["C8"].rows)
+        self.assertIn("Audit Real Town College", flagged)
+        self.assertIn("Audit No City College", flagged)
+        self.assertNotIn("Audit Chain Various", flagged)
+        self.assertNotIn("Audit Online Provider", flagged)
+        placeholders = " ".join(d for _, d in by_id["Q8"].rows)
+        self.assertIn("Audit Chain Various", placeholders, "Q8 still lists the placeholder cities")
+        self.assertIn("Audit Online Provider", placeholders)
+
 
 class FeeNgoAuditTests(unittest.TestCase):
     def setUp(self) -> None:

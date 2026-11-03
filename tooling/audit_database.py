@@ -37,6 +37,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_ROWS = 8        # rows shown per finding in the markdown report
 CSV_ROW_CAP = 300      # rows written per finding to findings.csv
 SEVERITY_ORDER = ["high", "medium", "low", "info"]
+# A city that means "several places" or "online", not a location (Q8 lists these rows).
+PLACEHOLDER_CITY = "(lower(city) in ('various','online','multiple','n/a','na','-') or lower(city) like 'various%')"
 
 Rows = list[tuple[str, str]]
 
@@ -212,12 +214,14 @@ def check_coverage(db: sqlite3.Connection) -> list[Finding]:
                              where state is not null and state <> ''
                                and id not in (select institute_id from campuses) order by state, id""")),
         Finding("C8", "Coverage", "medium", "Institutes with no state (national family records excluded)",
-                "Excluded from every state filter. Multi-state chains and online providers belong here.",
-                query(db, """select id, name || ' [city=' || ifnull(city,'NULL') || ']' from institutes i
-                             where (state is null or state = '')
-                               and not exists (select 1 from institute_classification c
-                                               where c.institute_id = i.id and c.is_family_record = 1)
-                             order by id""")),
+                "Excluded from every state filter. A chain or online provider with a placeholder city "
+                "('Various', 'Online') has no single state by design and is left out (Q8 lists it).",
+                query(db, f"""select id, name || ' [city=' || ifnull(city,'NULL') || ']' from institutes i
+                              where (state is null or state = '')
+                                and not ifnull({PLACEHOLDER_CITY}, 0)
+                                and not exists (select 1 from institute_classification c
+                                                where c.institute_id = i.id and c.is_family_record = 1)
+                              order by id""")),
         Finding("C9", "Coverage", "info", "States/UTs with no institute",
                 "The state picker offers a place with nothing in it.",
                 query(db, """select code, name from states
@@ -314,9 +318,8 @@ def check_quality(db: sqlite3.Connection) -> list[Finding]:
                 "Breaks exact matching and sorting.", space_rows),
         Finding("Q8", "Quality", "low", "Institute city is a placeholder ('Various', 'Online', 'Multiple')",
                 "Cannot be placed on a map, campus or city filter.",
-                query(db, """select id, name || ' [city=' || city || ']' from institutes
-                             where lower(city) in ('various','online','multiple','n/a','na','-')
-                                or lower(city) like 'various%' order by id""")),
+                query(db, f"""select id, name || ' [city=' || city || ']' from institutes
+                              where {PLACEHOLDER_CITY} order by id""")),
     ]
     return out
 
@@ -399,7 +402,14 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
         Finding("T9", "Taxonomy", "medium", "Courses with no career-node mapping",
                 "Course never appears under a career path.",
                 query(db, """select id, name || ' [institute ' || institute_id || ']' from institute_courses
-                             where id not in (select course_id from course_career_nodes) order by id""")),
+                             where id not in (select course_id from course_career_nodes)
+                               and trim(ifnull(mapping_gap, '')) = '' order by id""")),
+        Finding("T12", "Taxonomy", "info", "Courses left unmapped on purpose (the reason is in mapping_gap)",
+                "Never shown under a career path. Mapping them to a wrong node would be worse; each reason names "
+                "the node the tree lacks, and adding it is a content decision.",
+                query(db, """select id, name || ' | ' || mapping_gap from institute_courses
+                             where id not in (select course_id from course_career_nodes)
+                               and trim(ifnull(mapping_gap, '')) <> '' order by id""")),
         Finding("T10", "Taxonomy", "info", "Courses with no domain/category taxonomy mapping (v_unmapped_courses)",
                 "Missing from the newer taxonomy views.",
                 query(db, "select course_id, course_name || ' | gap=' || ifnull(mapping_gap,'') from v_unmapped_courses")),
