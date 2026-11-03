@@ -100,16 +100,23 @@ class GeminiClient:
         self._key, self.model, self._max_tokens, self._open = api_key, model, max_tokens, opener
 
     def generate(self, system: str | None, prompt: str) -> dict[str, Any]:
+        config: dict[str, Any] = {"temperature": 0, "maxOutputTokens": self._max_tokens}
+        # Mirror the app (guided_ai_chat_repository.dart `_thinkingConfig`): without this the
+        # model spends the output budget on hidden thinking and answers are cut off.
+        if self.model.startswith("gemini-2.5"):
+            config["thinkingConfig"] = {"thinkingBudget": 0}
+        elif self.model.startswith("gemini-3"):
+            config["thinkingConfig"] = {"thinkingLevel": "minimal"}
         body: dict[str, Any] = {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0, "maxOutputTokens": self._max_tokens},
+            "generationConfig": config,
         }
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
         request = urllib.request.Request(
             ENDPOINT.format(model=self.model), data=json.dumps(body).encode("utf-8"),
             headers={"Content-Type": "application/json", "x-goog-api-key": self._key})
-        for attempt in range(4):
+        for attempt in range(7):
             try:
                 with self._open(request, timeout=60) as response:
                     payload = json.loads(response.read().decode("utf-8"))
@@ -118,8 +125,8 @@ class GeminiClient:
                 return {"text": "".join(p.get("text", "") for p in parts),
                         "finish_reason": candidate.get("finishReason", "UNKNOWN")}
             except urllib.error.HTTPError as error:  # status only: never echo headers
-                if error.code in (429, 500, 503) and attempt < 3:
-                    time.sleep(2 ** attempt * 5)
+                if error.code in (429, 500, 503) and attempt < 6:
+                    time.sleep(min(2 ** attempt * 5, 60))
                     continue
                 raise RuntimeError(f"Gemini request failed with HTTP {error.code}") from None
         raise RuntimeError("Gemini request failed")

@@ -101,6 +101,21 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(captured["headers"]["X-goog-api-key"], "SECRET-KEY")
         self.assertIn('"temperature": 0', captured["body"])
 
+    def test_thinking_is_turned_off_like_in_the_app(self):
+        def config_sent(model):
+            seen = {}
+
+            def opener(request, timeout):
+                seen["config"] = json.loads(request.data.decode("utf-8"))["generationConfig"]
+                return FakeResponse(json.dumps({"candidates": [{"content": {"parts": [{"text": "x"}]}}]}).encode())
+
+            ab.GeminiClient("K", model, opener=opener).generate(None, "hi")
+            return seen["config"]
+
+        self.assertEqual(config_sent("gemini-2.5-flash")["thinkingConfig"], {"thinkingBudget": 0})
+        self.assertEqual(config_sent("gemini-3.6-flash")["thinkingConfig"], {"thinkingLevel": "minimal"})
+        self.assertNotIn("thinkingConfig", config_sent("other-model"))
+
     def test_http_errors_report_the_status_without_leaking_the_key(self):
         def opener(request, timeout):
             raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
