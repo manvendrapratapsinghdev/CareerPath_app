@@ -438,9 +438,20 @@ NGO_TEXT_COLUMNS = (
 )
 
 
+def _is_amount_range(match: re.Match[str]) -> bool:
+    """'60000-75000' or '70000 80000': two round 5-digit amounts, not a mobile number (98765 43210)."""
+    digits = re.sub(r"\D", "", match.group())[-10:]
+    return digits[:5].endswith("000") and digits[5:].endswith("000")
+
+
 def personal_contact_kind(text: str) -> str | None:
     """Which kind of personal contact detail ('email', 'phone', 'landline') the text holds, if any."""
-    return next((kind for kind, pattern in PERSONAL_CONTACT.items() if pattern.search(text)), None)
+    for kind, pattern in PERSONAL_CONTACT.items():
+        for match in pattern.finditer(text):
+            if kind == "phone" and _is_amount_range(match):
+                continue
+            return kind
+    return None
 
 
 def redact(text: str) -> str:

@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tooling"))
 
 from audit_database import (  # noqa: E402
-    audit, doc_counts, normalise, sha256, variant_key,
+    audit, doc_counts, normalise, personal_contact_kind, sha256, variant_key,
 )
 from fees_ngos_schema import apply as apply_fees_ngos  # noqa: E402
 from load_family_batch import DEFAULT_DATABASE  # noqa: E402
@@ -26,6 +26,12 @@ LIB = REPO_ROOT / "lib"
 
 
 class HelperTests(unittest.TestCase):
+    def test_amount_ranges_are_not_phone_numbers(self) -> None:
+        for text in ("Rs 60000-75000 per year", "stipend 70000 80000", "income below 80000-90000"):
+            self.assertIsNone(personal_contact_kind(text), text)
+        for text in ("call 98765 43210", "+91 98765-43210", "98765-43210", "011-26591234", "a@b.org"):
+            self.assertIsNotNone(personal_contact_kind(text), text)
+
     def test_normalise_folds_case_punctuation_and_accents(self) -> None:
         self.assertEqual(normalise("Park's  Textbook-of Café"), "parkstextbookofcafe")
 
