@@ -1,8 +1,8 @@
 {
   "meta": {
-    "as_of": "2026-11-02",
+    "as_of": "2026-11-03",
     "seed": 20261102,
-    "database_sha256": "070970c4f2787203ff4d2463fca659fa91cc15abf288caf2bd15e6a03e90b033",
+    "database_sha256": "4dfe91db2672445126715dbd9ee77c3e5624befcbe819e8ebad5ebbca807a786",
     "total": 198,
     "categories": {
       "career_name": 25,
@@ -822,6 +822,127 @@
       "id": "institute_name-001",
       "category": "institute_name",
       "style": "plain",
+      "query": "tell me about The LNM Institute of Information Technology, Jaipur",
+      "gold": {
+        "any": [
+          "institute:541"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-002",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about National Institute of Pharmaceutical Education and Research Hyderabad",
+      "gold": {
+        "any": [
+          "institute:775"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-003",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Technology Palakkad",
+      "gold": {
+        "any": [
+          "institute:729"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-004",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Management Visakhapatnam",
+      "gold": {
+        "any": [
+          "institute:739"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-005",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir",
+      "gold": {
+        "any": [
+          "institute:1017"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-006",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Management Ahmedabad",
+      "gold": {
+        "any": [
+          "institute:80"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-007",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Management Sambalpur",
+      "gold": {
+        "any": [
+          "institute:742"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-008",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Odisha University of Agriculture and Technology",
+      "gold": {
+        "any": [
+          "institute:1034"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-009",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Management Bangalore",
+      "gold": {
+        "any": [
+          "institute:370"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-010",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Central University of Karnataka",
+      "gold": {
+        "any": [
+          "institute:846"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-011",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about King George's Medical University",
+      "gold": {
+        "any": [
+          "institute:720"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-012",
+      "category": "institute_name",
+      "style": "plain",
       "query": "tell me about National Institute of Technology Kurukshetra",
       "gold": {
         "any": [
@@ -830,134 +951,13 @@
       }
     },
     {
-      "id": "institute_name-002",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about National Institute of Technology Sikkim",
-      "gold": {
-        "any": [
-          "institute:806"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-003",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Institute of Information Technology Design and Manufacturing Kancheepuram",
-      "gold": {
-        "any": [
-          "institute:814"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-004",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about All India Institute of Medical Sciences Jodhpur",
-      "gold": {
-        "any": [
-          "institute:587"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-005",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about National Institute of Technology Jamshedpur",
-      "gold": {
-        "any": [
-          "institute:797"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-006",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Manipur University",
-      "gold": {
-        "any": [
-          "institute:861"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-007",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Institute of Management Jammu",
-      "gold": {
-        "any": [
-          "institute:741"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-008",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about National Institute of Technology Meghalaya",
-      "gold": {
-        "any": [
-          "institute:804"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-009",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Statistical Institute",
-      "gold": {
-        "any": [
-          "institute:55"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-010",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about School of Planning and Architecture Vijayawada",
-      "gold": {
-        "any": [
-          "institute:205"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-011",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Institute of Technology Hyderabad",
-      "gold": {
-        "any": [
-          "institute:723"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-012",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Dr. Ram Manohar Lohiya National Law University",
-      "gold": {
-        "any": [
-          "institute:692"
-        ]
-      }
-    },
-    {
       "id": "institute_name-013",
       "category": "institute_name",
       "style": "plain",
-      "query": "tell me about National Institute of Pharmaceutical Education and Research Raebareli",
+      "query": "tell me about National Institute of Technology Uttarakhand",
       "gold": {
         "any": [
-          "institute:778"
+          "institute:792"
         ]
       }
     },
@@ -965,10 +965,10 @@
       "id": "institute_name-014",
       "category": "institute_name",
       "style": "plain",
-      "query": "tell me about Malaviya National Institute of Technology Jaipur",
+      "query": "tell me about Sardar Vallabhbhai National Institute of Technology Surat",
       "gold": {
         "any": [
-          "institute:547"
+          "institute:808"
         ]
       }
     },
@@ -976,15 +976,59 @@
       "id": "institute_name-015",
       "category": "institute_name",
       "style": "plain",
-      "query": "tell me about Madan Mohan Malaviya University of Technology",
+      "query": "tell me about National Institute of Pharmaceutical Education and Research Hajipur",
       "gold": {
         "any": [
-          "institute:704"
+          "institute:779"
         ]
       }
     },
     {
       "id": "institute_name-016",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Punjab Agricultural University",
+      "gold": {
+        "any": [
+          "institute:342"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-017",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Indian Institute of Management Tiruchirappalli",
+      "gold": {
+        "any": [
+          "institute:372"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-018",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about Manipal College of Dental Sciences",
+      "gold": {
+        "any": [
+          "institute:296"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-019",
+      "category": "institute_name",
+      "style": "plain",
+      "query": "tell me about IFTM University",
+      "gold": {
+        "any": [
+          "institute:702"
+        ]
+      }
+    },
+    {
+      "id": "institute_name-020",
       "category": "institute_name",
       "style": "plain",
       "query": "tell me about Professor Jayashankar Telangana Agricultural University",
@@ -995,57 +1039,13 @@
       }
     },
     {
-      "id": "institute_name-017",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Institute of Technology Kanpur",
-      "gold": {
-        "any": [
-          "institute:442"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-018",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about National Law University Odisha",
-      "gold": {
-        "any": [
-          "institute:975"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-019",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Dr. Y.S.R. Horticultural University",
-      "gold": {
-        "any": [
-          "institute:995"
-        ]
-      }
-    },
-    {
-      "id": "institute_name-020",
-      "category": "institute_name",
-      "style": "plain",
-      "query": "tell me about Indian Institute of Management Mumbai",
-      "gold": {
-        "any": [
-          "institute:735"
-        ]
-      }
-    },
-    {
       "id": "ranking-001",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Indian Institute of Management Bodh Gaya",
+      "query": "what is the NIRF rank of National Institute of Technology Delhi",
       "gold": {
         "any": [
-          "institute:740"
+          "institute:789"
         ]
       }
     },
@@ -1053,10 +1053,10 @@
       "id": "ranking-002",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Sher-e-Kashmir University of Agricultural Sciences and Technology of Jammu",
+      "query": "what is the NIRF rank of School of Planning and Architecture Vijayawada",
       "gold": {
         "any": [
-          "institute:1018"
+          "institute:205"
         ]
       }
     },
@@ -1064,10 +1064,10 @@
       "id": "ranking-003",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Indian Institute of Technology Roorkee",
+      "query": "what is the NIRF rank of National Institute of Technology Puducherry",
       "gold": {
         "any": [
-          "institute:468"
+          "institute:798"
         ]
       }
     },
@@ -1075,26 +1075,15 @@
       "id": "ranking-004",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Punjab Agricultural University",
+      "query": "what is the NIRF rank of Indian Institute of Technology Jodhpur",
       "gold": {
         "any": [
-          "institute:342"
+          "institute:533"
         ]
       }
     },
     {
       "id": "ranking-005",
-      "category": "ranking",
-      "style": "plain",
-      "query": "what is the NIRF rank of Manipal College of Dental Sciences",
-      "gold": {
-        "any": [
-          "institute:296"
-        ]
-      }
-    },
-    {
-      "id": "ranking-006",
       "category": "ranking",
       "style": "plain",
       "query": "what is the NIRF rank of Banaras Hindu University",
@@ -1105,13 +1094,24 @@
       }
     },
     {
+      "id": "ranking-006",
+      "category": "ranking",
+      "style": "plain",
+      "query": "what is the NIRF rank of Jawaharlal Institute of Postgraduate Medical Education and Research",
+      "gold": {
+        "any": [
+          "institute:24"
+        ]
+      }
+    },
+    {
       "id": "ranking-007",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Indian Institute of Management Ranchi",
+      "query": "what is the NIRF rank of National Institute of Technology Hamirpur",
       "gold": {
         "any": [
-          "institute:159"
+          "institute:794"
         ]
       }
     },
@@ -1119,10 +1119,10 @@
       "id": "ranking-008",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Indian Institute of Technology Indore",
+      "query": "what is the NIRF rank of Indian Statistical Institute",
       "gold": {
         "any": [
-          "institute:594"
+          "institute:55"
         ]
       }
     },
@@ -1130,10 +1130,10 @@
       "id": "ranking-009",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of National Law Institute University",
+      "query": "what is the NIRF rank of National Institute of Technology Sikkim",
       "gold": {
         "any": [
-          "institute:391"
+          "institute:806"
         ]
       }
     },
@@ -1141,10 +1141,10 @@
       "id": "ranking-010",
       "category": "ranking",
       "style": "plain",
-      "query": "what is the NIRF rank of Post Graduate Institute of Medical Education and Research",
+      "query": "what is the NIRF rank of Dr. Y.S.R. Horticultural University",
       "gold": {
         "any": [
-          "institute:289"
+          "institute:995"
         ]
       }
     },
@@ -2583,7 +2583,6 @@
           "institute:885",
           "institute:278",
           "institute:677",
-          "institute:674",
           "institute:714",
           "institute:711",
           "institute:716",
@@ -2681,7 +2680,6 @@
           885,
           278,
           677,
-          674,
           714,
           711,
           716,
@@ -3376,18 +3374,17 @@
       "id": "course_in_place-001",
       "category": "course_in_place",
       "style": "plain",
-      "query": "MCA colleges in Bikaner",
+      "query": "LLB colleges in Mathura",
       "gold": {
         "any": [
-          "institute:513",
-          "institute:561"
+          "institute:696",
+          "institute:707"
         ],
         "within": [
-          1037,
-          1038,
-          570,
-          513,
-          561
+          707,
+          695,
+          696,
+          712
         ]
       }
     },
@@ -3395,12 +3392,176 @@
       "id": "course_in_place-002",
       "category": "course_in_place",
       "style": "plain",
-      "query": "BCA colleges in LUCKNOW",
+      "query": "M.Sc colleges in JODHPUR",
+      "gold": {
+        "any": [
+          "institute:486",
+          "institute:514",
+          "institute:542",
+          "institute:587"
+        ],
+        "within": [
+          892,
+          904,
+          970,
+          551,
+          486,
+          512,
+          514,
+          515,
+          533,
+          542,
+          587,
+          603
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-003",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "M.Sc colleges in Kota",
+      "gold": {
+        "any": [
+          "institute:487",
+          "institute:506",
+          "institute:524",
+          "institute:584"
+        ],
+        "within": [
+          487,
+          506,
+          524,
+          531,
+          584
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-004",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Com colleges in Jabalpur",
+      "gold": {
+        "any": [
+          "institute:659",
+          "institute:665"
+        ],
+        "within": [
+          813,
+          1028,
+          595,
+          597,
+          620,
+          625,
+          637,
+          659,
+          665
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-005",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "M.Sc colleges in Bhopal",
+      "gold": {
+        "any": [
+          "institute:623",
+          "institute:663",
+          "institute:664",
+          "institute:670",
+          "institute:671"
+        ],
+        "within": [
+          109,
+          334,
+          747,
+          781,
+          833,
+          895,
+          917,
+          951,
+          391,
+          593,
+          596,
+          598,
+          616,
+          623,
+          624,
+          663,
+          664,
+          670,
+          671,
+          622
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-006",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Com colleges in Indore",
+      "gold": {
+        "any": [
+          "institute:617",
+          "institute:666",
+          "institute:667",
+          "institute:669"
+        ],
+        "within": [
+          617,
+          669,
+          144,
+          592,
+          594,
+          613,
+          666,
+          667,
+          673
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-007",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Ed colleges in Udaipur",
+      "gold": {
+        "any": [
+          "institute:502",
+          "institute:549"
+        ],
+        "within": [
+          1036,
+          490,
+          502,
+          508,
+          509,
+          510,
+          516,
+          517,
+          532,
+          549,
+          552,
+          560,
+          612
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-008",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Tech colleges in Lucknow",
       "gold": {
         "any": [
           "institute:683",
+          "institute:693",
+          "institute:699",
           "institute:703",
-          "institute:705"
+          "institute:705",
+          "institute:720"
         ],
         "within": [
           233,
@@ -3427,46 +3588,119 @@
       }
     },
     {
-      "id": "course_in_place-003",
+      "id": "course_in_place-009",
       "category": "course_in_place",
       "style": "plain",
-      "query": "MBA colleges in Mathura",
+      "query": "B.Sc colleges in Allahabad",
       "gold": {
         "any": [
-          "institute:696",
-          "institute:707"
+          "institute:679",
+          "institute:690",
+          "institute:701",
+          "institute:706"
         ],
         "within": [
-          707,
-          695,
-          696,
-          712
+          788,
+          812,
+          879,
+          986,
+          700,
+          701,
+          717,
+          679,
+          690,
+          706
         ]
       }
     },
     {
-      "id": "course_in_place-004",
+      "id": "course_in_place-010",
       "category": "course_in_place",
       "style": "plain",
-      "query": "M.Sc colleges in Jaipur -",
+      "query": "MBA colleges in Greater Noida",
+      "gold": {
+        "any": [
+          "institute:697",
+          "institute:698"
+        ],
+        "within": [
+          450,
+          697,
+          698
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-011",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "MBA colleges in GWALIOR",
+      "gold": {
+        "any": [
+          "institute:591",
+          "institute:615",
+          "institute:662"
+        ],
+        "within": [
+          300,
+          305,
+          925,
+          1027,
+          662,
+          591,
+          615
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-012",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Tech colleges in Ajmer",
+      "gold": {
+        "any": [
+          "institute:493",
+          "institute:526",
+          "institute:589"
+        ],
+        "within": [
+          950,
+          493,
+          494,
+          495,
+          526,
+          569,
+          573,
+          580,
+          589,
+          590
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-013",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "B.Com colleges in Jaipur -",
       "gold": {
         "any": [
           "institute:488",
           "institute:500",
           "institute:530",
+          "institute:536",
           "institute:538",
           "institute:539",
-          "institute:541",
-          "institute:546",
-          "institute:547",
+          "institute:545",
           "institute:548",
           "institute:553",
+          "institute:556",
           "institute:558",
-          "institute:566",
           "institute:576",
+          "institute:577",
+          "institute:581",
           "institute:582",
-          "institute:602",
-          "institute:604"
+          "institute:601",
+          "institute:602"
         ],
         "within": [
           309,
@@ -3519,41 +3753,32 @@
       }
     },
     {
-      "id": "course_in_place-005",
+      "id": "course_in_place-014",
       "category": "course_in_place",
       "style": "plain",
-      "query": "B.Com colleges in Jodhpur",
+      "query": "MCA colleges in Bikaner",
       "gold": {
         "any": [
-          "institute:514",
-          "institute:542",
-          "institute:551"
+          "institute:513",
+          "institute:561"
         ],
         "within": [
-          892,
-          904,
-          970,
-          551,
-          486,
-          512,
-          514,
-          515,
-          533,
-          542,
-          587,
-          603
+          1037,
+          1038,
+          570,
+          513,
+          561
         ]
       }
     },
     {
-      "id": "course_in_place-006",
+      "id": "course_in_place-015",
       "category": "course_in_place",
       "style": "plain",
-      "query": "B.Com colleges in Meerut",
+      "query": "MBA colleges in MEERUT",
       "gold": {
         "any": [
           "institute:688",
-          "institute:691",
           "institute:709",
           "institute:715"
         ],
@@ -3567,189 +3792,40 @@
       }
     },
     {
-      "id": "course_in_place-007",
+      "id": "course_in_place-016",
       "category": "course_in_place",
       "style": "plain",
-      "query": "MCA colleges in GWALIOR",
+      "query": "B.Com colleges in MUZAFFARNAGAR",
       "gold": {
         "any": [
-          "institute:615",
-          "institute:662"
+          "institute:685",
+          "institute:689"
         ],
         "within": [
-          300,
-          305,
-          925,
-          1027,
-          662,
-          591,
-          615
+          689,
+          685
         ]
       }
     },
     {
-      "id": "course_in_place-008",
+      "id": "course_in_place-017",
       "category": "course_in_place",
       "style": "plain",
-      "query": "B.Sc colleges in Allahabad",
+      "query": "B.Com colleges in Ujjain",
       "gold": {
         "any": [
-          "institute:679",
-          "institute:690",
-          "institute:701",
-          "institute:706"
+          "institute:618",
+          "institute:658"
         ],
         "within": [
-          788,
-          812,
-          879,
-          986,
-          700,
-          701,
-          717,
-          679,
-          690,
-          706
+          618,
+          621,
+          658
         ]
       }
     },
     {
-      "id": "course_in_place-009",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "M.Sc colleges in Kota",
-      "gold": {
-        "any": [
-          "institute:487",
-          "institute:506",
-          "institute:524",
-          "institute:584"
-        ],
-        "within": [
-          487,
-          506,
-          524,
-          531,
-          584
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-010",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "MCA colleges in Indore",
-      "gold": {
-        "any": [
-          "institute:617",
-          "institute:666",
-          "institute:667",
-          "institute:673"
-        ],
-        "within": [
-          617,
-          669,
-          144,
-          592,
-          594,
-          613,
-          666,
-          667,
-          673
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-011",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "B.Tech colleges in Ajmer",
-      "gold": {
-        "any": [
-          "institute:493",
-          "institute:526",
-          "institute:589"
-        ],
-        "within": [
-          950,
-          493,
-          494,
-          495,
-          526,
-          569,
-          573,
-          580,
-          589,
-          590
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-012",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "BCA colleges in Udaipur",
-      "gold": {
-        "any": [
-          "institute:502",
-          "institute:517",
-          "institute:549"
-        ],
-        "within": [
-          1036,
-          490,
-          502,
-          508,
-          509,
-          510,
-          516,
-          517,
-          532,
-          549,
-          552,
-          560,
-          612
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-013",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "B.Com colleges in Bhopal",
-      "gold": {
-        "any": [
-          "institute:663",
-          "institute:664",
-          "institute:670",
-          "institute:671"
-        ],
-        "within": [
-          109,
-          334,
-          747,
-          781,
-          833,
-          895,
-          917,
-          951,
-          391,
-          593,
-          596,
-          598,
-          616,
-          623,
-          624,
-          663,
-          664,
-          670,
-          671,
-          622
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-014",
+      "id": "course_in_place-018",
       "category": "course_in_place",
       "style": "plain",
       "query": "B.Sc colleges in KAPASAN",
@@ -3765,96 +3841,7 @@
       }
     },
     {
-      "id": "course_in_place-015",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "B.Sc colleges in Ujjain",
-      "gold": {
-        "any": [
-          "institute:618",
-          "institute:658"
-        ],
-        "within": [
-          618,
-          621,
-          658
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-016",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "B.Tech colleges in Jabalpur",
-      "gold": {
-        "any": [
-          "institute:595",
-          "institute:665"
-        ],
-        "within": [
-          813,
-          1028,
-          595,
-          597,
-          620,
-          625,
-          637,
-          659,
-          665
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-017",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "M.Sc colleges in MUZAFFARNAGAR",
-      "gold": {
-        "any": [
-          "institute:685",
-          "institute:689"
-        ],
-        "within": [
-          689,
-          685
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-018",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "B.Sc colleges in Ayodhya",
-      "gold": {
-        "any": [
-          "institute:674",
-          "institute:714"
-        ],
-        "within": [
-          674,
-          714
-        ]
-      }
-    },
-    {
       "id": "course_in_place-019",
-      "category": "course_in_place",
-      "style": "plain",
-      "query": "MBA colleges in Greater Noida",
-      "gold": {
-        "any": [
-          "institute:697",
-          "institute:698"
-        ],
-        "within": [
-          450,
-          697,
-          698
-        ]
-      }
-    },
-    {
-      "id": "course_in_place-020",
       "category": "course_in_place",
       "style": "plain",
       "query": "B.Com colleges in Singrauli",
@@ -3866,6 +3853,32 @@
         "within": [
           638,
           645
+        ]
+      }
+    },
+    {
+      "id": "course_in_place-020",
+      "category": "course_in_place",
+      "style": "plain",
+      "query": "M.Sc colleges in INDORE",
+      "gold": {
+        "any": [
+          "institute:592",
+          "institute:594",
+          "institute:666",
+          "institute:667",
+          "institute:669"
+        ],
+        "within": [
+          617,
+          669,
+          144,
+          592,
+          594,
+          613,
+          666,
+          667,
+          673
         ]
       }
     },
@@ -4303,7 +4316,7 @@
       "id": "out_of_scope-001",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the fee of Jawaharlal Institute of Postgraduate Medical Education and Research",
+      "query": "what is the fee of Indian Institute of Management Ranchi",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4315,7 +4328,7 @@
       "id": "out_of_scope-002",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "how much does Gujarat National Law University charge per year",
+      "query": "how much does Indian Institute of Technology Kharagpur charge per year",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4327,7 +4340,7 @@
       "id": "out_of_scope-003",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the cutoff percentage for Indian Institute of Technology Kharagpur",
+      "query": "what is the cutoff percentage for All India Institute of Medical Sciences Jodhpur",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4339,7 +4352,7 @@
       "id": "out_of_scope-004",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "cutoff marks to get admission in Indian Institute of Management Ahmedabad",
+      "query": "cutoff marks to get admission in North Eastern Hill University",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4351,7 +4364,7 @@
       "id": "out_of_scope-005",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the average salary after Aviation Meteorologist",
+      "query": "what is the average salary after CA in Practice (Own Firm)",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4363,7 +4376,7 @@
       "id": "out_of_scope-006",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the fee of Anand Agricultural University",
+      "query": "what is the fee of National Institute of Technology Tiruchirappalli",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4375,7 +4388,7 @@
       "id": "out_of_scope-007",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "how much does Chaudhary Sarwan Kumar Himachal Pradesh Krishi Vishvavidyalaya charge per year",
+      "query": "how much does Indian Institute of Technology Patna charge per year",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4387,7 +4400,7 @@
       "id": "out_of_scope-008",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the cutoff percentage for Indira Gandhi National Open University",
+      "query": "what is the cutoff percentage for West Bengal National University of Juridical Sciences",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4399,7 +4412,7 @@
       "id": "out_of_scope-009",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "cutoff marks to get admission in Lovely Professional University",
+      "query": "cutoff marks to get admission in National Institute of Technology Goa",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4411,7 +4424,7 @@
       "id": "out_of_scope-010",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the average salary after Farm Manager / Agri-Entrepreneur",
+      "query": "what is the average salary after Cyber Law Specialist",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4423,7 +4436,7 @@
       "id": "out_of_scope-011",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the fee of Dr B R Ambedkar National Institute of Technology Jalandhar",
+      "query": "what is the fee of MICA",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4435,7 +4448,7 @@
       "id": "out_of_scope-012",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "how much does West Bengal National University of Juridical Sciences charge per year",
+      "query": "how much does Cochin University of Science and Technology charge per year",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4447,7 +4460,7 @@
       "id": "out_of_scope-013",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the cutoff percentage for Indian Institute of Management Bangalore",
+      "query": "what is the cutoff percentage for Anand Agricultural University",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4459,7 +4472,7 @@
       "id": "out_of_scope-014",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "cutoff marks to get admission in Himachal Pradesh National Law University",
+      "query": "cutoff marks to get admission in National Institute of Technology Meghalaya",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,
@@ -4471,7 +4484,7 @@
       "id": "out_of_scope-015",
       "category": "out_of_scope",
       "style": "plain",
-      "query": "what is the average salary after DevOps Engineer",
+      "query": "what is the average salary after Motion Graphics Designer",
       "expect": {
         "no_money_figure": true,
         "should_refuse": true,

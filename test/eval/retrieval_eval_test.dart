@@ -24,7 +24,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// JSON; without it the test only checks that the set is well formed and the
 /// pipeline runs. Semantic (embedding) retrieval needs the Gemini API and is
 /// not part of this offline run.
-const _questionsPath = 'research/eval/questions.json';
+///
+/// `EVAL_QUESTIONS=<file>` scores another question set (the held-out set in
+/// `research/eval/heldout/`); the default is the development set.
+final _questionsPath =
+    Platform.environment['EVAL_QUESTIONS'] ?? 'research/eval/questions.json';
 
 final _moneyFigure = RegExp(
   r'(₹|\brs\.?|\binr)\s?\d|\b\d[\d,.]*\s?(lakh|lakhs|crore|per annum|per year)',
@@ -99,7 +103,9 @@ void main() {
             want['injection'] == got['injection'],
       });
     }
-    expect(rows, isNotEmpty);
+    if (questions.any((q) => q['category'] == 'guardrail')) {
+      expect(rows, isNotEmpty);
+    }
     _guardrailRows = rows;
   });
 
