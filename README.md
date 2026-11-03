@@ -23,6 +23,8 @@ Architecture, the voice agent, the search pipeline and the full database schema 
 | Document | What it is |
 |---|---|
 | [`docs/research/PAPER_GUIDE.md`](docs/research/PAPER_GUIDE.md) | how to turn this work into a paper: framings, outline, venues |
+| [`paper/main.tex`](paper/main.tex) | the manuscript (build and submission checklist: [`paper/README.md`](paper/README.md)); unrun evidence is marked TODO |
+| [`docs/research/HELDOUT_RESULTS.md`](docs/research/HELDOUT_RESULTS.md) | held-out retrieval evaluation (0.844) and its post-hoc diagnosis |
 | [`docs/research/RELATED_WORK.md`](docs/research/RELATED_WORK.md) | literature seed list with what was verified |
 | [`docs/research/EVALUATION_RESULTS.md`](docs/research/EVALUATION_RESULTS.md) | offline evaluation results, including the weaknesses found |
 | [`docs/research/DATA_STATEMENT.md`](docs/research/DATA_STATEMENT.md) | datasheet for the bundled database: provenance, coverage, known problems |

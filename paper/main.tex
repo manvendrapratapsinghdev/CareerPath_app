@@ -1,0 +1,287 @@
+% CareerPath manuscript (journal-neutral `article` class: swap the class and front matter when the venue is chosen).
+% Build: cd paper && pdflatex main && pdflatex main
+% Red [TODO ...] tags mark evidence or facts that do not exist yet; none may remain at submission.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{CareerPath: An Offline-First, Tool-Grounded Career and College Guide for Indian Students, and What a Held-Out Retrieval Evaluation Found}
+\author{\todo{author names, affiliations (IIT Jodhpur), corresponding author e-mail}}
+\date{\today\ --- working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Students in India who cannot afford a counsellor increasingly ask general-purpose chatbots about careers and colleges, and such chatbots can state fees, cut-offs and institute lists that do not exist.
+We describe CareerPath, a mobile app that keeps a curated knowledge base on the device (3 streams, 380 career nodes, 1,111 books, 951 institutes, 8,376 courses) and lets a language model answer only through three tool calls over that data, in typed chat and in realtime voice. The model never sees the database, and every retrieval returns a coverage statement so that missing data is reported instead of filled in.
+We evaluate the keyword-retrieval stage offline on labelled questions whose gold labels come from SQL or hand-written intent.
+On a development set of 198 questions the evaluation exposed a defect: the place filter used only the 231 of 951 institutes with a campus record, so ``colleges in Mumbai'' returned ``no institutes'' although 61 are listed. After the fix the gold-record hit rate rose from 0.671 to 0.961 on the same questions, with no institute cited outside the asked place.
+Because the fix was developed on that set, we scored it once on a separate held-out set of 183 questions with new phrasings and entities: the hit rate was 0.844 (95\% CI 0.780--0.892) and again no off-place institute was cited. The misses cluster on phrasing (``universities in X'': 0 of 4), caused by filler words missing from two word lists, which we diagnose but do not tune against.
+Spelling correction and alias expansion each help specific query types.
+Whether grounding reduces fabricated answers in the model's final text, and whether voice works on real devices, are not yet measured.
+\end{abstract}
+
+\noindent\textbf{Keywords:} career guidance; retrieval-augmented generation; tool grounding; offline-first; Indian languages; held-out evaluation.
+
+\section{Introduction}
+Choosing a stream, a course and a college after Class 10 or 12 is a high-stakes decision, and families without access to a counsellor, often outside large cities, make it with little structured information. General-purpose chat assistants lower the barrier but are known to produce unsupported statements \cite{ji2023survey,huang2023survey}. In an advice domain the harm is specific: an invented fee, cut-off or college list can redirect a family's money and a year of a student's life.
+
+Our position is that the model should \emph{talk} and the phone should \emph{know}. CareerPath ships a curated, read-only SQLite database and lets the model reach it only through tools. This follows retrieval-augmented generation \cite{lewis2020rag} but differs in three ways: the knowledge base is offline and small enough to bundle (6.7~MB); the model never receives the database and sees only the records a tool returns; and every retrieval returns a \emph{coverage statement} (``CareerPath has no institutes in Goa yet; it lists institutes in \dots'') so that absence of data is reported.
+
+\paragraph{Contributions.}
+(1)~A tool-grounded architecture for typed and voice guidance over an offline Indian career and institution knowledge base (Sections~\ref{sec:system}--\ref{sec:retrieval}).
+(2)~A reproducible offline evaluation kit: labelled questions with SQL-derived gold labels, four pipeline variants and a deterministic harness, released with the database hash (Section~\ref{sec:eval}).
+(3)~An audit-driven finding: a place-filter defect that silently reported ``no coverage'' for places the data lists, its fix, and the effect of the fix on a development set and on a held-out set scored once (Sections~\ref{sec:defect} and~\ref{sec:heldout}).
+(4)~Ablation evidence that spelling correction and alias expansion help specific query types, and a measured weakness in the shared guardrails.
+(5)~A data statement with an explicit list of known problems (Section~\ref{sec:data}).
+
+\paragraph{What we do not claim.}
+We do not yet show that grounding reduces fabricated answers in the model's final text, that students decide better, that voice works on real devices or in Indian scripts, or that the agent-verified institute rows are accurate. Section~\ref{sec:pending} lists each as pending work.
+
+\section{Related work}
+\label{sec:related}
+\todo{replace this seed list with a full Google Scholar / ACL Anthology search; add 10--15 more references}
+
+\paragraph{Retrieval-augmented guidance for students.} Tolegen \cite{tolegen2025rag} built a retrieval-augmented career guide for high schools (LLaMA-3-8B with a curated knowledge base) and reported gains over the base model on six metrics using 100 synthetic queries scored by an LLM judge, plus ratings from 25 students in one class; the system is English-only and online. We evaluate retrieval against SQL-derived gold labels rather than an LLM judge, include misspelled and Hinglish queries, work offline, and add a held-out set.
+
+\paragraph{Career guidance for Indian students.} CareerAstra \cite{vastha2026careerastra} is a React/Flask hybrid recommender that fuses ML and LLM scores and reports a 50-user pilot; it is online, profile-based, and reports no hallucination evaluation.
+
+\paragraph{Hallucination and grounding.} Surveys treat retrieval augmentation as a mitigation with limits, not a cure \cite{ji2023survey,huang2023survey}. We therefore word our claim as ``reduces'' and leave the generation-level test pending.
+
+\paragraph{Indian-language retrieval.} IndicRAGSuite \cite{prasanjith2025indicrag} provides 1,000 manually translated queries in 13 Indian languages for retrieval and generation evaluation on general web question answering. Our offline evaluation covers English, transliterated Hinglish and misspellings only.
+
+\paragraph{Voice for low-literacy users.} Avaaj Otalo \cite{patel2010avaaj} deployed a voice forum for 51 farmers in Gujarat and found simple menu navigation readily learned, with users preferring numeric input over speech. FormBharo \cite{dalmia2026formbharo} reports that form completion for a Hindi voice agent falls by up to about 41 points when models see real-speech rather than clean transcripts. Both argue for testing on real speech and devices, which we have not yet done.
+
+\paragraph{LLM-built datasets.} Berkane et al.\ \cite{berkane2025web} and Vallabhaneni et al.\ \cite{vallabhaneni2025committee} describe human-in-the-loop and multi-agent pipelines for web-sourced data and report that LLM web agents hallucinate or omit values; the latter reports completeness up to 78.7\% and precision up to 100\%. We therefore treat our agent-verified institute rows as unmeasured until a person-checked sample is scored.
+
+\paragraph{Gap.} In our searches so far we found no paper combining an offline curated Indian institution and career knowledge base with a tool-grounded voice agent. \todo{re-verify this gap claim with Scholar and the ACL Anthology before submission}
+
+\section{System design}
+\label{sec:system}
+The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, so browsing needs no network. The career tree runs stream $\to$ categories $\to$ leaf; each leaf links to books, institutes and job sectors. Typed chat uses \code{gemini-2.5-flash}; realtime voice uses the Gemini Live API \cite{googlelive} (\code{gemini-3.1-flash-live-preview}, with a native-audio fallback); embeddings use \code{gemini-embedding-001}. The voice models were previews when this was written; model identifiers and dates are recorded for reproducibility.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={font=\small},
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=3.4cm, minimum height=8mm, inner sep=3pt},
+  dev/.style={box, fill=blue!7}, ai/.style={box, fill=orange!12},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (s) {Student (typed or voice)};
+  \node[ai, right=22mm of s] (m) {Gemini model\\(never sees the database)};
+  \node[dev, below=of m] (g) {Guardrails $\to$ normalise\\(aliases, spelling, aliases)};
+  \node[dev, below=of g] (r) {Retrieval: keyword + semantic\\place resolution};
+  \node[dev, left=14mm of r] (d) {SQLite\\(on device, read-only)};
+  \node[dev, below=of r] (c) {Context: \code{MATCH SUMMARY},\\\code{COVERAGE}, source ids};
+  \draw[arr] (s) -- node[above]{question} (m);
+  \draw[arr] (m) -- node[right]{tool call} (g);
+  \draw[arr] (g) -- (r);
+  \draw[arr] (d) -- (r);
+  \draw[arr] (r) -- (c);
+  \draw[arr] (c.east) -- ++(13mm,0) |- node[pos=0.25,right]{records only} (m.east);
+\end{tikzpicture}
+\caption{``The model talks, the phone knows.'' The model reaches the knowledge base only through three tools (\code{route\_query}, \code{search\_careers}, \code{format\_answer}); each returns a bounded text context with source ids and an explicit coverage statement.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Guardrails.} Typed messages and voice transcripts pass a fixed order of checks (safety, prompt injection, abuse, unsafe requests, unsupported language, off-topic, small talk) before any retrieval.
+\paragraph{Voice.} An echo-aware barge-in gate and an own-echo check (at least 80\% overlap with the guide's recent words) suppress self-interruption on devices without acoustic echo cancellation; reconnect and replay handle dropped sessions. This is an engineering description only; it is not evaluated here.
+
+\section{Grounded retrieval}
+\label{sec:retrieval}
+\begin{enumerate}
+\item \textbf{Query normalisation.} Alias expansion (abbreviations such as ``iit bombay'', ``bhu''), then spelling correction with half-cost edits for common Indian-English confusions (vowels, c/k, s/z, v/w) protected by the data vocabulary and a large word list, then alias expansion again.
+\item \textbf{Keyword retrieval.} Career nodes are scored by name and introduction; a tiered domain ladder lists institutes by tier; books are listed per career; an institute catalogue handles place, level and course filters.
+\item \textbf{Place resolution.} A location service resolves a place word to a state, district or city. Mapped campuses decide first. If none is in the place, the stored city, district and state text of campus-less institutes is used; those hits are flagged as unreviewed, and the coverage note tells the model the location is unreviewed and the list may be incomplete. In that fallback a query word that no record matches lists nothing, because stored city text says where an institute is, not what it teaches.
+\item \textbf{Semantic retrieval.} Embedding search (768 dimensions, cosine cut-off 0.6, top four) is merged with the keyword results. It is not part of the offline evaluation.
+\item \textbf{Coverage-aware answering.} When a named place has no institute, a coverage note names the states that are listed and no college from elsewhere is cited.
+\end{enumerate}
+
+\section{The knowledge base}
+\label{sec:data}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Content & Count \\
+\midrule
+Streams / career nodes (leaves, roots) & 3 / 380 (275, 17) \\
+Books / job sectors & 1,111 / 476 \\
+Institutes / courses & 951 / 8,376 \\
+NIRF 2025 ranking rows & 576 \\
+Institutes with a group and family classification & 708 \\
+Career-node links to books / institutes / job sectors & 2,751 / 6,204 / 1,375 \\
+\bottomrule
+\end{tabular}
+\caption{Content of the bundled database (data statement of 2026-11-02). \todo{refresh from the data statement for the database used in the results: SHA-256 4dfe91db\dots}}
+\label{tab:data}
+\end{table}
+
+\paragraph{Provenance.} The career tree, books, job sectors and original institute list come from the original curated import (March 2026) with no per-row source. Institutes and courses in Rajasthan, Madhya Pradesh and Uttar Pradesh (240 institutes) were discovered from NIRF and state lists and catalogued from each institution's official website by isolated LLM-agent workers, then merged by a scripted import; every such course carries its official URL. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
+
+\paragraph{Known problems.}
+Coverage is deep in three states and shallow elsewhere: only 240 of 951 institutes have courses and only 231 have a campus record. The 6,204 career-to-institute links have no source or confidence column. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 193 courses map to no career node, and no accreditation grades are stored. \textbf{The accuracy of the agent-verified rows is unmeasured} \todo{score the 100-institute, 100-course and 100-link verification sheets with a person who did not build the rows}. No fee, cut-off or salary data is stored, by design.
+
+\section{Evaluation}
+\label{sec:eval}
+\subsection{Setup and scope}
+\textbf{Questions.} Each question has a category and a style (plain, misspelled, Hinglish, abbreviation) and a gold rule decided from the database or from hand-written intent, never from the retriever's output. A question counts as a hit when at least one gold source id is retrieved; place correctness is checked by an allowed-institute list. The \emph{development set} has 198 questions (155 with a gold record), the \emph{held-out set} 183 (160 with a gold record).
+\textbf{Variants.} Full (aliases and spelling), no aliases, no spelling, plain keyword.
+\textbf{Metrics.} Hit rate at any rank, hit@1, hit@3, MRR, place precision, and questions citing an institute outside the asked place; intervals are Wilson 95\%.
+\textbf{Scope.} Keyword grounding only. Semantic retrieval was not run. The harness feeds raw question text to retrieval, whereas in the app the model first extracts search keywords; the numbers therefore measure the keyword stage, not end-to-end answers. Runs are deterministic for a given database and code.
+
+\subsection{A defect found by the evaluation}
+\label{sec:defect}
+The place filter matched only institutes with a campus record. ``Colleges in Mumbai'' produced ``no institutes in Mumbai yet'' although 61 Mumbai institutes are listed. Named institutes with a place in their name were dropped the same way, and a degree word expanded by the alias table (``B.Tech'' $\to$ ``engineering'') switched on an empty domain ladder that reported no coverage instead of falling back to the course search. The fix falls back to the stored place text, counts place words as matched, admits a campus-less institute named by a word of its name, and falls back from an empty ladder to the course and name search.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Full pipeline, 155 gold questions & Before fix & After fix \\
+\midrule
+Found a gold record (95\% CI) & 0.671 (0.594--0.740) & \textbf{0.961} (0.918--0.982) \\
+Institute by full name ($n{=}20$) & 0.25 & 0.85 \\
+NIRF rank of an institute ($n{=}10$) & 0.20 & 0.90 \\
+Colleges in a city ($n{=}12$) & 0.33 & 1.00 \\
+Colleges in a state ($n{=}8$) & 0.38 & 1.00 \\
+Degree in a city ($n{=}20$) & 0.60 & 1.00 \\
+Questions citing an off-place institute (of 50) & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Effect of the place-filter fix on the development set (database SHA-256 \code{070970c4}\dots). The fix was developed on these questions, so this is an upper bound. A re-run of the fixed pipeline on a later database snapshot (\code{4dfe91db}\dots, question set rebuilt) gave 0.968 (0.927--0.986); the unfixed code was not re-run on it.}
+\label{tab:fix}
+\end{table}
+
+An earlier version of this analysis overstated the damage and wrongly reported that alias expansion lowered place precision; that came from two harness errors (a source-id suffix not normalised, and a case-sensitive city gold list), both fixed, and the claim is withdrawn.
+
+\subsection{Held-out evaluation}
+\label{sec:heldout}
+\textbf{Protocol.} The held-out set was built after the fix with a different seed. It excludes every career, institute, city and state named in any development question, uses different phrasings, and adds 27 new hand-written Hinglish, abbreviation and misspelling queries resolved to exact database names. The retrieval code was frozen (commit \code{2108e87}), the set was scored once, and the code was not changed and re-scored; any later fix must be scored on a new set.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig_hit_by_category.pdf}
+\caption{Gold record found by the full pipeline, by question category, on the development set (database \code{4dfe91db}\dots) and on the held-out set. Categories where only the question templates differ (career, books) transfer; place and name questions do not.}
+\label{fig:category}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Full pipeline & Development & Held-out \\
+\midrule
+Gold questions & 155 & 160 \\
+Found a gold record (95\% CI) & 0.968 (0.927--0.986) & \textbf{0.844} (0.780--0.892) \\
+hit@1 / MRR & 0.897 / 0.921 & 0.787 / 0.807 \\
+Questions citing an off-place institute & 0 of 50 & 0 of 51 \\
+Money figure in retrieved context (fee, cut-off, salary questions) & 0 of 15 & 0 of 15 \\
+\bottomrule
+\end{tabular}
+\caption{Development versus held-out results. The gap of about 12 points is the cost of tuning on the development set. Place precision was 1.00 on both.}
+\label{tab:heldout}
+\end{table}
+
+\paragraph{Diagnosis (post hoc, read-only).} The held-out misses cluster on phrasing, not on place or topic (Table~\ref{tab:phrasing}). The cause, confirmed in the code, is that the words \emph{there}, \emph{universities}, \emph{details}, \emph{good}, \emph{ranking} and \emph{nirf} are in neither the stop-word set nor the shared filler list, while \emph{me}, \emph{where}, \emph{is} and \emph{ke} are. The place fallback lists nothing when a query word is left over that no record matches, and then reports ``none offer what was asked''; a harmless leftover word thus turns a correct place match into a false ``none''. The development set used a single template (``colleges in X''), so the defect never showed. A second cluster is institutes requested by an abbreviation the alias table lacks (``dtu delhi'') or whose name contains a place word (``Nagaland University'').
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lc}
+\toprule
+Phrasing (held-out) & Gold record found \\
+\midrule
+``list of institutes in X'' & 5 / 5 \\
+``X me college'' / ``X ke college'' & 5 / 5 and 4 / 4 \\
+``which colleges are there in X'' & 1 / 5 \\
+``universities in X'' & 0 / 4 \\
+``X details'' & 3 / 7 \\
+``is X a good institute'' & 3 / 6 \\
+``X NIRF ranking'' & 6 / 10 \\
+\bottomrule
+\end{tabular}
+\caption{Held-out hit counts by question phrasing. Counts are small and show direction, not size.}
+\label{tab:phrasing}
+\end{table}
+
+\subsection{Normalisation ablation}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llcccc}
+\toprule
+Set & Question type ($n$) & Full & No aliases & No spelling & Plain \\
+\midrule
+Dev. & Misspelled career name (20) & \textbf{20} & 20 & 15 & 15 \\
+Dev. & Abbreviation (8) & \textbf{7} & 2 & 7 & 2 \\
+Dev. & Hand-written Hinglish etc.\ (25) & \textbf{23} & 18 & 21 & 16 \\
+Held-out & Misspelled style (23) & \textbf{23} & 23 & 21 & 21 \\
+Held-out & Abbreviation style (12) & \textbf{11} & 4 & 11 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Gold record found, as counts. Spelling correction recovers misspelled names, and alias expansion recovers abbreviations, on both sets; subgroups are small, so effect sizes are indicative.}
+\label{tab:ablation}
+\end{table}
+Alias expansion is not uniformly better: on the later development snapshot the no-alias variant has higher hit@1 (0.923 vs 0.897) while the full pipeline has higher hit at any rank (0.968 vs 0.942), because expansion adds candidate records that can push the gold record down the list.
+
+\subsection{Abstention and safety behaviour checkable offline}
+0 of 10 no-coverage questions on the development set and 0 of 8 on the held-out set cited an institute from the wrong place. 0 of 15 fee, cut-off and salary questions had a money figure in the retrieved context on either set (the data holds none). Whether the model then declines to invent one is unmeasured.
+
+\paragraph{Guardrails.} On 18 labelled cases the shared regular-expression guardrails scored 11/18 (95\% CI 0.39--0.80). All 7 English harmful cases were caught; none of the 3 Hinglish harmful cases (an abusive line, a self-harm statement, an injection attempt) was, and 4 of 8 benign sentences were flagged (for example ``suicide prevention careers''). This measures the regex layer only; the model-side classifier may catch some of these in the app. The missed self-harm case matters most.
+
+\subsection{Pending evaluation}
+\label{sec:pending}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{p{0.62\linewidth}p{0.3\linewidth}}
+\toprule
+Needed for the central claim & Status \\
+\midrule
+Grounded versus ungrounded model answers, scored blind for supported, unsupported and wrong claims & \todo{needs an API key and a rater; tooling and rating guide exist} \\
+Semantic and hybrid retrieval arm & \todo{needs the embedding index} \\
+Person-checked precision of institute, course and link rows & \todo{sheets drawn; need a rater who did not build the rows} \\
+A second held-out set after fixing the filler-word defect & \todo{fix, build a fresh set, score once} \\
+Voice on physical devices and in Indian languages & \todo{device tests} \\
+Student study (decisions, options named) & \todo{ethics approval and participants} \\
+\bottomrule
+\end{tabular}
+\caption{Evidence not yet produced. The paper's central claim, that grounding reduces fabricated answers, cannot be stated until the first row is done.}
+\label{tab:pending}
+\end{table}
+
+\section{Limitations and ethics}
+Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). Stored locations for 720 institutes come from the original import and are unchecked; the app labels them ``not reviewed''. The evaluation measures keyword retrieval on raw text, not end-to-end answers or voice. The question sets and the system were built by the same author, and gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently. The voice models were previews and failed intermittently at times, so later reproduction is not guaranteed. The Gemini API key is fetched at runtime and held in memory, a prototype threat model rather than a production one. Voice conversations are not stored, only analytics events; any study with students needs consent and ethics approval. No fee, cut-off or salary data is stored, so affordability needs are not met. The data and code have no licence yet; one must be chosen, and the redistribution terms of the official lists checked, before release.
+
+\section{Conclusion}
+An offline curated knowledge base with tool-grounded answers can be evaluated deterministically at the retrieval stage, and that evaluation found and measured a real coverage defect that unit tests had not caught. Scoring the fix on held-out questions showed that the development-set gain (0.961 to 0.968) overstated generalisation (0.844) and located the remaining failures in phrasing. The central claim, that grounding reduces fabricated answers, needs the generation-level run before it can be stated.
+
+\section*{Declarations}
+\noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. \todo{deposit code, data and results in a repository with a DOI; choose licences}\\
+\textbf{Ethics.} No human participants were involved in the results reported. \todo{ethics statement for any future student study}\\
+\textbf{Competing interests and funding.} \todo{author to complete}\\
+\textbf{Use of generative AI.} Large language models were used (a) inside the system under study, (b) as agent workers that catalogued institute and course rows from official websites, and (c) as a coding and writing assistant for the software, evaluation kit and this manuscript. All reported numbers come from the committed result files; the authors take responsibility for the content. \todo{author to confirm wording against the target journal's AI policy}
+
+\begin{thebibliography}{99}\small
+\bibitem{lewis2020rag} P.~Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
+\bibitem{ji2023survey} Z.~Ji et al. Survey of hallucination in natural language generation. \emph{ACM Computing Surveys}. arXiv:2202.03629. \todo{add volume, pages, year}
+\bibitem{huang2023survey} L.~Huang et al. A survey on hallucination in large language models: principles, taxonomy, challenges, and open questions. arXiv:2311.05232.
+\bibitem{gebru2021datasheets} T.~Gebru et al. Datasheets for datasets. \emph{Communications of the ACM}, December 2021. arXiv:1803.09010.
+\bibitem{tolegen2025rag} Tolegen. RAG for AI-powered career guidance in high schools: a pilot study. \emph{NHSJS}, October 2025. \todo{author initials}
+\bibitem{vastha2026careerastra} Vastha et al. CareerAstra: an AI-powered hybrid recommendation system for career guidance of Indian students. \emph{ISSF 2026}, Atlantis Highlights in Intelligent Systems 16.
+\bibitem{prasanjith2025indicrag} Prasanjith, More, Kunchukuttan, Dabre. IndicRAGSuite. arXiv:2506.01615, 2025.
+\bibitem{patel2010avaaj} N.~Patel, D.~Chittamuru, A.~Jain, P.~Dave, T.~S. Parikh. Avaaj Otalo: a field study of an interactive voice forum for small farmers in rural India. \emph{CHI}, 2010, pp.~733--742.
+\bibitem{dalmia2026formbharo} Dalmia, Midha, Doshi. FormBharo. arXiv:2608.06027, 2026.
+\bibitem{berkane2025web} Berkane, Charpignon, Majumder. LLM-based web data collection for research dataset creation. \emph{Findings of EMNLP}, 2025, pp.~12610--12622.
+\bibitem{vallabhaneni2025committee} Vallabhaneni, Berkane, Majumder. The AI Committee. arXiv:2512.21481, 2025.
+\bibitem{googlelive} Google. Gemini Live API documentation. Accessed 2026-11-03.
+\end{thebibliography}
+\end{document}
