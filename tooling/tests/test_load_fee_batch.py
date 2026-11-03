@@ -92,6 +92,19 @@ class LoadFeeBatchTest(unittest.TestCase):
         self.assertEqual(db.execute("select confidence from course_fees").fetchone()[0], "low")
         self.assertEqual(db.execute("select confidence from institute_fees").fetchone()[0], "high")
 
+    def test_min_confidence_keeps_unverified_fees_out_of_the_database(self) -> None:
+        payload = self._payload(
+            course_fees=[{**self.fee, "confidence": "high"},
+                         {**self.fee, "fee_type": "exam", "confidence": "low"}],
+            institute_fees=[{**self.hostel, "confidence": "medium"}])
+        result = load_batch([self._file(payload)], self.db_path, write=True, min_confidence="high")
+        self.assertEqual((result["course_fees"], result["institute_fees"], result["skipped_below_floor"]),
+                         (1, 0, 2))
+        self.assertEqual(self._counts(), (1, 0))
+
+        result = load_batch([self._file(payload)], self.db_path, write=True, min_confidence="medium")
+        self.assertEqual(self._counts(), (1, 1))
+
     def test_invalid_fees_block_the_whole_batch(self) -> None:
         good = self._file(self._payload(), "good.json")
         bad_cases = {

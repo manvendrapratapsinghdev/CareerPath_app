@@ -21,7 +21,9 @@ tables are created in the target database if missing. Re-loading a fee replaces 
 
 Usage:
   python3 tooling/load_fee_batch.py research/fee_pilot/*.json --database /tmp/career_path_copy.db [--write]
-         [--confidence medium] [--sheet research/fee_pilot/verification_sheet.csv]
+         [--confidence medium] [--min-confidence high] [--sheet research/fee_pilot/verification_sheet.csv]
+--min-confidence skips fees below that level (the queries in the app do not filter by confidence, so what is
+loaded into a shipped database must already be verified).
 """
 
 from __future__ import annotations
@@ -45,7 +47,7 @@ from fees_ngos_schema import apply as apply_fees_ngos  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = REPO_ROOT / "assets/data/career_path.db"
-CONFIDENCES = ("high", "medium", "low")
+CONFIDENCES = ("low", "medium", "high")  # ascending, so the index is the rank
 EXTRA_KEYS = ("evidence", "confidence")  # allowed in the pilot file, not part of the agent-result schema
 
 
@@ -95,9 +97,18 @@ def validate_file(db: sqlite3.Connection, payload: dict[str, Any]) -> list[str]:
 
 
 def load_file(db: sqlite3.Connection, payload: dict[str, Any], default_confidence: str,
-              today: str) -> dict[str, int]:
-    counts = {"course_fees": 0, "institute_fees": 0}
+              today: str, min_confidence: str = "low") -> dict[str, int]:
+    counts = {"course_fees": 0, "institute_fees": 0, "skipped_below_floor": 0}
+    floor = CONFIDENCES.index(min_confidence)
+
+    def below_floor(fee: dict[str, Any]) -> bool:
+        skip = CONFIDENCES.index(fee.get("confidence", default_confidence)) < floor
+        counts["skipped_below_floor"] += skip
+        return skip
+
     for fee in payload.get("course_fees", []):
+        if below_floor(fee):
+            continue
         db.execute(
             "INSERT INTO course_fees (course_id, academic_year, fee_type, amount_inr, per, category, seat_type,"
             " label, source_url, source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
@@ -110,6 +121,8 @@ def load_file(db: sqlite3.Connection, payload: dict[str, Any], default_confidenc
              fee.get("confidence", default_confidence), fee["notes"]))
         counts["course_fees"] += 1
     for fee in payload.get("institute_fees", []):
+        if below_floor(fee):
+            continue
         db.execute(
             "INSERT INTO institute_fees (institute_id, academic_year, fee_type, amount_inr, per, label, source_url,"
             " source_kind, verified_at, confidence, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
@@ -145,7 +158,7 @@ def verification_rows(db: sqlite3.Connection, payload: dict[str, Any]) -> list[d
 
 
 def load_batch(paths: list[Path], database: Path, write: bool, default_confidence: str = "medium",
-               sheet: Path | None = None) -> dict[str, Any]:
+               sheet: Path | None = None, min_confidence: str = "low") -> dict[str, Any]:
     # A dry run works on a throw-away copy: schema creation (executescript) commits on its own,
     # so a rollback alone would still leave the new tables in the target database.
     scratch = None if write else tempfile.TemporaryDirectory()
@@ -163,9 +176,9 @@ def load_batch(paths: list[Path], database: Path, write: bool, default_confidenc
             raise BatchError(json.dumps(problems, indent=1, ensure_ascii=False))
         apply_fees_ngos(db)
         today = datetime.date.today().isoformat()
-        totals = {"course_fees": 0, "institute_fees": 0}
+        totals = {"course_fees": 0, "institute_fees": 0, "skipped_below_floor": 0}
         for payload in payloads.values():
-            for key, count in load_file(db, payload, default_confidence, today).items():
+            for key, count in load_file(db, payload, default_confidence, today, min_confidence).items():
                 totals[key] += count
         if sheet is not None:
             sheet.parent.mkdir(parents=True, exist_ok=True)
@@ -192,18 +205,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--write", action="store_true", help="commit (default is a dry run)")
     parser.add_argument("--confidence", choices=CONFIDENCES, default="medium")
     parser.add_argument("--sheet", type=Path, help="write a CSV worksheet for independent verification")
+    parser.add_argument("--min-confidence", choices=CONFIDENCES, default="low",
+                        help="skip fees below this confidence (use 'high' for the shipped database)")
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     try:
-        result = load_batch(args.files, args.database, args.write, args.confidence, args.sheet)
+        result = load_batch(args.files, args.database, args.write, args.confidence, args.sheet,
+                            args.min_confidence)
     except BatchError as error:
         print(f"nothing loaded; fix these first:\n{error}", file=sys.stderr)
         return 1
     print(f"{result['course_fees']} course fees, {result['institute_fees']} institute fees from "
-          f"{result['files']} files " + ("WRITTEN" if result["written"] else "(dry run, nothing written)"))
+          f"{result['files']} files " + ("WRITTEN" if result["written"] else "(dry run, nothing written)")
+          + (f"; {result['skipped_below_floor']} skipped below --min-confidence" if result["skipped_below_floor"] else ""))
     return 0
 
 
