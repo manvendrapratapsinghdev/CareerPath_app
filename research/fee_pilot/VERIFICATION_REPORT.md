@@ -25,13 +25,13 @@ Date: 2026-11-03 · Plan: `docs/plans/DATA_EXPANSION_PLAN.md` (Phase 3, fees) ·
 | MNIT Jaipur (547) | 12 course + 5 institute | 17 / 17 after corrections | high | B.Tech/B.Arch 62,500 is the top income band only; labels added |
 | IIM Udaipur (532) | 4 course + 5 institute | 9 / 9 | high | per **term**; tuition is first-year Terms II–III, labelled |
 | AIIMS Jodhpur (587) | 1 course (MBBS admission fee) | 1 / 1 | high | no MBBS tuition or hostel fee published in the booklets |
-| IIT Jodhpur (533) | 7 course + 5 institute | **0 / 12** | **low** | source host serves an incomplete TLS chain; could not be verified without bypassing certificate checks |
+| IIT Jodhpur (533) | 7 course + 5 institute | 12 / 12 (re-verified 2026-11-03) | high | first verifier could not fetch the source (TLS chain); re-checked by direct reading of the PDF. B.Tech 1,00,000 is the top income band only: recorded in `seat_type` |
 | Engineering College Bikaner (513) | none | n/a | n/a | no fee has a stated academic year |
 | Dr S. N. Medical College Jodhpur (512) | none | n/a | n/a | `*.rajasthan.gov.in` unreachable from this environment |
 | SMS Medical College Jaipur (566) | none | n/a | n/a | `*.rajasthan.gov.in` unreachable from this environment |
 
-**Totals:** 55 fees collected → 43 verified (high) and 12 unverified (low). Loading with `--min-confidence high` puts exactly
-the 43 verified fees (29 course + 14 institute) in the database.
+**Totals:** 55 fees collected → all 55 verified (high): 36 course + 19 institute. Loading with `--min-confidence high` loads
+all of them.
 
 ## Problems found while verifying (all addressed)
 
@@ -45,12 +45,14 @@ the 43 verified fees (29 course + 14 institute) in the database.
 | Summary would have shown IIM Udaipur's first-year Terms II–III fee as its tuition | Labelled fees are components and never set the summary |
 | Unverified (low) fees would reach the app: queries do not filter by confidence | Loader `--min-confidence` floor; load the shipped DB with `high` |
 | A dry run created the empty fee tables in the target DB | Dry run now works on a scratch copy |
-| Verifier launch blocked by the auto-mode classifier: my prompt allowed `curl --insecure` | Allowance withdrawn from all verifiers; unreachable sources are reported as `source_unreachable` |
+| Verifier launch blocked by the auto-mode classifier: my prompt allowed `curl --insecure` | Allowance withdrawn from all verifiers; unreachable sources are reported as `source_unreachable`; IIT Jodhpur later re-checked with normal validation |
 
 ## Not verified / open
 
-- **IIT Jodhpur (12 fees):** re-check from a network or host that validates `www.iitj.ac.in`, or ask the institute to fix its
-  certificate chain. Until then they stay `low` and are excluded from `--min-confidence high` loads and exports.
+- **IIT Jodhpur TLS:** the first verifier's environment could not validate `www.iitj.ac.in` (its server omits an intermediate
+  certificate; the lead's macOS system trust store completes the chain). It was re-checked with normal certificate validation,
+  never bypassed. That second check was done by the lead reading the PDF, not by a fresh independent agent
+  (`verification/v3_rerun_results.json`).
 - **Rajasthan medical colleges (SMS Jaipur, Dr S. N. Jodhpur, and the rest):** needs a network that can reach
   `*.rajasthan.gov.in` to read the state fee order and counselling prospectus.
 - **Wider coverage:** 8 institutes, mostly central institutions with published fee PDFs. Remaining institutes, PhD and
