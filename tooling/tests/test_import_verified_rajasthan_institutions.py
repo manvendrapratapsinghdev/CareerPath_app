@@ -90,11 +90,11 @@ class VerifiedInstitutionImportTest(unittest.TestCase):
         finally:
             connection.close()
 
-        self.assertEqual(verified_institutes, 240)
-        self.assertEqual(courses, 8376)
+        self.assertEqual(verified_institutes, 239)
+        self.assertEqual(courses, 8274)
         self.assertEqual(missing_locations, 0)
         self.assertEqual(unverified_courses, 0)
-        self.assertEqual(mapping_gaps, 193)
+        self.assertEqual(mapping_gaps, 190)
         self.assertEqual(imported_foreign_key_errors, [])
 
     def test_location_and_ranking_indexes_are_queryable(self) -> None:

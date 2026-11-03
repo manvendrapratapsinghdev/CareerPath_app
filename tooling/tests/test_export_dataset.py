@@ -62,9 +62,9 @@ class ExportDatasetTest(unittest.TestCase):
         manifest = export_dataset(self.db_path, self.out_dir, "test")
         target = self.out_dir / "career_path_test"
 
-        self.assertEqual(manifest["tables"]["institutes"]["rows"], 951)
-        self.assertEqual(len(_read_csv(target / "institutes.csv")), 951)
-        self.assertEqual(len(json.loads((target / "institutes.json").read_text())), 951)
+        self.assertEqual(manifest["tables"]["institutes"]["rows"], 950)
+        self.assertEqual(len(_read_csv(target / "institutes.csv")), 950)
+        self.assertEqual(len(json.loads((target / "institutes.json").read_text())), 950)
         self.assertIn("course_fees", manifest["skipped_tables"])
         self.assertIn("ngos", manifest["skipped_tables"])
         self.assertTrue((target / "README.md").exists())

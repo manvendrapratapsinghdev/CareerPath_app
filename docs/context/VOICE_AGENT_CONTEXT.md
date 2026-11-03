@@ -426,8 +426,9 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
   Madhusudan LU, SGTB State University of Law; family `state_law_university`). 13 carry NIRF 2025 Law ranks. D3: all 68
   universities on ICAR's State Agricultural Universities list + UAS Mandya from UGC's list (52 agricultural/horticulture/fisheries → `state_agricultural_university`,
   17 veterinary → `state_veterinary_university`), names hand-corrected, seats from UGC addresses, 73 NIRF 2025 rank rows; constituent
-  colleges (RCA Udaipur, Madras/Bombay Veterinary College) stay separate for Wave G. The "ANDUAT …, Kumarganj, Ayodhya" duplicate is
-  not merged: both ANDUAT rows carry a research `source_id`, and `merge_into` refuses such pairs (the importer would recreate them).
+  colleges (RCA Udaipur, Madras/Bombay Veterinary College) stay separate for Wave G. The "ANDUAT …, Kumarganj, Ayodhya" duplicate was
+  first left alone (both ANDUAT rows carry a research `source_id`, and `merge_into` refuses such pairs) and merged later by
+  `tooling/merge_duplicate_institutes.py`.
   T4 clean-up applied: 19 more duplicate rows merged (ISB, MICA, XLRI, TISS, IGIDR, CMI, FMS Delhi, IIIT Bangalore, SVPNPA, Christ,
   Loyola, Whistling Woods …; 7 of the 26 approved were already merged by J1/D1/D3), and "DIET", "State CTEs" and "Government
   Polytechnics (Various States)" are family records (`confidence = medium`). Wave J1: ICAI, ICSI, ICMAI, IAI (their Acts) and
@@ -515,17 +516,22 @@ proposed merges, department → parent links and family-record flags, each with 
 `--apply research/cleanup/cleanup_approved.csv --write` applies only the approved rows in one transaction (merges use `merge_into`;
 children copy the parent's classification with `confidence = 'medium'`; tiers rebuilt; foreign-key check). Batch-classified rows are
 only ever targets or parents; departments whose parent is not classified stay "blocked", so re-run the dry run after each wave.
+Rows a batch has classified cannot go through that sheet. `tooling/fix_family_overcounts.py` (dry run by default, `--write` commits; explicit,
+name-guarded, idempotent) holds the five such fixes made for audit T4 (2026-11-03): Delhi School of Economics → University of Delhi and three
+Udaipur colleges → MPUAT become children; the GGSIPU law school moves from `state_law_university` to `state_university`. Acharya Narendra Deva University
+of Agriculture and Technology was in the DB twice (ids 674 and 714: the same 102 courses and official URLs, the same campus place, two research
+source ids, so `merge_into` refuses the pair). `tooling/merge_duplicate_institutes.py` (same dry-run/`--write` pattern, explicit `MERGES` list,
+refuses on a name, place or course mismatch and on any institute-referencing table it does not know) folded 674 into 714, which holds the ICAR
+verification and tier rows: 714's courses and career-node links stay, 51 blank specializations are copied from 674, its categories and NIRF
+matches move over, its node links and campus are dropped. The two rows had mapped 24 courses to different career nodes; 714's were kept, so
+the three Community Science courses 674 had left unmapped on purpose are now mapped to "Common Paths" (low). Re-running the UP NIRF import for
+674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` in the asset is stale (600 rows; `assign_tiers` now gives ~1,170);
+refreshing it changes the ladders, so it was left alone.
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
 The app **overwrites its on-device copy from the asset on every start** → shipping a new `.db` asset is the only way to change data;
 bump the version in `pubspec.yaml` when you do. Schema changes require matching edits in `LocalDatabase` queries + models + tests.
 
 ## 9. Tests covering the voice path (all under `test/`)
-Rows a batch has classified cannot go through that sheet. `tooling/fix_family_overcounts.py` (dry run by default, `--write` commits; explicit,
-name-guarded, idempotent) holds the five such fixes made for audit T4 (2026-11-03): Delhi School of Economics → University of Delhi and three
-Udaipur colleges → MPUAT become children; the GGSIPU law school moves from `state_law_university` to `state_university`. Still over: state
-agricultural universities 53 listed vs 52, because Acharya Narendra Deva University (ids 674 and 714, 102 courses each, two research source ids)
-is in the DB twice and `merge_into` refuses that merge. `institute_domain_tiers` in the asset is stale (600 rows; `assign_tiers` now gives ~1,170);
-refreshing it changes the ladders, so it was left alone.
 
 | Test | Covers |
 |---|---|
