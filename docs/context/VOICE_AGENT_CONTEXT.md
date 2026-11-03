@@ -520,6 +520,12 @@ The app **overwrites its on-device copy from the asset on every start** → ship
 bump the version in `pubspec.yaml` when you do. Schema changes require matching edits in `LocalDatabase` queries + models + tests.
 
 ## 9. Tests covering the voice path (all under `test/`)
+Rows a batch has classified cannot go through that sheet. `tooling/fix_family_overcounts.py` (dry run by default, `--write` commits; explicit,
+name-guarded, idempotent) holds the five such fixes made for audit T4 (2026-11-03): Delhi School of Economics → University of Delhi and three
+Udaipur colleges → MPUAT become children; the GGSIPU law school moves from `state_law_university` to `state_university`. Still over: state
+agricultural universities 53 listed vs 52, because Acharya Narendra Deva University (ids 674 and 714, 102 courses each, two research source ids)
+is in the DB twice and `merge_into` refuses that merge. `institute_domain_tiers` in the asset is stale (600 rows; `assign_tiers` now gives ~1,170);
+refreshing it changes the ladders, so it was left alone.
 
 | Test | Covers |
 |---|---|
