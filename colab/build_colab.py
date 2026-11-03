@@ -29,49 +29,75 @@ Asks Gemini every held-out question twice, once **without** CareerPath's records
 (the app's grounded prompt), and saves every answer so the paper's analysis can use them.
 
 **Before you start**
-1. Add your key as a Colab secret named `GEMINI_API_KEY` (left sidebar, key icon, tick *Notebook access*). It is never printed or saved. If there is no secret, the notebook asks for it with a hidden prompt.
-2. Have `ablation_inputs.zip` ready (made on the Mac by `python3 colab/build_colab.py`).
+1. **Key.** In Colab, add it as a secret named `GEMINI_API_KEY` (left sidebar, key icon, tick *Notebook access*). In VS Code or Jupyter on your Mac it is read from the `GEMINI_API_KEY` environment variable or from `~/.careerpath_gemini_key`. Otherwise the notebook asks with a hidden prompt. It is never printed or saved.
+2. **Inputs.** In Colab, have `ablation_inputs.zip` ready (made by `python3 colab/build_colab.py`). In VS Code, open the CareerPath repository folder and it reads the repository files directly, saving answers to `research/eval/heldout/gemini/`.
 3. **Quota:** the free tier allows only about 20 requests per day per model, and this run needs 366. On the free tier the notebook stops cleanly when the quota is hit and keeps what it has; run the last cells again after the daily reset. With billing enabled on the key's project it finishes in one go (roughly 10 to 25 minutes).
 
 Run the cells top to bottom. The run is **resumable**: answers already saved are skipped."""
 
-SETUP = '''#@title 1. Upload ablation_inputs.zip
+SETUP = '''#@title 1. Inputs (Colab: upload ablation_inputs.zip; VS Code / Jupyter: reads the repository)
 import io, json, os, sys, zipfile
 from pathlib import Path
-from google.colab import files
+try:
+    from google.colab import files
+    IN_COLAB = True
+except ImportError:
+    IN_COLAB = False
 
-if not Path("inputs/eval_gemini_ablation.py").exists():
-    uploaded = files.upload()
-    Path("inputs").mkdir(exist_ok=True)
-    zipfile.ZipFile(io.BytesIO(uploaded[next(iter(uploaded))])).extractall("inputs")
-print(sorted(os.listdir("inputs")))
+if IN_COLAB:
+    if not Path("inputs/eval_gemini_ablation.py").exists():
+        uploaded = files.upload()
+        Path("inputs").mkdir(exist_ok=True)
+        zipfile.ZipFile(io.BytesIO(uploaded[next(iter(uploaded))])).extractall("inputs")
+    REPO = None
+    SCRIPT, QUESTIONS_FILE, CONTEXTS_FILE = (
+        Path("inputs") / name for name in ("eval_gemini_ablation.py", "questions.json", "contexts.json"))
+else:
+    REPO = next((p for p in [Path.cwd(), *Path.cwd().parents]
+                 if (p / "tooling/eval_gemini_ablation.py").exists()), None)
+    assert REPO, "open the CareerPath repository folder in VS Code so the notebook can find tooling/"
+    SCRIPT = REPO / "tooling/eval_gemini_ablation.py"
+    QUESTIONS_FILE = REPO / "research/eval/heldout/questions.json"
+    CONTEXTS_FILE = REPO / "research/eval/heldout/results/contexts_heldout_2026-11-03.json"
+print("running in", "Colab" if IN_COLAB else f"VS Code / Jupyter (repository: {REPO})")
 
-sys.path.insert(0, "inputs")
+sys.path.insert(0, str(SCRIPT.parent))
 import eval_gemini_ablation as ab
 
-questions = ab.load_questions(Path("inputs/questions.json"), None)
-contexts = json.loads(Path("inputs/contexts.json").read_text(encoding="utf-8"))
+questions = ab.load_questions(QUESTIONS_FILE, None)
+contexts = json.loads(CONTEXTS_FILE.read_text(encoding="utf-8"))
 print(f"{len(questions)} questions x {len(ab.ARMS)} arms = {len(questions) * len(ab.ARMS)} calls")'''
 
-STORAGE = '''#@title 2. Where to save the answers (Google Drive, so a disconnect loses nothing)
+STORAGE = '''#@title 2. Where to save the answers (Colab: Google Drive; VS Code: research/eval/heldout/gemini)
 from pathlib import Path
-try:
-    from google.colab import drive
-    drive.mount("/content/drive")
-    OUT_DIR = Path("/content/drive/MyDrive/careerpath_ablation")
-except Exception as error:  # Drive declined: keep going, but answers live only in this session
-    print("Drive not mounted:", type(error).__name__, "- saving to the session disk instead")
-    OUT_DIR = Path("careerpath_ablation")   # relative to /content on Colab
+if IN_COLAB:
+    try:
+        from google.colab import drive
+        drive.mount("/content/drive")
+        OUT_DIR = Path("/content/drive/MyDrive/careerpath_ablation")
+    except Exception as error:  # Drive declined: keep going, but answers live only in this session
+        print("Drive not mounted:", type(error).__name__, "- saving to the session disk instead")
+        OUT_DIR = Path("careerpath_ablation")   # relative to /content on Colab
+else:
+    OUT_DIR = REPO / "research/eval/heldout/gemini"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT = OUT_DIR / "answers.jsonl"
 print("answers go to", OUT)'''
 
 KEY = '''#@title 3. Gemini key (never printed or saved)
-from getpass import getpass
-try:
-    from google.colab import userdata
-    API_KEY = userdata.get("GEMINI_API_KEY")
-except Exception:
+API_KEY = None
+if IN_COLAB:
+    try:
+        from google.colab import userdata
+        API_KEY = userdata.get("GEMINI_API_KEY")
+    except Exception:
+        pass
+API_KEY = API_KEY or os.environ.get("GEMINI_API_KEY", "").strip()
+key_file = Path.home() / ".careerpath_gemini_key"
+if not API_KEY and key_file.is_file():
+    API_KEY = key_file.read_text(encoding="utf-8").strip()
+if not API_KEY:
+    from getpass import getpass
     API_KEY = getpass("Gemini API key (hidden): ")
 assert API_KEY, "no key provided"
 MODEL = "gemini-2.5-flash"   # the model the app uses for typed chat
@@ -120,8 +146,8 @@ meta = {
     "answers": len(rows), "expected": expected, "complete": len(rows) == expected,
     "by_arm": dict(by_arm), "finish_reasons": {f"{a}/{r}": n for (a, r), n in reasons.items()},
     "answers_sha256": hashlib.sha256(OUT.read_bytes()).hexdigest(),
-    "questions_sha256": sha("inputs/questions.json"), "contexts_sha256": sha("inputs/contexts.json"),
-    "script_sha256": sha("inputs/eval_gemini_ablation.py"), "python": platform.python_version(),
+    "questions_sha256": sha(QUESTIONS_FILE), "contexts_sha256": sha(CONTEXTS_FILE),
+    "script_sha256": sha(SCRIPT), "python": platform.python_version(),
 }
 (OUT_DIR / "run_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 print(json.dumps(meta, indent=2))
@@ -129,10 +155,12 @@ truncated = sum(1 for r in rows if r["finish_reason"] != "STOP")
 print(f"\\n{len(rows)} of {expected} answers; {truncated} did not end normally (STOP).")
 if len(rows) < expected:
     print("Not complete yet: run cell 4 again, then this cell.")
-else:
+elif IN_COLAB:
     files.download(str(OUT))
     files.download(str(OUT_DIR / "run_meta.json"))
-    print("Downloaded answers.jsonl and run_meta.json: put them in research/eval/heldout/gemini/ and tell Claude.")'''
+    print("Downloaded answers.jsonl and run_meta.json: put them in research/eval/heldout/gemini/ and tell Claude.")
+else:
+    print(f"Complete. answers.jsonl and run_meta.json are in {OUT_DIR}; tell Claude.")'''
 
 
 def cell(kind: str, source: str) -> dict:

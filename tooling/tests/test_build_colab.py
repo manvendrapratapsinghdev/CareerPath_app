@@ -59,17 +59,34 @@ class NotebookTests(unittest.TestCase):
         self.assertNotIn("AIza", text)
         self.assertIn("userdata.get", text)
 
-    def run_cells(self, make_client) -> tuple[dict, list[str], str]:
+    def fake_repo(self) -> Path:
+        """A minimal checkout (the three input files in their repository places) for VS Code mode."""
+        repo = Path(self.tmp.name) / "repo"
+        for place, source in {
+            "tooling/eval_gemini_ablation.py": build_colab.INPUTS["eval_gemini_ablation.py"],
+            "research/eval/heldout/questions.json": build_colab.INPUTS["questions.json"],
+            "research/eval/heldout/results/contexts_heldout_2026-11-03.json": build_colab.INPUTS["contexts.json"],
+        }.items():
+            (repo / place).parent.mkdir(parents=True, exist_ok=True)
+            (repo / place).write_bytes(source.read_bytes())
+        return repo
+
+    def run_cells(self, make_client, colab: bool = True) -> tuple[dict, list[str], str]:
         downloads: list[str] = []
         namespace: dict = {}
         out = io.StringIO()
         previous = os.getcwd()
-        stubs = fake_colab(self.zip_path.read_bytes(), downloads)
-        os.chdir(self.tmp.name)
+        if colab:
+            stubs, workdir = fake_colab(self.zip_path.read_bytes(), downloads), Path(self.tmp.name)
+        else:  # like a Mac: importing google.colab fails, the key is in the environment
+            stubs, workdir = {"google.colab": None}, self.fake_repo()
+        os.chdir(workdir)
         sys.path_importer_cache.pop("inputs", None)  # a relative path entry is cached across tests
         importlib.invalidate_caches()
         try:
-            with mock.patch.dict(sys.modules, stubs), contextlib.redirect_stdout(out):
+            with mock.patch.dict(sys.modules, stubs), \
+                    mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}), \
+                    contextlib.redirect_stdout(out):
                 exec(compile(self.code[0], "<cell1>", "exec"), namespace)
                 namespace["ab"].GeminiClient = make_client
                 with mock.patch.object(namespace["ab"].time, "sleep"):
@@ -77,7 +94,7 @@ class NotebookTests(unittest.TestCase):
                         exec(compile(source, "<cell>", "exec"), namespace)
         finally:
             os.chdir(previous)
-            sys.path[:] = [p for p in sys.path if p != "inputs"]
+            sys.path[:] = [p for p in sys.path if p != "inputs" and not p.endswith("repo/tooling")]
             sys.modules.pop("eval_gemini_ablation", None)
         for name in ("OUT", "OUT_DIR"):  # relative to the temp dir the cells ran in
             namespace[name] = Path(self.tmp.name) / namespace[name]
@@ -97,6 +114,24 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual({r["arm"] for r in rows}, {"ungrounded", "grounded"})
         self.assertEqual(len(downloads), 2)
         self.assertTrue(json.loads((namespace["OUT_DIR"] / "run_meta.json").read_text())["complete"])
+        self.assertNotIn("fake-key", printed)
+
+    def test_cells_also_run_outside_colab_and_save_into_the_repository(self) -> None:
+        class Client:
+            def __init__(self, key, model):
+                assert key == "fake-key"
+
+            def generate(self, system, prompt):
+                return {"text": "an answer", "finish_reason": "STOP"}
+
+        namespace, downloads, printed = self.run_cells(Client, colab=False)
+        self.assertFalse(namespace["IN_COLAB"])
+        self.assertEqual(namespace["OUT_DIR"].resolve(),
+                         (Path(self.tmp.name) / "repo/research/eval/heldout/gemini").resolve())
+        rows = namespace["OUT"].read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(rows), len(namespace["questions"]) * 2)
+        self.assertEqual(downloads, [])
+        self.assertIn("Complete.", printed)
         self.assertNotIn("fake-key", printed)
 
     def test_a_quota_error_stops_cleanly_and_keeps_the_saved_answers(self) -> None:
