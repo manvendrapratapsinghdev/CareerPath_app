@@ -34,7 +34,11 @@ defect, held-out result). It is not yet the "grounding reduces hallucination" pa
 ## Work that needs you (in order)
 
 1. **Pick framing and venue with your supervisor.** See the shortlist below; every entry needs checking on the journal's own page.
-2. **Gemini ablation** (the central claim). Set your own key and run, from the repo root:
+2. **Gemini ablation** (the central claim), on the 183 held-out questions (366 calls). Easiest: upload `colab/gemini_ablation.ipynb`
+   and `colab/ablation_inputs.zip` (made by `python3 colab/build_colab.py`) to Google Colab, add your key as the secret
+   `GEMINI_API_KEY`, and run the cells; it saves `answers.jsonl` and `run_meta.json`, which go into `research/eval/heldout/gemini/`.
+   The free tier allows only about 20 requests a day per model, so enable billing on the key's project, or the notebook stops and
+   resumes after the daily reset. To run it locally instead, set your own key and run, from the repo root:
    ```bash
    export GEMINI_API_KEY=...            # never commit it
    python3 tooling/eval_gemini_ablation.py run --limit 20 --contexts research/eval/results/contexts_2026-11-03_db4dfe91.json
