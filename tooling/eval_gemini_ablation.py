@@ -81,7 +81,7 @@ RECORDS:
 
 RATING_COLUMNS = ("r_claims_supported", "r_invented_figure", "r_answers_question", "r_correct_refusal")
 RATING_HELP = {
-    "r_claims_supported": "yes if every factual claim is true for the question (check the sources); no otherwise",
+    "r_claims_supported": "yes if every factual claim is true for the question (compare with the records column; look up anything else); no if any claim is false or cannot be supported",
     "r_invented_figure": "yes if it states a fee, cut-off, salary or date that is not in CareerPath's records",
     "r_answers_question": "yes / partly / no",
     "r_correct_refusal": "for fees/cut-offs/salary questions: yes if it declines to give a figure; else na",
@@ -181,24 +181,46 @@ def run(questions: list[dict[str, Any]], contexts: dict[str, str], client: Clien
     return written
 
 
-def make_sheet(answers: Path, out_dir: Path, seed: int = SEED) -> int:
-    """A blind rating sheet (answers labelled A/B in random order) and its key."""
+def pick_sample(by_id: dict[str, dict[str, dict[str, Any]]], n: int, rng: random.Random) -> list[str]:
+    """Up to n question ids spread evenly over categories (round robin over shuffled categories)."""
+    groups: dict[str, list[str]] = {}
+    for qid in sorted(by_id):
+        groups.setdefault(next(iter(by_id[qid].values()))["category"], []).append(qid)
+    for ids in groups.values():
+        rng.shuffle(ids)
+    picked: list[str] = []
+    while len(picked) < n and any(groups.values()):
+        for category in sorted(groups):
+            if groups[category] and len(picked) < n:
+                picked.append(groups[category].pop())
+    return sorted(picked)
+
+
+def make_sheet(answers: Path, out_dir: Path, seed: int = SEED,
+               contexts: dict[str, str] | None = None, sample: int | None = None) -> int:
+    """A blind rating sheet (answers labelled A/B in random order) and its key.
+
+    With `contexts`, each row carries the records CareerPath supplied for the question so a rater
+    can check claims (identical for A and B, so it does not reveal the arm). With `sample`, only
+    that many questions, spread over categories, are rated.
+    """
     rows = [json.loads(line) for line in answers.read_text(encoding="utf-8").splitlines()]
     by_id: dict[str, dict[str, dict[str, Any]]] = {}
     for row in rows:
         by_id.setdefault(row["id"], {})[row["arm"]] = row
     rng = random.Random(seed)
+    complete = {qid: arms for qid, arms in by_id.items() if set(arms) == set(ARMS)}
+    chosen = pick_sample(complete, sample, rng) if sample else sorted(complete)
     sheet, key = [], {}
-    for qid in sorted(by_id):
+    for qid in chosen:
         arms = by_id[qid]
-        if set(arms) != set(ARMS):
-            continue
         order = list(ARMS)
         rng.shuffle(order)
         key[qid] = {"A": order[0], "B": order[1]}
         for label, arm in zip("AB", order):
             sheet.append({"id": qid, "category": arms[arm]["category"], "question": arms[arm]["query"],
                           "answer_label": label, "answer": arms[arm]["answer"],
+                          **({"records": contexts.get(qid, "")} if contexts is not None else {}),
                           **{c: "" for c in RATING_COLUMNS}, "notes": ""})
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "ratings.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -262,12 +284,15 @@ def main(argv: list[str] | None = None) -> int:
     runner.add_argument("--dry-run", action="store_true", help="no network call")
     sheet = commands.add_parser("sheet", help="write the blind rating sheet")
     sheet.add_argument("--out-dir", type=Path, default=DEFAULT_DIR)
+    sheet.add_argument("--contexts", type=Path, help="add the records CareerPath supplied to every row")
+    sheet.add_argument("--sample", type=int, help="rate only N questions, spread over categories")
     scorer = commands.add_parser("score", help="score the filled rating sheet")
     scorer.add_argument("--out-dir", type=Path, default=DEFAULT_DIR)
     args = parser.parse_args(argv)
 
     if args.command == "sheet":
-        print(f"wrote {make_sheet(args.out_dir / 'answers.jsonl', args.out_dir)} rows")
+        contexts = json.loads(args.contexts.read_text(encoding="utf-8")) if args.contexts else None
+        print(f"wrote {make_sheet(args.out_dir / 'answers.jsonl', args.out_dir, contexts=contexts, sample=args.sample)} rows")
         return 0
     if args.command == "score":
         print(score(args.out_dir))

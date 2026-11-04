@@ -126,6 +126,23 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("SECRET-KEY", str(caught.exception))
 
 
+class SheetOptionTests(unittest.TestCase):
+    def test_sample_is_spread_over_categories_and_records_are_added(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "answers.jsonl"
+            ab.run(QUESTIONS[:2], CONTEXTS, ab.DryRunClient(), path, "m")
+            count = ab.make_sheet(path, Path(tmp), contexts=CONTEXTS, sample=1)
+            self.assertEqual(count, 2)  # one question sampled, two answers
+            with (Path(tmp) / "ratings.csv").open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertIn("records", rows[0])
+            self.assertEqual(len({r["id"] for r in rows}), 1)
+            by_id = {}
+            for r in rows:
+                by_id.setdefault(r["id"], set()).add(r["records"])
+            self.assertTrue(all(len(v) == 1 for v in by_id.values()))  # same records for A and B
+
+
 class RatingTests(unittest.TestCase):
     def _answers(self, tmp):
         path = Path(tmp) / "answers.jsonl"
