@@ -91,12 +91,6 @@ class AuditTests(unittest.TestCase):
         with (self.out_dir / "column_profile.csv").open() as handle:
             self.assertIn("institutes", {row["table"] for row in csv.DictReader(handle)})
 
-    def test_shipped_database_has_no_integrity_or_foreign_key_findings(self) -> None:
-        findings, _ = audit(DEFAULT_DATABASE, self.out_dir, DOC, LIB)
-        by_id = {f.id: f for f in findings}
-        self.assertEqual(by_id["I1"].rows, [])
-        self.assertEqual(by_id["I2"].rows, [])
-
     def test_unmapped_courses_are_split_by_whether_a_reason_is_recorded(self) -> None:
         db = sqlite3.connect(self.db_path)
         institute_id = db.execute("select id from institutes order by id limit 1").fetchone()[0]
@@ -135,6 +129,12 @@ class AuditTests(unittest.TestCase):
         placeholders = " ".join(d for _, d in by_id["Q8"].rows)
         self.assertIn("Audit Chain Various", placeholders, "Q8 still lists the placeholder cities")
         self.assertIn("Audit Online Provider", placeholders)
+
+    def test_shipped_database_has_no_integrity_or_foreign_key_findings(self) -> None:
+        findings, _ = audit(DEFAULT_DATABASE, self.out_dir, DOC, LIB)
+        by_id = {f.id: f for f in findings}
+        self.assertEqual(by_id["I1"].rows, [])
+        self.assertEqual(by_id["I2"].rows, [])
 
 
 class FeeNgoAuditTests(unittest.TestCase):

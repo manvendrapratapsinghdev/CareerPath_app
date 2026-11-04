@@ -399,8 +399,8 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
                              join institute_courses c on c.id = ccn.course_id
                              join career_nodes n on n.id = ccn.node_id
                              where ccn.node_id in (select parent_id from career_nodes where parent_id is not null)""")),
-        Finding("T9", "Taxonomy", "medium", "Courses with no career-node mapping",
-                "Course never appears under a career path.",
+        Finding("T9", "Taxonomy", "medium", "Courses with no career-node mapping and no recorded reason",
+                "Course never appears under a career path, and nobody wrote down why.",
                 query(db, """select id, name || ' [institute ' || institute_id || ']' from institute_courses
                              where id not in (select course_id from course_career_nodes)
                                and trim(ifnull(mapping_gap, '')) = '' order by id""")),

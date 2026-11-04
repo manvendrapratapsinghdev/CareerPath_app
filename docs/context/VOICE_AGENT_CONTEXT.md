@@ -581,15 +581,15 @@ Tables the app never queries (build-time/taxonomy work, found by `tooling/audit_
 `v_institute_taxonomy`, `v_institute_profiles`) · `nirf_2025_source_records` 1 866 · `nirf_2025_institute_matches` 514 ·
 `countries` 1. `institute_accreditations` is empty, so NAAC grades never show.
 For a full integrity/coverage/quality pass run `python3 tooling/audit_database.py` (read-only; writes `research/audit/`).
+Audit rules worth knowing: T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
+on purpose, each with its reason (35 library science, 25 generic Ph.D./M.Phil., 16 home science, 12 generic B.A./B.Sc./M.Sc., 11 yoga, 8 public
+health, 8 geography/GIS, 7 astrology, 4 beauty and wellness, 67 one-offs). C8 skips institutes whose city is a placeholder ("Various", "Online"), which Q8 lists.
 **Fees, NGOs, scholarships (plan: `docs/plans/DATA_EXPANSION_PLAN.md`) — code is in, tables are NOT in the shipped asset yet.**
 `tooling/fees_ngos_schema.py` creates `course_fees`, `institute_fees`, `ngos`, `ngo_programmes`, `ngo_programme_career_nodes`
 (a fee needs `source_url`, `academic_year` `YYYY-YY`, `confidence`; NGO rows are organisation-level only, no personal contacts).
 Dart: `lib/models/fee.dart` (`CourseFee`, `InstituteFee`, `formatInr`), `ngo.dart` (`Ngo`, `NgoProgramme`);
 `LocalDatabase.getCourseFees/getCourseFeesForInstitute/getInstituteFees/getNgos/getNgoProgrammes/getNgoProgrammesForNode`
 (all empty when the tables are missing); `FeeService` (tuition range) and `NgoService` — **not wired in `main.dart`**, nothing in the
-Audit rules worth knowing: T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
-on purpose, each with its reason (35 library science, 25 generic Ph.D./M.Phil., 16 home science, 12 generic B.A./B.Sc./M.Sc., 11 yoga, 8 public
-health, 8 geography/GIS, 7 astrology, 4 beauty and wellness, 67 one-offs). C8 skips institutes whose city is a placeholder ("Various", "Online"), which Q8 lists.
 UI or the voice/typed-chat grounding uses them yet. Agent results may carry `course_fees`/`institute_fees` (`worker_prompt.md` rule 13,
 `validate_fees` in `tooling/college_agents/common.py`: no aggregators; institute fees on official domains; regulator/committee fees on government hosts). `tooling/audit_database.py`
 checks F1–F9 run once the tables exist. `python3 tooling/export_dataset.py` writes `dataset/career_path_<version>/` (CSV + JSON +
