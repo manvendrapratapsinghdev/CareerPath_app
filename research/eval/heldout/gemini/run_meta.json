@@ -1,0 +1,20 @@
+{
+  "model": "gemini-3.6-flash",
+  "finished_at_utc": "2026-11-04T03:21:35+00:00",
+  "answers": 366,
+  "expected": 366,
+  "complete": true,
+  "by_arm": {
+    "ungrounded": 183,
+    "grounded": 183
+  },
+  "finish_reasons": {
+    "ungrounded/STOP": 183,
+    "grounded/STOP": 183
+  },
+  "answers_sha256": "f29f1ddb5ab560948e3d3bf2863d653fa3a01ceacecaec57f9c29e00204408ea",
+  "questions_sha256": "f42f05fd2e35f01f193aee3b1cf64f4e131f015c5f15f1c31cdf8c25fe1601c8",
+  "contexts_sha256": "6ce2c60d1812b81af9c40ed280d4f1a0acf7e4bde09db7fe403e3c3a82291c18",
+  "script_sha256": "a1206f801aa5e4de752a5b6fae7c39c10927b4368a08e86f08b855fda2377916",
+  "python": "3.11.14"
+}
