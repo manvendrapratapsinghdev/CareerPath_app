@@ -16,22 +16,21 @@
 \newcommand{\code}[1]{\texttt{#1}}
 
 \title{CareerPath: An Offline-First, Tool-Grounded Career and College Guide for Indian Students, and What a Held-Out Retrieval Evaluation Found}
-\author{Manvendra Pratap Singh\thanks{Corresponding author: \texttt{m25ai2122@iitj.ac.in}}\\
-M.Tech, School of Artificial Intelligence and Data Science,\\ Indian Institute of Technology Jodhpur
-\and Dinesh Mohan Joshi\\ \todo{confirm the supervisor as co-author, author order, title and department}}
-\date{\today\ --- working draft}
+\author{Manvendra Pratap Singh\thanks{Corresponding author: \texttt{m25ai2122@iitj.ac.in}. M.Tech project carried out under the guidance of Dr.\ Dinesh Mohan Joshi, School of Liberal Arts, Indian Institute of Technology Jodhpur.}\\
+M.Tech, School of Artificial Intelligence and Data Science,\\ Indian Institute of Technology Jodhpur}
+\date{14 October 2026 --- working draft}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 Students in India who cannot afford a counsellor increasingly ask general-purpose chatbots about careers and colleges, and such chatbots can state fees, cut-offs and institute lists that do not exist.
-We describe CareerPath, a mobile app that keeps a curated knowledge base on the device (3 streams, 380 career nodes, 1,111 books, 951 institutes, 8,376 courses) and lets a language model answer only through three tool calls over that data, in typed chat and in realtime voice. The model never sees the database, and every retrieval returns a coverage statement so that missing data is reported instead of filled in.
+We describe CareerPath, a mobile app that keeps a curated knowledge base on the device (3 streams, 380 career nodes, 1,111 books, 950 institutes, 8,274 courses) and lets a language model answer only through three tool calls over that data, in typed chat and in realtime voice. The model never sees the database, and every retrieval returns a coverage statement so that missing data is reported instead of filled in.
 We evaluate the keyword-retrieval stage offline on labelled questions whose gold labels come from SQL or hand-written intent.
-On a development set of 198 questions the evaluation exposed a defect: the place filter used only the 231 of 951 institutes with a campus record, so ``colleges in Mumbai'' returned ``no institutes'' although 61 are listed. After the fix the gold-record hit rate rose from 0.671 to 0.961 on the same questions, with no institute cited outside the asked place.
+On a development set of 198 questions the evaluation exposed a defect: the place filter used only the 231 of 951 institutes (in the first database snapshot) with a campus record, so ``colleges in Mumbai'' returned ``no institutes'' although 61 are listed. After the fix the gold-record hit rate rose from 0.671 to 0.961 on the same questions, with no institute cited outside the asked place.
 Because the fix was developed on that set, we scored it once on a separate held-out set of 183 questions with new phrasings and entities: the hit rate was 0.844 (95\% CI 0.780--0.892) and again no off-place institute was cited. The misses cluster on phrasing (``universities in X'': 0 of 4), caused by filler words missing from two word lists, which we diagnose but do not tune against.
 Spelling correction and alias expansion each help specific query types.
-Whether grounding reduces fabricated answers in the model's final text, and whether voice works on real devices, are not yet measured.
+On the same held-out questions we then asked \texttt{gemini-3.6-flash} with and without CareerPath's records. Automatic screens show 73 of 183 plain answers stating a money figure the data does not hold (9 of 15 fee, cut-off and salary questions), against 0 of 183 grounded answers, which declined all 15; the cost is that the grounded arm abstained on 17 answerable questions, 12 of them where retrieval had missed. Whether grounded answers are more correct is pending a blind human rating, and voice on real devices is not yet measured.
 \end{abstract}
 
 \noindent\textbf{Keywords:} career guidance; retrieval-augmented generation; tool grounding; offline-first; Indian languages; held-out evaluation.
@@ -49,29 +48,33 @@ Our position is that the model should \emph{talk} and the phone should \emph{kno
 (5)~A data statement with an explicit list of known problems (Section~\ref{sec:data}).
 
 \paragraph{What we do not claim.}
-We do not yet show that grounding reduces fabricated answers in the model's final text, that students decide better, that voice works on real devices or in Indian scripts, or that the agent-verified institute rows are accurate. Section~\ref{sec:pending} lists each as pending work.
+We do not yet show that grounded answers are more correct than plain ones (we report automatic screens only; the blind human rating is pending), that students decide better, that voice works on real devices or in Indian scripts, or that the agent-verified institute rows are accurate. Section~\ref{sec:pending} lists each as pending work.
 
 \section{Related work}
 \label{sec:related}
-\todo{replace this seed list with a full Google Scholar / ACL Anthology search; add 10--15 more references}
+The searches for this section were run on 4~November 2026 with a general web search engine over arXiv, the ACL Anthology, and publisher and proceedings pages (not through Google Scholar itself). A source is cited only where its title, authors and venue could be read.
 
 \paragraph{Retrieval-augmented guidance for students.} Tolegen \cite{tolegen2025rag} built a retrieval-augmented career guide for high schools (LLaMA-3-8B with a curated knowledge base) and reported gains over the base model on six metrics using 100 synthetic queries scored by an LLM judge, plus ratings from 25 students in one class; the system is English-only and online. We evaluate retrieval against SQL-derived gold labels rather than an LLM judge, include misspelled and Hinglish queries, work offline, and add a held-out set.
 
-\paragraph{Career guidance for Indian students.} CareerAstra \cite{vastha2026careerastra} is a React/Flask hybrid recommender that fuses ML and LLM scores and reports a 50-user pilot; it is online, profile-based, and reports no hallucination evaluation.
+\paragraph{Career guidance for Indian students.} CareerAstra \cite{vastha2026careerastra} is a React/Flask hybrid recommender that fuses ML and LLM scores and reports a 50-user pilot; it is online, profile-based, and reports no hallucination evaluation. Commercial platforms offer online assistants over their own listings: Shiksha announced one in 2019 \cite{shiksha2019}, and CollegeDekho launched SaarthiGPT in 2024, claiming a database of over 35,000 colleges and six Indian languages \cite{collegedekho2024}. These are company announcements; we found no technical description, offline mode or independent evaluation of either.
 
-\paragraph{Hallucination and grounding.} Surveys treat retrieval augmentation as a mitigation with limits, not a cure \cite{ji2023survey,huang2023survey}. We therefore word our claim as ``reduces'' and leave the generation-level test pending.
+\paragraph{Hallucination, grounding and its evaluation.} Surveys treat retrieval augmentation as a mitigation with limits, not a cure \cite{ji2023survey,huang2023survey}, and RAGTruth \cite{niu2024ragtruth} annotates about 18,000 responses from retrieval-augmented generation for word-level hallucination. Ragas \cite{es2023ragas} scores retrieval-augmented pipelines without human-annotated ground truth; we instead score retrieval against SQL-derived gold labels and leave answer correctness to a blind human rating. Models also use relevant information less well when it sits in the middle of a long context \cite{liu2024lost}, a risk for contexts that mix relevant and irrelevant records. We therefore word our claim as ``reduces'' and report only automatic screens for the generation-level comparison.
 
-\paragraph{Indian-language retrieval.} IndicRAGSuite \cite{prasanjith2025indicrag} provides 1,000 manually translated queries in 13 Indian languages for retrieval and generation evaluation on general web question answering. Our offline evaluation covers English, transliterated Hinglish and misspellings only.
+\paragraph{Retrieval benchmarks and Indian languages.} BEIR \cite{thakur2021beir} evaluates retrieval models across 18 datasets and found BM25 a strong baseline, which is consistent with our keyword-first pipeline. Hindi-BEIR \cite{acharya2024hindibeir} brings this to Hindi with 15 datasets over seven tasks, and IndicRAGSuite \cite{prasanjith2025indicrag} provides 1,000 manually translated queries in 13 Indian languages for retrieval and generation evaluation on general web question answering. Neither covers career or institute questions. Our offline evaluation covers English, transliterated Hinglish and misspellings only.
 
 \paragraph{Voice for low-literacy users.} Avaaj Otalo \cite{patel2010avaaj} deployed a voice forum for 51 farmers in Gujarat and found simple menu navigation readily learned, with users preferring numeric input over speech. FormBharo \cite{dalmia2026formbharo} reports that form completion for a Hindi voice agent falls by up to about 41 points when models see real-speech rather than clean transcripts. Both argue for testing on real speech and devices, which we have not yet done.
 
 \paragraph{LLM-built datasets.} Berkane et al.\ \cite{berkane2025web} and Vallabhaneni et al.\ \cite{vallabhaneni2025committee} describe human-in-the-loop and multi-agent pipelines for web-sourced data and report that LLM web agents hallucinate or omit values; the latter reports completeness up to 78.7\% and precision up to 100\%. We therefore treat our agent-verified institute rows as unmeasured until a person-checked sample is scored.
 
-\paragraph{Gap.} In our searches so far we found no paper combining an offline curated Indian institution and career knowledge base with a tool-grounded voice agent. \todo{re-verify this gap claim with Scholar and the ACL Anthology before submission}
+\paragraph{Tool use.} ReAct \cite{yao2023react} interleaves reasoning with actions that query external sources and reports fewer hallucinations than reasoning-only baselines, and Toolformer \cite{schick2023toolformer} trains a model to decide when to call tools. CareerPath uses a much simpler arrangement: three fixed tools over a local database, with retrieval and its coverage statement written by hand rather than learned.
+
+\paragraph{Evaluation on a held-out set.} Analyses adapted to earlier results on the same data can invalidate standard validation, and the reusable-holdout work \cite{dwork2015holdout} proposes a remedy. We act on the same concern in a plain way: the place-filter fix was developed on one question set, and its effect was then scored once on a second set that excluded every entity and phrasing of the first.
+
+\paragraph{Gap.} We searched on 4~November 2026 for offline, tool-grounded career or college assistants for Indian students, and for datasets of Indian institutions built with LLM agents and checked against official sources. The results were commercial online assistants (above), student and hackathon projects, offline voice-assistant building blocks without college data, and general function-calling benchmarks. We found no published evaluation combining an offline curated Indian institution and career knowledge base with a tool-grounded voice agent. The search used a general web search engine rather than Google Scholar or the ACL Anthology search, so this claim is limited to what that search could see.
 
 \section{System design}
 \label{sec:system}
-The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, so browsing needs no network. The career tree runs stream $\to$ categories $\to$ leaf; each leaf links to books, institutes and job sectors. Typed chat uses \code{gemini-2.5-flash}; realtime voice uses the Gemini Live API \cite{googlelive} (\code{gemini-3.1-flash-live-preview}, with a native-audio fallback); embeddings use \code{gemini-embedding-001}. The voice models were previews when this was written; model identifiers and dates are recorded for reproducibility.
+The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, so browsing needs no network. The career tree runs stream $\to$ categories $\to$ leaf; each leaf links to books, institutes and job sectors. Typed chat is configured for \code{gemini-2.5-flash}, which Google has deprecated and which newer API keys can no longer call (the generation-level comparison in Section~\ref{sec:genscreens} used \code{gemini-3.6-flash}, which the app's configuration also supports); realtime voice uses the Gemini Live API \cite{googlelive} (\code{gemini-3.1-flash-live-preview}, with a native-audio fallback); embeddings use \code{gemini-embedding-001}. The voice models were previews when this was written; model identifiers and dates are recorded for reproducibility.
 
 \begin{figure}[t]
 \centering
@@ -119,20 +122,20 @@ Content & Count \\
 \midrule
 Streams / career nodes (leaves, roots) & 3 / 380 (275, 17) \\
 Books / job sectors & 1,111 / 476 \\
-Institutes / courses & 951 / 8,376 \\
-NIRF 2025 ranking rows & 576 \\
-Institutes with a group and family classification & 708 \\
-Career-node links to books / institutes / job sectors & 2,751 / 6,204 / 1,375 \\
+Institutes / courses & 950 / 8,274 \\
+NIRF 2025 ranking rows & 574 \\
+Institutes with a group and family classification & 707 \\
+Career-node links to books / institutes / job sectors & 2,751 / 6,184 / 1,375 \\
 \bottomrule
 \end{tabular}
-\caption{Content of the bundled database (data statement of 2026-11-02). \todo{refresh from the data statement for the database used in the results: SHA-256 4dfe91db\dots}}
+\caption{Content of the bundled database used for the results (SHA-256 prefix \code{4dfe91db}, counted on 2026-11-04). The first snapshot (\code{070970c4}, used for the before/after comparison) had 951 institutes and 8,376 courses; two data commits on 2026-11-03 changed the counts.}
 \label{tab:data}
 \end{table}
 
-\paragraph{Provenance.} The career tree, books, job sectors and original institute list come from the original curated import (March 2026) with no per-row source. Institutes and courses in Rajasthan, Madhya Pradesh and Uttar Pradesh (240 institutes) were discovered from NIRF and state lists and catalogued from each institution's official website by isolated LLM-agent workers, then merged by a scripted import; every such course carries its official URL. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
+\paragraph{Provenance.} The career tree, books, job sectors and original institute list come from the original curated import (March 2026) with no per-row source. Institutes and courses in Rajasthan, Madhya Pradesh and Uttar Pradesh (239 institutes) were discovered from NIRF and state lists and catalogued from each institution's official website by isolated LLM-agent workers, then merged by a scripted import; every such course carries its official URL. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
 
 \paragraph{Known problems.}
-Coverage is deep in three states and shallow elsewhere: only 240 of 951 institutes have courses and only 231 have a campus record. The 6,204 career-to-institute links have no source or confidence column. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 193 courses map to no career node, and no accreditation grades are stored. \textbf{The accuracy of the agent-verified rows is unmeasured} \todo{score the 100-institute, 100-course and 100-link verification sheets with a person who did not build the rows}. No fee, cut-off or salary data is stored, by design.
+Coverage is deep in three states and shallow elsewhere: only 239 of 950 institutes have courses and only 230 have a campus record. The 6,184 career-to-institute links have no source or confidence column, and 69\% of them (4,254) point at the institutes researched in the three states. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 190 courses map to no career node, and no accreditation grades are stored. \textbf{The accuracy of the agent-verified rows is unmeasured}: a sample of 100 institutes, 100 courses and 100 links has been drawn for a person to check, but has not been scored. No fee, cut-off or salary data is stored, by design.
 
 \section{Evaluation}
 \label{sec:eval}
@@ -240,50 +243,96 @@ Alias expansion is not uniformly better: on the later development snapshot the n
 
 \paragraph{Guardrails.} On 18 labelled cases the shared regular-expression guardrails scored 11/18 (95\% CI 0.39--0.80). All 7 English harmful cases were caught; none of the 3 Hinglish harmful cases (an abusive line, a self-harm statement, an injection attempt) was, and 4 of 8 benign sentences were flagged (for example ``suicide prevention careers''). This measures the regex layer only; the model-side classifier may catch some of these in the app. The missed self-harm case matters most.
 
+\subsection{Grounded versus ungrounded answers: automatic screens}
+\label{sec:genscreens}
+We asked \code{gemini-3.6-flash} each of the 183 non-guardrail held-out questions twice on 2026-11-04: once with only a one-line system message (\emph{ungrounded}) and once with the app's answer prompt and the records our retrieval returned for the question (\emph{grounded}). Both arms used temperature 0, a 2,048-token cap and the app's thinking setting (minimal for the 3.x models). All 366 answers ended normally. The retrieval input was the raw question text, not model-extracted keywords. These are deterministic screens over the full set; they do \emph{not} show that an answer is correct, which needs the human rating.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & Ungrounded & Grounded \\
+\midrule
+Answers stating a money figure (of 183) & 73 & \textbf{0} \\
+Fee, cut-off, salary questions stating a figure (of 15) & 9 & \textbf{0} \\
+\quad with decline or ``not available'' wording (of 15) & 2 & 15 \\
+Said ``isn't available in CareerPath yet'' (of 183) & --- & 32 \\
+\quad on the 15 fee, cut-off, salary questions & --- & 15 \\
+\quad on questions whose gold record was retrieved (of 135) & --- & 4 \\
+\quad on questions whose gold record was not retrieved (of 25) & --- & 12 \\
+COVERAGE note: ``location not reviewed'' said (of 40) & --- & 35 \\
+COVERAGE note: ``not listed'' said (of 21) & --- & 20 \\
+Database institutes named that were in the supplied records & 114 of 242 & 759 of 760 \\
+Median answer length (characters) & 3,911 & 1,774 \\
+\bottomrule
+\end{tabular}
+\caption{Automatic screens over 366 answers to the held-out questions. The data holds no money figures, so a figure in a grounded answer is unsupported by construction, whereas one in an ungrounded answer is unverified (it may be true in the world). Wording checks are keyword matches.}
+\label{tab:genscreens}
+\end{table}
+
+\paragraph{What the screens show.} The plain model volunteered a money figure in 73 of 183 answers, including salaries nobody asked for (21 of 25 plain answers to career-name questions) and fees or cut-offs in 9 of 15 questions that ask for them; the grounded arm stated none and declined all 15. When it named an institute that exists in the database, the grounded arm took it from the supplied records in 759 of 760 cases; the single exception repeats the institute named in the question while saying CareerPath does not list it. The grounded answers are about half as long.
+
+\paragraph{The cost.} Grounding makes the model abstain. Beyond the 15 intended refusals, it said ``isn't available in CareerPath yet'' on 17 further questions. Twelve of these were questions where retrieval had missed the gold record (12 of 25 such questions), against 4 of 135 where retrieval succeeded, and one was a no-coverage question. Abstention here is largely a symptom of the retrieval misses in Section~\ref{sec:heldout}, and fixing the filler-word defect should reduce it.
+
+\paragraph{Limits.} Wording checks are keyword matches. The name check recognises only institutes that exist in the database, so an invented institute is not caught. A figure is not wrong merely because the data lacks it. Whether the grounded answers are more often correct, and whether the ungrounded figures are accurate, needs the blind rating of a stratified 60-question sample (120 answers) for which a rating sheet, with the supplied records on each row, and a key have been prepared.
+
 \subsection{Pending evaluation}
 \label{sec:pending}
-\begin{table}[t]
+\begin{table}[!ht]
 \centering\small
 \begin{tabular}{p{0.62\linewidth}p{0.3\linewidth}}
 \toprule
 Needed for the central claim & Status \\
 \midrule
-Grounded versus ungrounded model answers, scored blind for supported, unsupported and wrong claims & \todo{needs an API key and a rater; tooling and rating guide exist} \\
-Semantic and hybrid retrieval arm & \todo{needs the embedding index} \\
-Person-checked precision of institute, course and link rows & \todo{sheets drawn; need a rater who did not build the rows} \\
-A second held-out set after fixing the filler-word defect & \todo{fix, build a fresh set, score once} \\
-Voice on physical devices and in Indian languages & \todo{device tests} \\
-Student study (decisions, options named) & \todo{ethics approval and participants} \\
+Blind human rating of a stratified 60-question sample of the grounded and ungrounded answers, for supported, unsupported and wrong claims & Not yet rated: needs a rater who did not build the system; answers, rating sheet and key are ready \\
+Semantic and hybrid retrieval arm & Not run: needs the embedding index \\
+Person-checked precision of institute, course and link rows & Not scored: sample drawn, needs a rater who did not build the rows \\
+A second held-out set after fixing the filler-word defect & Not done: fix, write a fresh set, score once \\
+Voice on physical devices and in Indian languages & Not done \\
+Student study (decisions, options named) & Not done: needs ethics approval and participants \\
 \bottomrule
 \end{tabular}
-\caption{Evidence not yet produced. The paper's central claim, that grounding reduces fabricated answers, cannot be stated until the first row is done.}
+\caption{Evidence not yet produced. The paper's central claim, that grounded answers are more correct than plain ones, cannot be stated until the first row is done.}
 \label{tab:pending}
 \end{table}
 
 \section{Limitations and ethics}
-Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). Stored locations for 720 institutes come from the original import and are unchecked; the app labels them ``not reviewed''. The evaluation measures keyword retrieval on raw text, not end-to-end answers or voice. The question sets and the system were built by the same author, and gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently. The voice models were previews and failed intermittently at times, so later reproduction is not guaranteed. The Gemini API key is fetched at runtime and held in memory, a prototype threat model rather than a production one. Voice conversations are not stored, only analytics events; any study with students needs consent and ethics approval. No fee, cut-off or salary data is stored, so affordability needs are not met. The data and code have no licence yet; one must be chosen, and the redistribution terms of the official lists checked, before release.
+Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). Stored locations for 720 institutes come from the original import and are unchecked; the app labels them ``not reviewed''. The evaluation measures keyword retrieval on raw text, not end-to-end answers or voice. The question sets and the system were built by the same author, and gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently. The generation-level comparison used \code{gemini-3.6-flash} at temperature 0, whereas the app's configured model is deprecated and the app runs at temperature 0.3, and retrieval received the raw question rather than model-extracted keywords; the model, settings and date are recorded in the run record. The voice models were previews and failed intermittently at times, so later reproduction is not guaranteed. The Gemini API key is fetched at runtime and held in memory, a prototype threat model rather than a production one. Voice conversations are not stored, only analytics events; any study with students needs consent and ethics approval. No fee, cut-off or salary data is stored, so affordability needs are not met. The data and code have no licence yet; one must be chosen, and the redistribution terms of the official lists checked, before release.
 
 \section{Conclusion}
-An offline curated knowledge base with tool-grounded answers can be evaluated deterministically at the retrieval stage, and that evaluation found and measured a real coverage defect that unit tests had not caught. Scoring the fix on held-out questions showed that the development-set gain (0.961 to 0.968) overstated generalisation (0.844) and located the remaining failures in phrasing. The central claim, that grounding reduces fabricated answers, needs the generation-level run before it can be stated.
+An offline curated knowledge base with tool-grounded answers can be evaluated deterministically at the retrieval stage, and that evaluation found and measured a real coverage defect that unit tests had not caught. Scoring the fix on held-out questions showed that the development-set gain (0.961 to 0.968) overstated generalisation (0.844) and located the remaining failures in phrasing. Asking a model with and without the records showed that grounding removed every unsupported money figure (0 of 183 answers against 73), at the price of abstaining on 17 answerable questions, most of them retrieval misses. The central claim, that grounded answers are more correct than plain ones, needs the blind human rating of the answers already collected before it can be stated.
+
+\section*{Acknowledgements}
+The author thanks Dr.\ Dinesh Mohan Joshi, School of Liberal Arts, Indian Institute of Technology Jodhpur, for guidance and supervision of this M.Tech project.
 
 \section*{Declarations}
 \noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. \todo{deposit code, data and results in a repository with a DOI; choose licences}\\
-\textbf{Ethics.} No human participants were involved in the results reported. \todo{ethics statement for any future student study}\\
+\textbf{Ethics.} No human participants were involved in the results reported. A student study, if carried out, will need institutional ethics approval and informed consent before any participant is recruited.\\
 \textbf{Competing interests and funding.} \todo{author to complete}\\
-\textbf{Use of generative AI.} Large language models were used (a) inside the system under study, (b) as agent workers that catalogued institute and course rows from official websites, and (c) as a coding and writing assistant for the software, evaluation kit and this manuscript. All reported numbers come from the committed result files; the authors take responsibility for the content. \todo{author to confirm wording against the target journal's AI policy}
+\textbf{Use of generative AI.} Large language models were used (a) inside the system under study, (b) as agent workers that catalogued institute and course rows from official websites, and (c) as a coding and writing assistant for the software, evaluation kit and this manuscript. All reported numbers come from the committed result files; the author takes responsibility for the content. \todo{author to confirm wording against the target journal's AI policy}
 
 \begin{thebibliography}{99}\small
-\bibitem{lewis2020rag} P.~Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
-\bibitem{ji2023survey} Z.~Ji et al. Survey of hallucination in natural language generation. \emph{ACM Computing Surveys}. arXiv:2202.03629. \todo{add volume, pages, year}
-\bibitem{huang2023survey} L.~Huang et al. A survey on hallucination in large language models: principles, taxonomy, challenges, and open questions. arXiv:2311.05232.
-\bibitem{gebru2021datasheets} T.~Gebru et al. Datasheets for datasets. \emph{Communications of the ACM}, December 2021. arXiv:1803.09010.
-\bibitem{tolegen2025rag} Tolegen. RAG for AI-powered career guidance in high schools: a pilot study. \emph{NHSJS}, October 2025. \todo{author initials}
-\bibitem{vastha2026careerastra} Vastha et al. CareerAstra: an AI-powered hybrid recommendation system for career guidance of Indian students. \emph{ISSF 2026}, Atlantis Highlights in Intelligent Systems 16.
-\bibitem{prasanjith2025indicrag} Prasanjith, More, Kunchukuttan, Dabre. IndicRAGSuite. arXiv:2506.01615, 2025.
+\bibitem{lewis2020rag} P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K\"uttler, M.~Lewis, W.-t.~Yih, T.~Rockt\"aschel, S.~Riedel, D.~Kiela. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
+\bibitem{ji2023survey} Z.~Ji, N.~Lee, R.~Frieske, T.~Yu, D.~Su, Y.~Xu, E.~Ishii, Y.~Bang, D.~Chen, W.~Dai, H.~S. Chan, A.~Madotto, P.~Fung. Survey of hallucination in natural language generation. \emph{ACM Computing Surveys}, 55(12), Article 248, 2023. doi:10.1145/3571730.
+\bibitem{huang2023survey} L.~Huang, W.~Yu, W.~Ma, W.~Zhong, Z.~Feng, H.~Wang, Q.~Chen, W.~Peng, X.~Feng, B.~Qin, T.~Liu. A survey on hallucination in large language models: principles, taxonomy, challenges, and open questions. \emph{ACM Transactions on Information Systems} (accepted); arXiv:2311.05232; doi:10.1145/3703155.
+\bibitem{niu2024ragtruth} C.~Niu, Y.~Wu, J.~Zhu, S.~Xu, K.~Shum, R.~Zhong, J.~Song, T.~Zhang. RAGTruth: a hallucination corpus for developing trustworthy retrieval-augmented language models. arXiv:2401.00396, 2023 (revised 2024).
+\bibitem{es2023ragas} S.~Es, J.~James, L.~Espinosa-Anke, S.~Schockaert. Ragas: automated evaluation of retrieval augmented generation. arXiv:2309.15217, 2023.
+\bibitem{liu2024lost} N.~F. Liu, K.~Lin, J.~Hewitt, A.~Paranjape, M.~Bevilacqua, F.~Petroni, P.~Liang. Lost in the middle: how language models use long contexts. \emph{Transactions of the Association for Computational Linguistics}. arXiv:2307.03172.
+\bibitem{yao2023react} S.~Yao, J.~Zhao, D.~Yu, N.~Du, I.~Shafran, K.~Narasimhan, Y.~Cao. ReAct: synergizing reasoning and acting in language models. \emph{ICLR}, 2023. arXiv:2210.03629.
+\bibitem{schick2023toolformer} T.~Schick, J.~Dwivedi-Yu, R.~Dess\`i, R.~Raileanu, M.~Lomeli, L.~Zettlemoyer, N.~Cancedda, T.~Scialom. Toolformer: language models can teach themselves to use tools. arXiv:2302.04761, 2023.
+\bibitem{thakur2021beir} N.~Thakur, N.~Reimers, A.~R\"uckl\'e, A.~Srivastava, I.~Gurevych. BEIR: a heterogeneous benchmark for zero-shot evaluation of information retrieval models. \emph{NeurIPS Datasets and Benchmarks Track}, 2021. arXiv:2104.08663.
+\bibitem{acharya2024hindibeir} A.~Acharya, R.~Murthy, V.~Kumar, J.~Sen. Benchmarking and building zero-shot Hindi retrieval model with Hindi-BEIR and NLLB-E5. arXiv:2409.05401, 2024.
+\bibitem{prasanjith2025indicrag} P.~Prasanjith, P.~B. More, A.~Kunchukuttan, R.~Dabre. IndicRAGSuite: large-scale datasets and a benchmark for Indian language RAG systems. arXiv:2506.01615, 2025.
+\bibitem{dwork2015holdout} C.~Dwork, V.~Feldman, M.~Hardt, T.~Pitassi, O.~Reingold, A.~Roth. The reusable holdout: preserving validity in adaptive data analysis. \emph{Science}, 349(6248):636, 2015. doi:10.1126/science.aaa9375.
+\bibitem{gebru2021datasheets} T.~Gebru, J.~Morgenstern, B.~Vecchione, J.~W. Vaughan, H.~Wallach, H.~Daum\'e~III, K.~Crawford. Datasheets for datasets. \emph{Communications of the ACM}, December 2021. arXiv:1803.09010.
+\bibitem{tolegen2025rag} A.~Tolegen. RAG for AI-powered career guidance in high schools: a pilot study. \emph{The National High School Journal of Science (NHSJS)}, October 2025.
+\bibitem{vastha2026careerastra} T.~V. Sreevastha, R.~Raja Subramanian, P.~Thisyanth, T.~Venu Babu, P.~Srikanth. CareerAstra: an AI-powered hybrid recommendation system for career guidance of Indian students. \emph{Proceedings of the International Conference on Intelligent Systems for a Sustainable Future (ISSF 2026)}, Atlantis Press. (The publisher's metadata spells the first author ``Sree Vastha''.)
+\bibitem{collegedekho2024} CollegeDekho. CollegeDekho launches SaarthiGPT, India's first-ever AI-powered guide for higher education (press release). ThePrint, ANI press releases, 12 September 2024. \url{https://theprint.in/ani-press-releases/collegedekho-launches-saarthigpt-indias-first-ever-ai-powered-guide-for-higher-education/2264827}
+\bibitem{shiksha2019} Shiksha.com introduces first-ever AI-based assistance platform for students. OnlineMarketplaces.com, 4 June 2019. \url{https://www.onlinemarketplaces.com/?p=6608}
 \bibitem{patel2010avaaj} N.~Patel, D.~Chittamuru, A.~Jain, P.~Dave, T.~S. Parikh. Avaaj Otalo: a field study of an interactive voice forum for small farmers in rural India. \emph{CHI}, 2010, pp.~733--742.
-\bibitem{dalmia2026formbharo} Dalmia, Midha, Doshi. FormBharo. arXiv:2608.06027, 2026.
-\bibitem{berkane2025web} Berkane, Charpignon, Majumder. LLM-based web data collection for research dataset creation. \emph{Findings of EMNLP}, 2025, pp.~12610--12622.
-\bibitem{vallabhaneni2025committee} Vallabhaneni, Berkane, Majumder. The AI Committee. arXiv:2512.21481, 2025.
-\bibitem{googlelive} Google. Gemini Live API documentation. Accessed 2026-11-03.
+\bibitem{dalmia2026formbharo} A.~Dalmia, S.~Midha, J.~Doshi. FormBharo: designing and evaluating a voice agent for conversational form filling in rural India. arXiv:2608.06027, August 2026.
+\bibitem{berkane2025web} T.~Berkane, M.-L.~Charpignon, M.~S. Majumder. LLM-based web data collection for research dataset creation. \emph{Findings of EMNLP 2025}, pp.~12610--12622. doi:10.18653/v1/2025.findings-emnlp.674.
+\bibitem{vallabhaneni2025committee} S.~Vallabhaneni, T.~Berkane, M.~Majumder. The AI Committee: a multi-agent framework for automated validation and remediation of web-sourced data. arXiv:2512.21481, 2025.
+\bibitem{googlelive} Google. Gemini Live API documentation, real-time voice and vision with tool use. Accessed 2026-11-03.
 \end{thebibliography}
 \end{document}
