@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# LaTeX build by-products (the PDF itself is tracked)
+paper/*.aux
+paper/*.out
