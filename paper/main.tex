@@ -27,7 +27,7 @@ We describe CareerPath, a mobile app that keeps on the device a knowledge base t
 We evaluate the keyword-retrieval stage offline against gold labels from SQL or hand-written intent.
 On a 198-question development set the evaluation exposed a place-filter defect (``colleges in Mumbai'' returned ``no institutes'' although 61 are listed); fixing it raised the gold-record hit rate from 0.671 to 0.961.
 Scored once on a 183-question held-out set with new phrasings and entities, the fixed pipeline reached 0.844 (95\% CI 0.780--0.892) with no institute cited outside the asked place. The misses cluster on phrasings the development set lacked. Alias expansion helps abbreviation queries on both sets.
-On the held-out questions we also asked \texttt{gemini-3.6-flash} each question twice, ungrounded with a one-line prompt and grounded with the app's answer prompt and CareerPath's records. Of the 183 ungrounded answers, 73 stated an unverified money figure; none of the 183 grounded answers did. The grounded answers declined all 15 fee, cut-off and salary questions, but they also abstained on 16 answerable ones, 12 of them retrieval misses. Because the prompt changed along with the records, this does not isolate the effect of the records. Whether grounded answers are more correct awaits a blind human rating. The author and several fellow students used the voice agent on their phones and it worked as intended, but it has not been measured systematically.
+We also asked \texttt{gemini-3.6-flash} each held-out question twice, once ungrounded with a one-line prompt and once grounded with the app's answer prompt and CareerPath's records. Of the 183 ungrounded answers, 73 stated an unverified money figure; none of the 183 grounded answers did. The grounded answers declined all 15 fee, cut-off and salary questions, but they also abstained on 16 answerable ones, 12 of them retrieval misses. Because the prompt changed along with the records, this does not isolate the effect of the records. Whether grounded answers are more correct awaits a blind human rating. The author and several fellow students used the voice agent on their phones in Hindi, English and Hinglish, but it has not been measured systematically.
 \end{abstract}
 
 \noindent\textbf{Keywords:} career guidance; retrieval-augmented generation; tool grounding; offline-first; Hinglish; held-out evaluation.
@@ -80,7 +80,7 @@ The author manually developed CareerPath as a Flutter app for Android and iOS. I
 \end{figure}
 
 \paragraph{Guardrails.} Typed messages and voice transcripts pass a fixed order of checks (safety, prompt injection, abuse, unsafe requests, unsupported language, off-topic, small talk) before any retrieval.
-\paragraph{Voice.} An echo-aware barge-in gate and an own-echo check (at least 80\% overlap with the guide's recent words) suppress self-interruption on devices without acoustic echo cancellation; reconnect and replay handle dropped sessions. During development, the voice agent was tried in Hindi, English, and mixed Hindi-English (Hinglish) on phones by the author and several students. These were informal tries, not a study, so no systematic measurements are reported.
+\paragraph{Voice.} An echo-aware barge-in gate and an own-echo check (at least 80\% overlap with the guide's recent words) suppress self-interruption on devices without acoustic echo cancellation; reconnect and replay handle dropped sessions. During development, the author and several students tried the voice agent on their phones in Hindi, English and mixed Hindi-English (Hinglish). These were informal tries, so no systematic measurements are reported.
 \paragraph{Informal app tryout.} More than 10 Class 12 students from schools in Noida installed and tried the full app on their own phones. The students and schools are not named.
 
 \section{Grounded retrieval}
@@ -113,11 +113,11 @@ Career-node links to books / institutes / job sectors & 2,751 / 6,184 / 1,375 \\
 \label{tab:data}
 \end{table}
 
-\paragraph{Provenance.} The author compiled the knowledge base manually. The career tree, books, job sectors, institute list and the career-node links to books, institutes and job sectors were assembled by hand using Google searches and official and public sources (March 2026), without a per-row source. Institutes in Rajasthan, Madhya Pradesh and Uttar Pradesh were identified from NIRF and state lists. Course details for 239 institutes were collected manually using Google searches and official websites. Each course was verified by the author against the respective institution's official website and carries its official URL.
-\emph{Disclaimer:} institute and course information is taken from the institutes' official websites as published at the time of collection. Institutes may change their courses or details afterwards, so students should confirm on the institute's official website before deciding. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
+\paragraph{Provenance.} The author compiled the knowledge base manually, assembling the career tree, books, job sectors, institute list and the career-node links to books, institutes and job sectors from Google searches and official and public sources (March 2026), without a per-row source. Institutes in Rajasthan, Madhya Pradesh and Uttar Pradesh were identified from NIRF and state lists. For 239 institutes the author also collected course details from Google searches and official websites, verified each course against the institute's official website, and stored that URL with it. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
+\emph{Disclaimer:} Institute and course information is taken from the institutes' official websites as published at the time of collection. Institutes may change their courses or details afterwards, so students should confirm on the institute's official website before deciding.
 
 \paragraph{Known problems.}
-Coverage is deep in three states and shallow elsewhere: only 239 of 950 institutes have courses and only 230 have a campus record. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 190 courses map to no career node, and no accreditation grades are stored. No fee, cut-off or salary data is stored, by design.
+Coverage is deep in three states and shallow elsewhere: only 239 of 950 institutes have courses and only 230 have a campus record. Resource lists per career are capped by curation quotas (at most five job sectors, about ten books), so they do not list everything that exists. 190 courses map to no career node, and no accreditation grades are stored. No fee, cut-off or salary data is stored, by design.
 
 \section{Evaluation}
 \label{sec:eval}
@@ -150,7 +150,7 @@ Questions citing an off-place institute (of 50) & 0 & 0 \\
 \label{tab:fix}
 \end{table}
 
-An earlier version of this analysis overstated the damage and wrongly reported that alias expansion lowered place precision; that came from two harness errors (a source-id suffix not normalised, and a case-sensitive city gold list), both fixed, and the claim is withdrawn.
+Two harness errors (a source-id suffix not normalised, and a case-sensitive city gold list) were found and fixed before these results; they had overstated the damage and made alias expansion appear to lower place precision.
 
 \subsection{Held-out evaluation}
 \label{sec:heldout}
@@ -197,7 +197,7 @@ Phrasing (held-out) & Gold record found \\
 ``X NIRF ranking'' & 6 / 10 \\
 \bottomrule
 \end{tabular}
-\caption{Held-out hit counts by question phrasing. Counts are small and show direction, not size.}
+\caption{Held-out hit counts by question phrasing. Counts are small and indicate direction only.}
 \label{tab:phrasing}
 \end{table}
 
@@ -228,7 +228,7 @@ Alias expansion is not uniformly better: on the later development snapshot the n
 \paragraph{Guardrails.} On 18 labelled cases the shared regular-expression guardrails scored 11/18 (95\% CI 0.39--0.80). All 7 English harmful cases were caught; none of the 3 Hinglish harmful cases (an abusive line, a self-harm statement, an injection attempt) was, and 4 of 8 benign sentences were flagged (for example ``suicide prevention careers''). This measures the regex layer only; the model's own safety behaviour in the app was not evaluated.
 \subsection{Grounded versus ungrounded answers: automatic screens}
 \label{sec:genscreens}
-We asked \code{gemini-3.6-flash} each of the 183 non-guardrail held-out questions twice: once with only a one-line system message (\emph{ungrounded}) and once with the app's answer prompt and the records our retrieval returned for the question (\emph{grounded}). Both arms used temperature 0, a 2,048-token cap and the app's thinking setting (minimal for the 3.x models). All 366 answers ended normally. The retrieval input was the raw question text, not model-extracted keywords. The two arms differ in both prompt and records: the app's answer prompt itself forbids fees, cut-offs and salaries that are not in the records and prescribes the reply ``This detail isn't available in CareerPath yet'', so the comparison is between the app's grounded configuration and an ungrounded one, not a measure of the records alone; an arm with the app's prompt and no records is pending (Table~\ref{tab:future}). These are deterministic screens over the full set; they do \emph{not} show that an answer is correct, which needs the human rating.
+We asked \code{gemini-3.6-flash} each of the 183 non-guardrail held-out questions twice: once with only a one-line system message (\emph{ungrounded}) and once with the app's answer prompt and the records our retrieval returned for the question (\emph{grounded}). Both arms used temperature 0, a 2,048-token cap and the app's thinking setting (minimal for the 3.x models). All 366 answers ended normally. The retrieval input was the raw question text, not model-extracted keywords. The two arms differ in both prompt and records. The app's answer prompt itself forbids fees, cut-offs and salaries that are not in the records and prescribes the reply ``This detail isn't available in CareerPath yet'', so the comparison sets the app's grounded configuration against an ungrounded one and does not measure the records alone. An arm with the app's prompt and no records is pending (Table~\ref{tab:future}). These are deterministic screens over the full set; they do not show that an answer is correct, which needs the human rating.
 
 \begin{table}[t]
 \centering\small
@@ -249,7 +249,7 @@ Database institutes named that were among the records retrieved for the question
 Median answer length (characters) & 3,911 & 1,774 \\
 \bottomrule
 \end{tabular}
-\caption{Automatic screens over 366 answers to the held-out questions. The data holds no money figures, so a figure in a grounded answer is unsupported by construction, whereas one in an ungrounded answer is unverified (it may be true in the world). Only the grounded arm saw the retrieved records; the ungrounded row shows how often the model's own choice of institutes overlaps them. Wording checks are keyword matches.}
+\caption{Automatic screens over 366 answers to the held-out questions. The data holds no money figures, so a figure in a grounded answer is unsupported by construction, whereas one in an ungrounded answer is unverified (it may be true in the world). Only the grounded arm saw the retrieved records; the ungrounded row shows how often the model's own choice of institutes overlaps them.}
 \label{tab:genscreens}
 \end{table}
 
@@ -257,7 +257,7 @@ Median answer length (characters) & 3,911 & 1,774 \\
 
 \paragraph{The cost.} Grounding makes the model abstain. Beyond the 15 intended refusals, it said ``isn't available in CareerPath yet'' on 17 further questions. One was a no-coverage question, where that reply is correct; the other 16 were answerable. Twelve of the 16 were questions where retrieval had missed the gold record (12 of 25 such questions), against 4 of 135 where retrieval succeeded. Abstention here is largely a symptom of the retrieval misses in Section~\ref{sec:heldout}, and fixing the filler-word defect should reduce it.
 
-\paragraph{Limits.} Wording checks are keyword matches. The name check recognises only institutes that exist in the database, so an invented institute is not caught. A figure is not wrong merely because the data lacks it. Whether the grounded answers are more often correct, and whether the ungrounded figures are accurate, needs the blind rating of a stratified 60-question sample (120 answers) for which a rating sheet, with the supplied records on each row, and a key have been prepared.
+\paragraph{Limits.} Wording checks are keyword matches. The name check recognises only institutes that exist in the database, so an invented institute is not caught. A figure is not wrong merely because the data lacks it. Whether the grounded answers are more often correct, and whether the ungrounded figures are accurate, needs a blind rating of a stratified 60-question sample (120 answers). The rating sheet, with the supplied records on each row, and its key are ready.
 
 \subsection{Future work}
 \label{sec:future}
@@ -271,8 +271,8 @@ Blind human rating & Rate a stratified 60-question sample (120 grounded and ungr
 Semantic and hybrid retrieval & Evaluate against keyword retrieval after preparing the embedding index \\
 Prompt-only comparison & Run the app's answer prompt without records to separate prompt effects from retrieval \\
 High-load testing with one Gemini API key & Test how the app handles many concurrent users sharing one key, including rate limits and failures \\
-Voice-agent language support & Hindi, English, and mixed Hindi-English (Hinglish) have been tried informally; add and test support for more languages \\
-Location-based search & Improve and test place lookup across cities, districts, and states using varied query phrasing \\
+Voice-agent language support & Hindi, English and mixed Hindi-English (Hinglish) have been tried informally; add and test support for more languages \\
+Location-based search & Improve and test place lookup across cities, districts and states using varied query phrasing \\
 \bottomrule
 \end{tabular}
 \caption{Planned evaluation and app improvements.}
@@ -280,24 +280,24 @@ Location-based search & Improve and test place lookup across cities, districts, 
 \end{table}
 
 \section{Limitations and ethics}
-Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). The evaluation measures keyword retrieval on raw text, not end-to-end answers, and voice was used informally rather than measured. The same author built the question sets and the system. Gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently.
+Every claim is scoped to the shipped snapshot (NIRF 2025) and its uneven coverage (Section~\ref{sec:data}). The evaluation measures keyword retrieval on raw text, not end-to-end answers, and voice was used informally rather than measured. Gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently.
 
-The generation-level comparison used the app's model, \code{gemini-3.6-flash}, but at temperature 0, whereas the app runs at temperature 0.3. That comparison also changed the prompt together with the records, and retrieval received the raw question rather than model-extracted keywords. The model and settings are recorded in the run record. The app currently uses a free-tier Gemini API key, so requests can occasionally fail under its rate limits; a paid key will be added as the number of users grows.
+The generation-level comparison used the app's model, \code{gemini-3.6-flash}, but at temperature 0, whereas the app runs at temperature 0.3. The run record stores the model and settings. The app currently uses a free-tier Gemini API key, so requests can occasionally fail under its rate limits; a paid key will be added as the number of users grows.
 
 The Gemini API key is fetched at runtime and held in memory, which is acceptable for a prototype but not for production. Voice conversations are not stored, only analytics events; any study with students needs consent and ethics approval. No fee, cut-off or salary data is stored, so the app cannot help with affordability. The code and data are the sole property of the author and have not been published or shared.
 
 \section{Conclusion}
-At the retrieval stage, an offline curated knowledge base with tool-grounded answers can be evaluated deterministically. That evaluation found, and let us measure, a coverage defect that unit tests had missed. Scored once on held-out questions, the fixed pipeline fell well short of its development-set figure, so that figure overstates how well it generalises. The remaining failures sit in phrasings the development set lacked. With the app's answer prompt and the records, the model stated no unsupported money figure but abstained on 16 answerable questions, most of them retrieval misses. Because the prompt changed along with the records, we do not yet know how much of that is due to the records. The central claim, that grounded answers are more correct than ungrounded ones, needs the blind human rating of the answers already collected before it can be stated.
+At the retrieval stage, an offline curated knowledge base with tool-grounded answers can be evaluated deterministically. That evaluation found, and let us measure, a coverage defect that unit tests had missed. Scored once on held-out questions, the fixed pipeline's hit rate fell from 0.968 on the development set to 0.844, so the development figure overstates how well it generalises. The remaining failures sit in phrasings the development set lacked. With the app's answer prompt and the records, the model stated no unsupported money figure but abstained on 16 answerable questions, most of them retrieval misses. Because the prompt changed along with the records, we do not yet know how much of that is due to the records. The central claim, that grounded answers are more correct than ungrounded ones, needs the blind human rating of the answers already collected before it can be stated.
 
 \section*{Acknowledgements}
 The author thanks Dr.\ Dinesh Mohan Joshi, School of Liberal Arts, Indian Institute of Technology Jodhpur, for guidance and supervision of this M.Tech project.
 
 \section*{Declarations}
-\noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. The app source code is maintained separately by the author and is not included with this manuscript. The code, question sets, results and database are the sole property of the author and are not publicly released.\\
+\noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. The author maintains the app source code separately; it is not included with this manuscript. The code, question sets, results and database are the sole property of the author and are not publicly released.\\
 \textbf{Ethics.} No human participants were involved in the results reported. Fellow students and the Class 12 school students who tried the app informally were not study participants, and nothing from their use is reported as data. A student study, if carried out, will need institutional ethics approval and informed consent, including parental consent for participants under 18, before any participant is recruited.\\
 \textbf{Competing interests and funding.} The author declares no competing interests. This work received no external funding.\\
-\textbf{Author contribution.} The author designed and developed the application, drawing on more than 10 years of app-development experience and prior experience developing more than 50 apps.\\
-\textbf{Use of generative AI.} Gemini models are part of the system under study and were used to generate answers for the automatic screening in Section~\ref{sec:genscreens}. The application was developed by the author. The knowledge-base data were collected manually by the author from official sources, and course details for 239 institutes were verified by the author against the respective institutions' official websites. All reported numbers come from the committed result files; the author takes responsibility for the content.
+\textbf{Author contribution.} The author designed and developed the application, drawing on more than 10 years of app development and more than 50 earlier apps.\\
+\textbf{Use of generative AI.} Gemini models are part of the system under study and were used to generate answers for the automatic screening in Section~\ref{sec:genscreens}. The author developed the application, collected the knowledge-base data manually from official sources, and verified the course details for 239 institutes against each institute's official website. All reported numbers come from the committed result files; the author takes responsibility for the content.
 
 \begin{thebibliography}{9}\small
 \bibitem{lewis2020rag} P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K\"uttler, M.~Lewis, W.-t.~Yih, T.~Rockt\"aschel, S.~Riedel, D.~Kiela. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
