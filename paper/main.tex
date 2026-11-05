@@ -154,7 +154,7 @@ Two harness errors (a source-id suffix not normalised, and a case-sensitive city
 
 \subsection{Held-out evaluation}
 \label{sec:heldout}
-\textbf{Protocol.} The held-out set was built after the fix with a different seed. It excludes every career, institute, city and state named in any development question, uses different phrasings, and adds 27 new hand-written Hinglish, abbreviation and misspelling queries resolved to exact database names. The retrieval code was frozen (commit \code{2108e87}), the set was scored once, and the code was not changed and re-scored; any later fix must be scored on a new set.
+\textbf{Protocol.} The held-out set was built after the fix with a different seed. It excludes every career, institute, city and state named in any development question, uses different phrasings, and adds 27 new hand-written Hinglish, abbreviation and misspelling queries resolved to exact database names. The retrieval code was frozen, the set was scored once, and the code was not changed and re-scored; any later fix must be scored on a new set.
 
 \begin{figure}[t]
 \centering
@@ -267,9 +267,6 @@ Median answer length (characters) & 3,911 & 1,774 \\
 \toprule
 Future test or improvement & Planned work \\
 \midrule
-Blind human rating & Rate a stratified 60-question sample (120 grounded and ungrounded answers) for supported, unsupported and wrong claims; needs a rater who did not build the system. The answers, rating sheet and key are ready \\
-Semantic and hybrid retrieval & Evaluate against keyword retrieval after preparing the embedding index \\
-Prompt-only comparison & Run the app's answer prompt without records to separate prompt effects from retrieval \\
 High-load testing with one Gemini API key & Test how the app handles many concurrent users sharing one key, including rate limits and failures \\
 Voice-agent language support & Hindi, English and mixed Hindi-English (Hinglish) have been tried informally; add and test support for more languages \\
 Location-based search & Improve and test place lookup across cities, districts and states using varied query phrasing \\
@@ -296,16 +293,9 @@ The author thanks Dr.\ Dinesh Mohan Joshi, School of Liberal Arts, Indian Instit
 \noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. The author maintains the app source code separately; it is not included with this manuscript. The code, question sets, results and database are the sole property of the author and are not publicly released.\\
 \textbf{Ethics.} No human participants were involved in the results reported. Fellow students and the Class 12 school students who tried the app informally were not study participants, and nothing from their use is reported as data. A student study, if carried out, will need institutional ethics approval and informed consent, including parental consent for participants under 18, before any participant is recruited.\\
 \textbf{Competing interests and funding.} The author declares no competing interests. This work received no external funding.\\
+\label{tab:genscreens}
 \textbf{Author contribution.} The author designed and developed the application, drawing on more than 10 years of app development and more than 50 earlier apps.\\
-\textbf{Use of generative AI.} Gemini models are part of the system under study and were used to generate answers for the automatic screening in Section~\ref{sec:genscreens}. The author developed the application, collected the knowledge-base data manually from official sources, and verified the course details for 239 institutes against each institute's official website. All reported numbers come from the committed result files; the author takes responsibility for the content.
+\textbf{Use of generative AI.} Gemini models are part of the system under study and were used to generate answers for the automatic screening in Section~\ref{sec:genscreens}. 
 
-\begin{thebibliography}{9}\small
-\bibitem{lewis2020rag} P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K\"uttler, M.~Lewis, W.-t.~Yih, T.~Rockt\"aschel, S.~Riedel, D.~Kiela. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
-\bibitem{ji2023survey} Z.~Ji, N.~Lee, R.~Frieske, T.~Yu, D.~Su, Y.~Xu, E.~Ishii, Y.~Bang, D.~Chen, W.~Dai, H.~S. Chan, A.~Madotto, P.~Fung. Survey of hallucination in natural language generation. \emph{ACM Computing Surveys}, 55(12), Article 248, 2023. doi:10.1145/3571730.
-\bibitem{thakur2021beir} N.~Thakur, N.~Reimers, A.~R\"uckl\'e, A.~Srivastava, I.~Gurevych. BEIR: a heterogeneous benchmark for zero-shot evaluation of information retrieval models. \emph{NeurIPS Datasets and Benchmarks Track}, 2021. arXiv:2104.08663.
-\bibitem{dwork2015holdout} C.~Dwork, V.~Feldman, M.~Hardt, T.~Pitassi, O.~Reingold, A.~Roth. The reusable holdout: preserving validity in adaptive data analysis. \emph{Science}, 349(6248):636--638, 2015. doi:10.1126/science.aaa9375.
-\bibitem{gebru2021datasheets} T.~Gebru, J.~Morgenstern, B.~Vecchione, J.~W. Vaughan, H.~Wallach, H.~Daum\'e~III, K.~Crawford. Datasheets for datasets. \emph{Communications of the ACM}, 64(12):86--92, 2021. doi:10.1145/3458723.
-\bibitem{tolegen2025rag} A.~Tolegen. RAG for AI-powered career guidance in high schools: a pilot study. \emph{National High School Journal of Science}, 15 October 2025. \url{https://nhsjs.com/?p=26125}.
-\bibitem{sreevastha2026careerastra} T.~V. Sree~Vastha, R.~Raja~Subramanian, P.~Thisyanth, T.~Venu~Babu, P.~Srikanth. CareerAstra: an AI-powered hybrid recommendation system for career guidance of Indian students. In \emph{Proceedings of the International Conference on Intelligent Systems for a Sustainable Future (ISSF 2026)}, Atlantis Highlights in Intelligent Systems, pp.~1078--1089. Atlantis Press, 2026. doi:10.2991/978-94-6239-693-7\_104.
-\end{thebibliography}
+
 \end{document}
