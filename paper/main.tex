@@ -23,11 +23,11 @@ M.Tech, School of Artificial Intelligence and Data Science,\\ Indian Institute o
 
 \begin{abstract}
 Students in India without a counsellor can ask general-purpose chatbots about careers and colleges, and the chatbots can state fees, cut-offs and institute lists that nothing supports.
-We describe CareerPath, a mobile app that keeps a curated knowledge base on the device (380 career nodes, 1,111 books, 950 institutes, 8,274 courses). A language model answers in typed chat and realtime voice, but only through three tool calls over that data. It never sees the database, and every retrieval returns a coverage statement, so missing data is reported instead of filled in.
+We describe CareerPath, a mobile app that keeps on the device a knowledge base the author compiled from official sources (380 career nodes, 1,111 books, 950 institutes, 8,274 courses). A language model answers in typed chat and realtime voice, but only through three tool calls over that data. It never sees the database, and every retrieval returns a coverage statement, so missing data is reported instead of filled in.
 We evaluate the keyword-retrieval stage offline against gold labels from SQL or hand-written intent.
 On a 198-question development set the evaluation exposed a place-filter defect (``colleges in Mumbai'' returned ``no institutes'' although 61 are listed); fixing it raised the gold-record hit rate from 0.671 to 0.961.
 Scored once on a 183-question held-out set with new phrasings and entities, the fixed pipeline reached 0.844 (95\% CI 0.780--0.892) with no institute cited outside the asked place. The misses cluster on phrasings the development set lacked. Alias expansion helps abbreviation queries on both sets.
-On the held-out questions we also asked \texttt{gemini-3.6-flash} each question twice, ungrounded with a one-line prompt and grounded with the app's answer prompt and CareerPath's records. Of the 183 ungrounded answers, 73 stated an unverified money figure; none of the 183 grounded answers did. The grounded answers declined all 15 fee, cut-off and salary questions, but they also abstained on 16 answerable ones, 12 of them retrieval misses. Because the prompt changed along with the records, this does not isolate the effect of the records. Whether grounded answers are more correct awaits a blind human rating, and voice on real devices is not yet measured.
+On the held-out questions we also asked \texttt{gemini-3.6-flash} each question twice, ungrounded with a one-line prompt and grounded with the app's answer prompt and CareerPath's records. Of the 183 ungrounded answers, 73 stated an unverified money figure; none of the 183 grounded answers did. The grounded answers declined all 15 fee, cut-off and salary questions, but they also abstained on 16 answerable ones, 12 of them retrieval misses. Because the prompt changed along with the records, this does not isolate the effect of the records. Whether grounded answers are more correct awaits a blind human rating. The author and several fellow students used the voice agent on their phones and it worked as intended, but it has not been measured systematically.
 \end{abstract}
 
 \noindent\textbf{Keywords:} career guidance; retrieval-augmented generation; tool grounding; offline-first; Hinglish; held-out evaluation.
@@ -38,14 +38,13 @@ Families without access to a counsellor choose a stream, a course and a college 
 CareerPath ships a curated, read-only SQLite database and lets the model reach it only through tools. This follows retrieval-augmented generation \cite{lewis2020rag} with three differences. The knowledge base is offline and small enough to bundle (6.7~MB). The model never receives the database and sees only the records a tool returns. And every retrieval returns a \emph{coverage statement} (``CareerPath has no institutes in Goa yet; it lists institutes in \dots'') so that absence of data is reported.
 
 \paragraph{Contributions.}
-(1)~A tool-grounded architecture for typed and voice guidance over an offline Indian career and institution knowledge base (Sections~\ref{sec:system}--\ref{sec:retrieval}).
-(2)~A reproducible offline evaluation kit: labelled questions with SQL-derived gold labels, four pipeline variants and a deterministic harness, with the database hash recorded, to be deposited on release (Section~\ref{sec:eval}).
-(3)~An audit-driven finding: a place-filter defect that silently reported ``no coverage'' for places the data lists, its fix, the fix's effect on the development set, and the fixed pipeline's score on a held-out set scored once (Sections~\ref{sec:defect} and~\ref{sec:heldout}).
-(4)~Ablation evidence that alias expansion helps abbreviation queries on both sets and spelling correction helps misspelled names on the development set, and a measured weakness in the shared guardrails.
-(5)~A data statement with an explicit list of known problems (Section~\ref{sec:data}).
+(1)~\textbf{The database.} A curated, offline knowledge base of Indian careers, institutes and courses (380 career nodes, 950 institutes, 8,274 courses, 1,111 books), compiled by the author from official sources, with a data statement that lists its known problems (Section~\ref{sec:data}).
+(2)~\textbf{The application.} CareerPath, a Flutter app for Android and iOS that ships this database and lets students browse careers, courses and colleges with no network (Section~\ref{sec:system}).
+(3)~\textbf{The AI agents.} A tool-grounded chatbot and realtime voice agent that answer only through three tools over the database and say when data is missing (Sections~\ref{sec:system}--\ref{sec:retrieval}).
+(4)~\textbf{The evaluation.} A reproducible offline retrieval evaluation with SQL-derived gold labels, which found a place-filter defect, measured its fix on a development set and scored the fixed pipeline once on a held-out set; ablations of alias expansion and spelling correction; and a measured weakness in the shared guardrails (Section~\ref{sec:eval}).
 
 \paragraph{What we do not claim.}
-We do not yet show that grounded answers are more correct than ungrounded ones (we report automatic screens only; the blind human rating is pending), that the records rather than the answer prompt remove unsupported money figures, that students decide better, that voice works on real devices or in Indian scripts, or that the agent-verified institute rows are accurate. Section~\ref{sec:pending} lists each as pending work.
+We do not yet show that grounded answers are more correct than ungrounded ones (we report automatic screens only; the blind human rating is pending), that the records rather than the answer prompt remove unsupported money figures, that students decide better, that voice works on every device or in Indian scripts (it was used informally by the author and fellow students on their phones), or that every institute and course row is accurate. Section~\ref{sec:pending} lists each as pending work.
 
 \section{Related work}
 \label{sec:related}
@@ -55,7 +54,7 @@ CareerPath differs from both in working offline, in reporting coverage when data
 
 \section{System design}
 \label{sec:system}
-The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, so browsing needs no network. The career tree runs stream $\to$ categories $\to$ leaf; each leaf links to books, institutes and job sectors. Typed chat is configured for \code{gemini-2.5-flash}, which Google has deprecated and which newer API keys can no longer call (the generation-level comparison in Section~\ref{sec:genscreens} used \code{gemini-3.6-flash}, which the app's configuration also supports); realtime voice uses Google's Gemini Live API (\code{gemini-3.1-flash-live-preview}, with a native-audio fallback); embeddings use \code{gemini-embedding-001}. The voice models were previews when this was written; model identifiers and dates are recorded for reproducibility.
+The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, so browsing needs no network. The career tree runs stream $\to$ categories $\to$ leaf; each leaf links to books, institutes and job sectors. Typed chat uses \code{gemini-3.6-flash}, set at build time, which is also the model used in the generation-level comparison (Section~\ref{sec:genscreens}); realtime voice uses Google's Gemini Live API (\code{gemini-3.1-flash-live-preview}, with a native-audio fallback); embeddings use \code{gemini-embedding-001}. The voice models were previews when this was written; model identifiers and dates are recorded for reproducibility.
 
 \begin{figure}[t]
 \centering
@@ -81,7 +80,7 @@ The app (Flutter, Android and iOS) reads a bundled, read-only SQLite database, s
 \end{figure}
 
 \paragraph{Guardrails.} Typed messages and voice transcripts pass a fixed order of checks (safety, prompt injection, abuse, unsafe requests, unsupported language, off-topic, small talk) before any retrieval.
-\paragraph{Voice.} An echo-aware barge-in gate and an own-echo check (at least 80\% overlap with the guide's recent words) suppress self-interruption on devices without acoustic echo cancellation; reconnect and replay handle dropped sessions. This is an engineering description only; it is not evaluated here.
+\paragraph{Voice.} An echo-aware barge-in gate and an own-echo check (at least 80\% overlap with the guide's recent words) suppress self-interruption on devices without acoustic echo cancellation; reconnect and replay handle dropped sessions. During development the author and several fellow students held voice conversations with the agent on their own phones, and it worked as intended. These were informal tries, not a study, so no measurements are reported.
 
 \section{Grounded retrieval}
 \label{sec:retrieval}
@@ -113,10 +112,10 @@ Career-node links to books / institutes / job sectors & 2,751 / 6,184 / 1,375 \\
 \label{tab:data}
 \end{table}
 
-\paragraph{Provenance.} The career tree, books, job sectors and original institute list come from the original curated import (March 2026) with no per-row source. Institutes and courses in Rajasthan, Madhya Pradesh and Uttar Pradesh (239 institutes) were discovered from NIRF and state lists and catalogued from each institution's official website by isolated LLM-agent workers, then merged by a scripted import; every such course carries its official URL. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
+\paragraph{Provenance.} The author compiled the knowledge base. The career tree, books, job sectors and institute list were assembled by hand from official and public sources (March 2026), without a per-row source. Institutes in Rajasthan, Madhya Pradesh and Uttar Pradesh were taken from NIRF and state lists, and their courses were collected from each institution's official website, with LLM-based tools assisting the collection for 239 of them; a scripted import merged the rows, and every such course carries its official URL. The taxonomy was loaded from official lists (UGC, ICAR, NMC, NCHMCT, Acts of Parliament) with a source URL, a confidence value and a verification date. No table holds personal data. The full datasheet follows Gebru et al.\ \cite{gebru2021datasheets}.
 
 \paragraph{Known problems.}
-Coverage is deep in three states and shallow elsewhere: only 239 of 950 institutes have courses and only 230 have a campus record. The 6,184 career-to-institute links have no source or confidence column, and 69\% of them (4,254) point at the institutes researched in the three states. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 190 courses map to no career node, and no accreditation grades are stored. The accuracy of the agent-verified rows is unmeasured: a sample of 100 institutes, 100 courses and 100 links has been drawn for a person to check, but has not been scored. No fee, cut-off or salary data is stored, by design.
+Coverage is deep in three states and shallow elsewhere: only 239 of 950 institutes have courses and only 230 have a campus record. The 6,184 career-to-institute links have no source or confidence column, and 69\% of them (4,254) point at the institutes researched in the three states. Resource lists per career are capped (at most five job sectors, about ten books), reflecting curation quotas rather than all that exist. 190 courses map to no career node, and no accreditation grades are stored. The accuracy of the rows has not yet been measured: a random sample of 100 institutes, 100 courses and 100 links has been drawn for manual checking against the official websites. No fee, cut-off or salary data is stored, by design.
 
 \section{Evaluation}
 \label{sec:eval}
@@ -270,9 +269,9 @@ Blind human rating of a stratified 60-question sample of the grounded and ungrou
 An arm with the app's answer prompt and no records, to separate the prompt's effect from the records' & Not run: 183 model calls \\
 The unfixed retrieval code scored on the held-out set, to measure the fix's effect there & Not run: local, and does not spend the set \\
 Semantic and hybrid retrieval arm & Not run: needs the embedding index \\
-Person-checked precision of institute, course and link rows & Not scored: sample drawn, needs a rater who did not build the rows \\
+Manually checked precision of institute, course and link rows & Not scored yet: 300-row sample drawn \\
 A second held-out set after fixing the filler-word defect & Not done: fix, write a fresh set, score once \\
-Voice on physical devices and in Indian languages & Not done \\
+Systematic voice measurement across devices and in Indian languages & Informal use by the author and fellow students only \\
 Student study (decisions, options named) & Not done: needs ethics approval and participants \\
 \bottomrule
 \end{tabular}
@@ -281,9 +280,9 @@ Student study (decisions, options named) & Not done: needs ethics approval and p
 \end{table}
 
 \section{Limitations and ethics}
-Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). Stored locations for 720 institutes come from the original import and are unchecked; the app labels them ``not reviewed''. The evaluation measures keyword retrieval on raw text, not end-to-end answers or voice. The same author built the question sets and the system. Gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently.
+Coverage is deep in three states and shallow elsewhere, and every claim is scoped to the shipped snapshot (NIRF 2025). Stored locations for 720 institutes come from the original import and are unchecked; the app labels them ``not reviewed''. The evaluation measures keyword retrieval on raw text, not end-to-end answers, and voice was used informally rather than measured. The same author built the question sets and the system. Gold labels from SQL treat a literal course-name match as ``offers it'', so recall may be understated for courses named differently.
 
-The generation-level comparison used \code{gemini-3.6-flash} at temperature 0, whereas the app's configured model is deprecated and the app runs at temperature 0.3. That comparison also changed the prompt together with the records, and retrieval received the raw question rather than model-extracted keywords. The model, settings and date are recorded in the run record. The voice models were previews and failed intermittently, so later reproduction is not guaranteed.
+The generation-level comparison used the app's model, \code{gemini-3.6-flash}, but at temperature 0, whereas the app runs at temperature 0.3. That comparison also changed the prompt together with the records, and retrieval received the raw question rather than model-extracted keywords. The model, settings and date are recorded in the run record. The voice models were previews and failed intermittently, so later reproduction is not guaranteed.
 
 The Gemini API key is fetched at runtime and held in memory, which is acceptable for a prototype but not for production. Voice conversations are not stored, only analytics events; any study with students needs consent and ethics approval. No fee, cut-off or salary data is stored, so the app cannot help with affordability. The data and code have no licence yet. Before release we must choose one and check the redistribution terms of the official lists.
 
@@ -295,9 +294,9 @@ The author thanks Dr.\ Dinesh Mohan Joshi, School of Liberal Arts, Indian Instit
 
 \section*{Declarations}
 \noindent\textbf{Data and code availability.} Database SHA-256 prefixes \code{4dfe91db26724451} (results) and \code{070970c4f2787203} (before/after comparison); the full hashes are in the \code{meta} block of the current question sets and, for the earlier snapshot, in \code{docs/research/DATA\_STATEMENT.md}; app version 1.5.0+19; commands in \code{research/eval/README.md}. The code, question sets, results and database are available from the author on request; a licence will be chosen, and the redistribution terms of the official lists checked, before public release.\\
-\textbf{Ethics.} No human participants were involved in the results reported. A student study, if carried out, will need institutional ethics approval and informed consent before any participant is recruited.\\
+\textbf{Ethics.} No human participants were involved in the results reported. Fellow students who tried the app informally were not study participants, and nothing from their use is reported as data. A student study, if carried out, will need institutional ethics approval and informed consent before any participant is recruited.\\
 \textbf{Competing interests and funding.} The author declares no competing interests. This work received no external funding.\\
-\textbf{Use of generative AI.} Large language models were used (a) inside the system under study, (b) as agent workers that catalogued institute and course rows from official websites, and (c) as a coding and writing assistant for the software, evaluation kit and this manuscript. All reported numbers come from the committed result files; the author takes responsibility for the content.
+\textbf{Use of generative AI.} Large language models were used (a) inside the system under study, (b) as tools that assisted the collection of course details from official websites for 239 institutes, and (c) as a coding and writing assistant for the software, evaluation kit and this manuscript. All reported numbers come from the committed result files; the author takes responsibility for the content.
 
 \begin{thebibliography}{9}\small
 \bibitem{lewis2020rag} P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K\"uttler, M.~Lewis, W.-t.~Yih, T.~Rockt\"aschel, S.~Riedel, D.~Kiela. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.

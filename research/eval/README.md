@@ -60,7 +60,7 @@ keep the database SHA-256 (printed in the question set's `meta`) next to the num
    python3 tooling/eval_gemini_ablation.py score
    ```
    The grounded arm copies `GuidedAiPrompts.answer`; update `GROUNDED_PROMPT` if that prompt changes. Record the model id and date.
-2. **Human verification:** open each `evidence_url`, fill `v_*` columns with `correct`, `incorrect` or `cannot_check`, then
+2. **Human verification** (rules per column: `verification/CHECKING_GUIDE.md`): open each `evidence_url`, fill `v_*` columns with `correct`, `incorrect` or `cannot_check`, then
    `python3 tooling/verification_sample.py score` for precision with 95% intervals. Use a different person from whoever built the rows.
 3. **Semantic retrieval arm:** needs the embedding index built on a device or with the API; extend the Dart harness with the
    same injected `SemanticIndexService` the app uses.
