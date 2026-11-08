@@ -232,12 +232,22 @@ AGGREGATOR_DOMAINS = frozenset({
 # Regulator and state-fee-committee sources must be government or named regulator hosts.
 GOVERNMENT_SUFFIXES = (".gov.in", ".nic.in", ".ac.in", ".edu.in")
 REGULATOR_DOMAINS = frozenset({"aicte-india.org", "nmc.org.in", "bciindia.com", "councilofarchitecture.org"})
+# Maharashtra's statutory Fees Regulating Authority publishes fee approvals on
+# its own mahafra.org site and AY-specific mahafraportal.org search portal.
+STATE_FEE_COMMITTEE_DOMAINS = frozenset({"mahafra.org", "mahafraportal.org"})
 UNSAFE_URL_CHARACTERS = re.compile(r"[\\@\s\x00-\x1f]")
 
 
 def is_government_source(host: str) -> bool:
     return host.endswith(GOVERNMENT_SUFFIXES) or any(
         host == domain or host.endswith(f".{domain}") for domain in REGULATOR_DOMAINS
+    )
+
+
+def is_state_fee_committee_source(host: str) -> bool:
+    return any(
+        host == domain or host.endswith(f".{domain}")
+        for domain in STATE_FEE_COMMITTEE_DOMAINS
     )
 
 
@@ -268,7 +278,12 @@ def validate_fees(
                 errors.append(f"{label}: institute fee needs an official domain for the institution")
             elif not is_official_url(url, domains):
                 errors.append(f"{label}: institute fee source is outside official domains: {url}")
-        elif not is_government_source(host):
+        elif fee["source_kind"] == "state_fee_committee" and not is_state_fee_committee_source(host):
+            errors.append(
+                f"{label}: state_fee_committee source is not on the official fee-authority allowlist "
+                f"(needs manual review): {url}"
+            )
+        elif fee["source_kind"] == "regulator" and not is_government_source(host):
             errors.append(
                 f"{label}: {fee['source_kind']} source is not on the government allowlist "
                 f"(needs manual review): {url}"

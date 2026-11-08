@@ -227,12 +227,27 @@ def validate_record(
 
 
 def exact_existing_institute_id(inventory_record: dict[str, Any]) -> int | None:
-    matches = [
-        match["id"]
-        for match in inventory_record.get("existing_database_records", [])
-        if match.get("match_method") == "identity_key"
-        and isinstance(match.get("id"), int)
-    ]
+    matches: list[int] = []
+    inventory_name = normalized_name(inventory_record["nirf_name"]).casefold()
+    inventory_city = str(inventory_record.get("nirf_city") or "").casefold()
+    inventory_state = str(inventory_record.get("state") or "").casefold()
+    for match in inventory_record.get("existing_database_records", []):
+        if not isinstance(match, dict) or not isinstance(match.get("id"), int):
+            continue
+        if match.get("match_method") == "identity_key":
+            matches.append(match["id"])
+            continue
+        # State inventories also record exact normalized name + city matches.
+        # Reuse only when the inventory carries matching city and state too;
+        # this avoids inserting a duplicate while preserving campus identity.
+        if (
+            match.get("match_confidence") == "exact_normalized_name_and_city"
+            and isinstance(match.get("name"), str)
+            and normalized_name(match["name"]).casefold() == inventory_name
+            and str(match.get("city") or "").casefold() == inventory_city
+            and str(match.get("state") or "").casefold() == inventory_state
+        ):
+            matches.append(match["id"])
     if len(matches) > 1:
         raise ValueError(
             f"{inventory_record['id']}: multiple exact existing institutes"
@@ -422,6 +437,9 @@ def import_verified(
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA foreign_keys = ON")
+        original_user_version = connection.execute(
+            "PRAGMA user_version"
+        ).fetchone()[0]
         baseline_foreign_key_errors = {
             tuple(row) for row in connection.execute("PRAGMA foreign_key_check")
         }
@@ -465,7 +483,11 @@ def import_verified(
         fix_spellings(connection)
         # Institutes added by hand have a city but no state.
         fill_states(connection)
-        connection.execute("PRAGMA user_version = 1")
+        # Keep the application's schema version intact. Older databases with
+        # no version marker get the importer's initial version, but importing
+        # verified records must never downgrade a newer bundled database.
+        if original_user_version == 0:
+            connection.execute("PRAGMA user_version = 1")
         connection.commit()
     except Exception:
         connection.rollback()
