@@ -69,6 +69,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--inventory", type=Path, default=INVENTORY_PATH)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST_PATH)
+    parser.add_argument("--schema", type=Path, default=SCHEMA_PATH)
     parser.add_argument("--run-id", default=default_run_id())
     parser.add_argument("--batch-parallelism", type=int, default=10)
     parser.add_argument("--agent-parallelism", type=int, default=10)
@@ -180,7 +181,7 @@ def main() -> int:
         "--database",
         str(DATABASE_PATH),
         "--schema",
-        str(SCHEMA_PATH),
+        str(args.schema.resolve()),
         "--prompt",
         str(PROMPT_PATH),
         "--codex-bin",

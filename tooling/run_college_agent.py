@@ -15,6 +15,7 @@ from typing import Any
 
 from college_agents.common import (
     DATABASE_PATH,
+    filesystem_component,
     INVENTORY_PATH,
     PROMPT_PATH,
     RUNS_ROOT,
@@ -45,7 +46,8 @@ def run_agent(
     results_dir = run_dir / "results"
     logs_dir = run_dir / "logs"
     metrics_dir = run_dir / "metrics"
-    workspace_dir = run_dir / "workspaces" / institution_id
+    artifact_key = filesystem_component(institution_id)
+    workspace_dir = run_dir / "workspaces" / artifact_key
     for directory in (results_dir, logs_dir, metrics_dir, workspace_dir):
         directory.mkdir(parents=True, exist_ok=True)
     isolated_database = workspace_dir / "assets/data/career_path.db"
@@ -55,10 +57,10 @@ def run_agent(
     if force or not isolated_database.exists():
         shutil.copy2(database_path, isolated_database)
 
-    result_path = results_dir / f"{institution_id}.json"
-    log_path = logs_dir / f"{institution_id}.jsonl"
-    metrics_path = metrics_dir / f"{institution_id}.json"
-    temporary_result_path = results_dir / f".{institution_id}.result.tmp"
+    result_path = results_dir / f"{artifact_key}.json"
+    log_path = logs_dir / f"{artifact_key}.jsonl"
+    metrics_path = metrics_dir / f"{artifact_key}.json"
+    temporary_result_path = results_dir / f".{artifact_key}.result.tmp"
 
     if result_path.exists() and not force:
         existing = json.loads(result_path.read_text(encoding="utf-8"))
@@ -190,7 +192,7 @@ def run_agent(
         temporary_result_path.unlink(missing_ok=True)
         status = "completed"
     elif temporary_result_path.exists():
-        invalid_path = results_dir / f"{institution_id}.invalid.json"
+        invalid_path = results_dir / f"{artifact_key}.invalid.json"
         temporary_result_path.replace(invalid_path)
 
     metrics = {

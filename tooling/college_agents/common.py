@@ -9,7 +9,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -40,6 +40,18 @@ def write_json_atomic(path: Path, payload: Any) -> None:
         encoding="utf-8",
     )
     temporary_path.replace(path)
+
+
+def filesystem_component(identifier: str) -> str:
+    """Encode an external identifier for use as one filesystem component."""
+    if not isinstance(identifier, str) or not identifier:
+        raise ValueError("filesystem identifier must be a non-empty string")
+    if identifier in {".", ".."}:
+        raise ValueError("filesystem identifier cannot be a dot path component")
+    safe_characters = (
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-"
+    )
+    return quote(identifier, safe=safe_characters)
 
 
 def normalize_agent_result(
@@ -154,6 +166,16 @@ def build_prompt(
             "government_listing_sources", []
         ),
     }
+    for field in (
+        "campus_name",
+        "listed_address",
+        "official_website_url",
+        "location_evidence_sources",
+        "location_evidence_status",
+        "source_listing_records",
+    ):
+        if field in institution:
+            context[field] = institution[field]
     template = prompt_path.read_text(encoding="utf-8")
     return template.replace("{{STATE}}", institution["state"]).replace(
         "{{INSTITUTION_CONTEXT}}",

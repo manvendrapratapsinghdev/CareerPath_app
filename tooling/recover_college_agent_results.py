@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from college_agents.common import (
+    filesystem_component,
     load_json,
     normalize_agent_result,
     utc_now,
@@ -33,22 +34,24 @@ def main() -> int:
     still_invalid: dict[str, list[str]] = {}
 
     for invalid_path in sorted(results_dir.glob(f"*{INVALID_SUFFIX}")):
-        institution_id = invalid_path.name[: -len(INVALID_SUFFIX)]
-        result = normalize_agent_result(
-            load_json(invalid_path),
-            institution_id,
-        )
+        result = load_json(invalid_path)
+        institution_id = result.get("institution_id")
+        if not isinstance(institution_id, str) or not institution_id:
+            still_invalid[invalid_path.name] = ["missing institution_id"]
+            continue
+        result = normalize_agent_result(result, institution_id)
         errors = validate_agent_result(result, institution_id)
         if errors:
             still_invalid[institution_id] = errors
             continue
 
-        result_path = results_dir / f"{institution_id}.json"
+        artifact_key = filesystem_component(institution_id)
+        result_path = results_dir / f"{artifact_key}.json"
         write_json_atomic(result_path, result)
         invalid_path.unlink()
         recovered.append(institution_id)
 
-        metrics_path = run_dir / "metrics" / f"{institution_id}.json"
+        metrics_path = run_dir / "metrics" / f"{artifact_key}.json"
         metrics = load_json(metrics_path) if metrics_path.exists() else {}
         metrics.update(
             {

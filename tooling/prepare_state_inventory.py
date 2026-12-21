@@ -120,6 +120,18 @@ def build_inventory(
                 ),
             }
         )
+        # Preserve optional discovery context, especially source-listed campus
+        # addresses that help workers distinguish similarly named locations.
+        for field in (
+            "campus_name",
+            "listed_address",
+            "official_website_url",
+            "location_evidence_sources",
+            "location_evidence_status",
+            "source_listing_records",
+        ):
+            if field in source:
+                institutions[-1][field] = source[field]
     institutions.sort(key=lambda item: (item["nirf_city"].casefold(), item["nirf_name"].casefold()))
     return {
         "metadata": {
