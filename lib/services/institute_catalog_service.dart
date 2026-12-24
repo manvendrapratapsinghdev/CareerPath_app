@@ -1,5 +1,6 @@
 import '../data/local_database.dart';
 import '../models/domain_tier.dart';
+import '../models/institute.dart';
 import '../models/institute_catalog.dart';
 import '../models/institute_campus.dart';
 import '../models/institute_classification.dart';
@@ -89,6 +90,15 @@ class InstituteListing {
 
   @override
   String toString() => 'InstituteListing($instituteId, $name)';
+}
+
+/// An institute on a career's list with its courses for that career (empty
+/// when none is listed).
+class CareerInstitute {
+  final InstituteListing listing;
+  final List<InstituteCourse> courses;
+
+  const CareerInstitute({required this.listing, this.courses = const []});
 }
 
 /// One tier of a domain's college ladder with its institutes, best first.
@@ -305,6 +315,7 @@ class InstituteCatalogService {
           _places = null;
           _covered = null;
           _byId = null;
+          _departments = null;
         })
         .whenComplete(() => _loading = null);
   }
@@ -775,6 +786,81 @@ class InstituteCatalogService {
   }
 
   InstituteRecord? recordById(int instituteId) => _recordsById[instituteId];
+
+  /// Listed departments and campuses by the id of the institute they belong to.
+  Map<int, List<InstituteRecord>>? _departments;
+
+  Map<int, List<InstituteRecord>> get _departmentsByParent =>
+      _departments ??= () {
+        final byParent = <int, List<InstituteRecord>>{};
+        for (final record in records) {
+          final parent = record.classification?.parentInstituteId;
+          if (parent == null ||
+              publicInstituteId(record.institute.id) == null) {
+            continue;
+          }
+          (byParent[parent] ??= []).add(record);
+        }
+        return byParent;
+      }();
+
+  /// The institute whose page to open for [id]: its parent for a department,
+  /// null for an unknown, family or unlisted row.
+  int? publicInstituteId(int id) {
+    final record = _recordsById[id];
+    if (record == null) return null;
+    final classification = record.classification;
+    if (classification == null) return id;
+    if (classification.isFamilyRecord || !classification.listed) return null;
+    return classification.parentInstituteId ?? id;
+  }
+
+  /// Courses of [instituteId] and of its departments.
+  List<InstituteCourse> coursesOf(int instituteId) => [
+    ...?_recordsById[instituteId]?.courses,
+    for (final department in _departmentsByParent[instituteId] ?? const [])
+      ...department.courses,
+  ];
+
+  /// Cards for a career's [institutes], each with its courses for that career
+  /// ([Institute.courseIds]): those with a course first, then as on the
+  /// ladder. Ranks prefer [domainSlug]'s NIRF category.
+  Future<List<CareerInstitute>> careerInstitutes(
+    List<Institute> institutes, {
+    String? domainSlug,
+  }) async {
+    await ensureLoaded();
+    final db = _taxonomy;
+    final taxonomy = db == null ? _Taxonomy.empty : await _loadTaxonomy(db);
+    final result = <CareerInstitute>[];
+    for (final institute in institutes) {
+      final record = _recordsById[institute.id];
+      if (record == null) continue;
+      final ids = institute.courseIds.toSet();
+      result.add(
+        CareerInstitute(
+          listing: _listing(
+            taxonomy,
+            record,
+            record.classification,
+            domainSlug,
+            null,
+          ),
+          courses: ids.isEmpty
+              ? const []
+              : coursesOf(institute.id)
+                    .where((course) => ids.contains(course.id))
+                    .toList(growable: false),
+        ),
+      );
+    }
+    return result..sort((a, b) {
+      if (a.courses.isEmpty != b.courses.isEmpty) {
+        return a.courses.isEmpty ? 1 : -1;
+      }
+      return _compareListings(a.listing, b.listing);
+    });
+  }
 
   /// Matches a student's college/ranking question to a known domain and
   /// returns the already ranked ladder results, narrowed with the same place
@@ -1265,6 +1351,8 @@ class InstituteCatalogService {
 
 /// Group / family names and listed classifications, read once.
 class _Taxonomy {
+  static const empty = _Taxonomy(groupNames: {}, familyNames: {}, listed: {});
+
   final Map<String, String> groupNames;
   final Map<String, String> familyNames;
   final Map<int, InstituteClassification> listed;

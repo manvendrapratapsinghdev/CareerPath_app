@@ -12,8 +12,18 @@ const taxonomySchema = [
   'CREATE TABLE institute_courses (id INTEGER PRIMARY KEY, source_id TEXT, '
       'institute_id INTEGER, name TEXT, level TEXT, credential TEXT, '
       'specialization TEXT, duration TEXT, mode TEXT, eligibility TEXT, '
-      'official_course_url TEXT)',
-  'CREATE TABLE course_career_nodes (course_id INTEGER, node_id INTEGER)',
+      'official_course_url TEXT, '
+      "verification_status TEXT NOT NULL DEFAULT 'verified')",
+  'CREATE TABLE course_career_nodes (course_id INTEGER, node_id INTEGER, '
+      "confidence TEXT NOT NULL DEFAULT 'high')",
+  'CREATE TABLE node_institutes (node_id INTEGER, institute_id INTEGER, '
+      'PRIMARY KEY (node_id, institute_id))',
+  'CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, author TEXT, '
+      'url TEXT, description TEXT)',
+  'CREATE TABLE node_books (node_id INTEGER, book_id INTEGER)',
+  'CREATE TABLE job_sectors (id INTEGER PRIMARY KEY, name TEXT, '
+      'description TEXT)',
+  'CREATE TABLE node_job_sectors (node_id INTEGER, job_sector_id INTEGER)',
   'CREATE TABLE institute_categories (institute_id INTEGER, category TEXT)',
   'CREATE TABLE institute_rankings (institute_id INTEGER, system TEXT, '
       'year INTEGER, category TEXT, nirf_institute_id TEXT, rank INTEGER, '

@@ -29,6 +29,37 @@ class LocalDatabase {
   /// Table names present in the open DB, read once (see [_hasTables]).
   Set<String>? _tables;
 
+  static const _linkedInstitutesSql =
+      'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
+      'i.institution_type, i.website, i.description '
+      'FROM institutes i JOIN node_institutes ni ON ni.institute_id = i.id '
+      'WHERE ni.node_id = ? ORDER BY i.name';
+
+  /// The one rule for "institutes of this career": family summaries and
+  /// unlisted bodies are left out, a department counts as its parent, and an
+  /// institute whose only courses here are low-confidence links is left out
+  /// rather than claim a course that is a guess. `course_ids` are its courses
+  /// for this career; institutes that have some come first.
+  static const _careerInstitutesSql =
+      'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
+      'i.institution_type, i.website, i.description, '
+      "GROUP_CONCAT(DISTINCT CASE WHEN x.confidence <> 'low' "
+      'THEN x.course_id END) AS course_ids '
+      'FROM node_institutes ni '
+      'LEFT JOIN institute_classification k '
+      'ON k.institute_id = ni.institute_id '
+      'JOIN institutes i '
+      'ON i.id = COALESCE(k.parent_institute_id, ni.institute_id) '
+      'LEFT JOIN institute_courses c ON c.institute_id = ni.institute_id '
+      'LEFT JOIN course_career_nodes x '
+      'ON x.course_id = c.id AND x.node_id = ni.node_id '
+      'WHERE ni.node_id = ? '
+      'AND COALESCE(k.is_family_record, 0) = 0 '
+      'AND COALESCE(k.listed, 1) = 1 '
+      'GROUP BY i.id '
+      'HAVING course_ids IS NOT NULL OR COUNT(x.course_id) = 0 '
+      'ORDER BY course_ids IS NULL, i.name';
+
   static const _assetPath = 'assets/data/career_path.db';
   static const _dbFileName = 'career_path.db';
 
@@ -142,6 +173,11 @@ class LocalDatabase {
     );
     if (nodes.isEmpty) throw Exception('Node $nodeId not found');
     final node = nodes.first;
+    final hasCourseLinks = await _hasTables(const [
+      'institute_classification',
+      'institute_courses',
+      'course_career_nodes',
+    ]);
 
     // Run all 3 resource queries in parallel
     final results = await Future.wait([
@@ -152,10 +188,7 @@ class LocalDatabase {
         [nodeId],
       ),
       db.rawQuery(
-        'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
-        'i.institution_type, i.website, i.description '
-        'FROM institutes i JOIN node_institutes ni ON ni.institute_id = i.id '
-        'WHERE ni.node_id = ? ORDER BY i.name',
+        hasCourseLinks ? _careerInstitutesSql : _linkedInstitutesSql,
         [nodeId],
       ),
       db.rawQuery(
@@ -173,7 +206,15 @@ class LocalDatabase {
       'intro': node['intro'],
       'books': results[0].map((b) => Map<String, dynamic>.from(b)).toList(),
       'institutes': results[1]
-          .map((i) => Map<String, dynamic>.from(i))
+          .map(
+            (i) => {
+              ...i,
+              'course_ids': [
+                for (final id in '${i['course_ids'] ?? ''}'.split(','))
+                  ?int.tryParse(id),
+              ],
+            },
+          )
           .toList(),
       'job_sectors': results[2]
           .map((j) => Map<String, dynamic>.from(j))
@@ -225,7 +266,8 @@ class LocalDatabase {
       ),
       db.rawQuery(
         'SELECT id, institute_id, name, level, credential, specialization, '
-        'duration, mode, eligibility, official_course_url '
+        'duration, mode, eligibility, official_course_url, '
+        'verification_status '
         'FROM institute_courses ORDER BY institute_id, name',
       ),
       db.rawQuery(

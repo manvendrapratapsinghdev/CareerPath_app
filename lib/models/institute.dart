@@ -12,6 +12,10 @@ class Institute {
   final String? website;
   final String? description;
 
+  /// Its courses for the career it was loaded for; empty when none is listed,
+  /// or in bookmarks saved before this field existed.
+  final List<int> courseIds;
+
   const Institute({
     required this.id,
     this.sourceId,
@@ -22,6 +26,7 @@ class Institute {
     this.state,
     this.website,
     this.description,
+    this.courseIds = const [],
   });
 
   factory Institute.fromJson(Map<String, dynamic> json) {
@@ -35,6 +40,10 @@ class Institute {
       state: json['state'] as String?,
       website: json['website'] as String?,
       description: json['description'] as String?,
+      courseIds: [
+        for (final id in json['course_ids'] as List? ?? const [])
+          (id as num).toInt(),
+      ],
     );
   }
 
