@@ -663,8 +663,8 @@ class LocalAiGroundingService {
     final count = found.inPlace == 1
         ? '1 institute'
         : '${found.inPlace} institutes';
-    return 'CareerPath lists $count in $name, but none '
-        'offer what was asked. Say this plainly; do not name colleges from '
+    return 'CareerPath lists $count in $name, but has no course data there '
+        'for what was asked. Say this plainly; do not name colleges from '
         'other places.';
   }
 

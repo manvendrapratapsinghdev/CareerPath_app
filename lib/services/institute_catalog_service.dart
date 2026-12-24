@@ -159,6 +159,7 @@ class InstituteCatalogService {
     'what',
     'which',
     'where',
+    'there',
     'who',
     'how',
     'me',
@@ -178,6 +179,7 @@ class InstituteCatalogService {
     'institute',
     'institutes',
     'university',
+    'universities',
     'course',
     'courses',
     'india',
@@ -468,50 +470,32 @@ class InstituteCatalogService {
           district: record.institute.district,
           state: record.institute.state,
         );
-    var scored = <(InstituteMatch, int, bool)>[];
+    final scored = <(InstituteMatch, int, bool)>[];
     var inPlace = 0;
-    var usedLegacy = false;
-    // Mapped campuses are the reviewed place data, so they decide first. Only
-    // 231 of the 951 institutes have one; when none is in the place named, the
-    // city/state text of the existing records is used rather than reporting
-    // that CareerPath has nothing there.
-    for (final useLegacy in const [false, true]) {
-      if (useLegacy && (resolvedPlace == null || inPlace > 0)) break;
-      scored = <(InstituteMatch, int, bool)>[];
-      inPlace = 0;
-      usedLegacy = useLegacy;
-      for (final record in records) {
-        final matchesPlace = resolvedPlace == null
-            ? _isIn(record, requestedState, requestedPlaces)
-            : useLegacy
-            ? storedInPlace(record)
-            : _locations!.matchesRecord(resolvedPlace, record) ||
-                  // Where only some institutes have a campus record (UP, RJ,
-                  // MP), one the student named by a word of its name is still
-                  // theirs to find: "IIT Kanpur" has none.
-                  (storedInPlace(record) &&
-                      subjectWords.any(
-                        (word) => _hasWord(_searchText(record).name, word),
-                      ));
-        if (!matchesPlace) continue;
-        inPlace++;
-        _scoreRecord(
-          record,
-          scored: scored,
-          words: words,
-          placeWords: placeWords,
-          levels: levels,
-          requestedState: requestedState,
-        );
-      }
+    for (final record in records) {
+      // A mapped campus is reviewed place data, so it decides; most institutes
+      // have none and are placed by their stored city and state.
+      final matchesPlace = resolvedPlace == null
+          ? _isIn(record, requestedState, requestedPlaces)
+          : _locations!.matchesRecord(resolvedPlace, record) ||
+                storedInPlace(record);
+      if (!matchesPlace) continue;
+      inPlace++;
+      _scoreRecord(
+        record,
+        scored: scored,
+        words: words,
+        placeWords: placeWords,
+        levels: levels,
+        requestedState: requestedState,
+      );
     }
     // With a place named, every college there scores; once some also match
-    // the subject ("engineering colleges in Maharashtra"), the rest go.
+    // the subject ("engineering colleges in Maharashtra"), the rest go. When
+    // none does, being there is no answer to what was asked.
     if (scored.any((entry) => entry.$3)) {
       scored.removeWhere((entry) => !entry.$3);
-    } else if (usedLegacy && subjectWords.isNotEmpty) {
-      // Stored city text says where an institute is, not what it teaches, so
-      // a subject nobody matched ("B.Tech" in Maharashtra) lists nothing.
+    } else if (resolvedPlace != null && subjectWords.isNotEmpty) {
       scored.clear();
     }
     scored.sort((a, b) {
@@ -1310,10 +1294,11 @@ class InstituteCatalogService {
   ) => _texts[record] ??= () {
     final institute = record.institute;
     return (
-      name: _haystack(institute.name),
+      // The type says what an institute is ("engineering", "iit"), not where.
+      name: _haystack('${institute.name} ${institute.institutionType ?? ''}'),
       place: _haystack(
         '${institute.city ?? ''} ${institute.district ?? ''} '
-        '${institute.state ?? ''} ${institute.institutionType ?? ''}',
+        '${institute.state ?? ''}',
       ),
       state: _normalizedState(institute.state),
     );

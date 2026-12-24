@@ -210,11 +210,11 @@ Keyword step details:
    The text opens with `MATCH SUMMARY:` ("10 institutes in Jaipur match, with 10 matching courses; showing 8." / "N books match; showing K.")
    so the guide can say how many matched. When a named place yields no institute, a `COVERAGE:` note says so ("CareerPath has no
    institutes in Goa yet. It lists institutes in: Rajasthan (123), …" — states computed from the catalog — or "lists N in Indore, but
-   none offer what was asked") and no college from elsewhere is cited. Place matching in `find`: mapped campuses decide
-   first; if none is in the place, the stored city/district/state text of campus-less institutes is used
+   has no course data there for what was asked") and no college from elsewhere is cited. Place matching in `find`: an institute
+   with a mapped campus is placed by it; the others by their stored city/district/state text
    (`ResolvedPlace.matchesStoredText`; `InstituteMatches.unreviewedLocation`, `describe` prints "Listed location (… not
-   reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in that fallback lists
-   nothing. A campus-less institute named by a word of its name is found even where others are mapped. An empty domain ladder
+   reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in a named place lists
+   nothing. The institution type ("engineering", "iit") is searched with the name, not as a place. An empty domain ladder
    falls back to `find` before the "does not currently list matching institutes" note.
    Empty → `AiGroundingContext(text: <coverage note or ''>, sources:[])` → `noRecordsFound`; voice then sends
    `NO RECORDS FOUND\n<note>`. `merge` keeps a keyword-side note even when only semantic search found records.
@@ -583,7 +583,7 @@ Fakes: the controller accepts injected `client` (`GeminiLiveClient`) and `audio`
 - Search assets must be rebuilt when their sources change: DB → `build_search_aliases.py`; never edit `search_aliases.json` by hand. The current generated asset rebuilds to 588 keys / 713 expansions with no diff. SQLite place aliases resolve during location matching but are not added to the spelling-correction vocabulary, so typo correction for a place alias remains a follow-up.
 - Keyword grounding drops stop-words and only matches node names/intros: a sentence like "what can I do after twelfth" leaves just `twelfth` (0 matches). Retrieval therefore uses `search_keywords`, `broad: true` for overview/advice intents, and `10th/12th/tenth/twelfth/graduation` count as career-intent words (→ stream roots).
 - Both prompts tell the model to say the `MATCH SUMMARY` count and, on a `COVERAGE` note, to say plainly what CareerPath does not list (and which states it does) without naming colleges from elsewhere.
-- Coverage limits to expect in answers: courses exist only for the researched Rajasthan/MP/UP institutes, so level/course questions elsewhere get the "lists N institutes in <place>, but none offer…" note; districts are NULL outside those states.
+- Coverage limits to expect in answers: courses exist only for the researched Rajasthan/MP/UP institutes, so level/course questions elsewhere get the "lists N institutes in <place>, but has no course data there…" note; districts are NULL outside those states.
 - Data-quality traps: messy `level`/`mode`/`relation` strings (compare via `CourseLevels`); NULL `institution_type`; 25 institutes (city "Various"/"Online") have no state; node ids are ints in SQLite but slugs (strings) in Dart models.
 - **Measured retrieval gap, found and fixed (2026-11-03, `docs/research/EVALUATION_RESULTS.md`):** the place filter used only campus records (231 of 951 institutes), so "colleges in Mumbai" got the "no institutes in Mumbai yet" COVERAGE note although 61 are listed, named institutes with a place in the name were dropped, and a domain word from alias expansion (B.Tech → engineering) could switch on an empty ladder. On the committed 198-question set (same scoring) the full-pipeline gold-record hit rate went 0.671 → 0.961 with 0 off-place citations either way; the fix was tuned on that set, so confirm on a held-out set. The earlier "20/20 vs 8/20" figure above could not be reproduced; `research/eval/` holds the committed question set that supersedes it.
 - Project rules (from `CLAUDE.md`): no new state-management libs; manual DI in `main.dart`; URLs only in `ApiUrls`; new services need tests; new models need `fromJson/toJson`; run `flutter analyze` + `flutter test` before commit.

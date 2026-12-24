@@ -120,7 +120,9 @@ void main() {
       final noCourse = await grounding.retrieve(query: 'PG courses in Indore');
       expect(
         noCourse.text,
-        contains('CareerPath lists 1 institute in Indore, but none offer'),
+        contains(
+          'CareerPath lists 1 institute in Indore, but has no course data',
+        ),
       );
 
       // A found place has no note.
