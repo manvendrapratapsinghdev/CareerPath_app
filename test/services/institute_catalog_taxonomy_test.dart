@@ -414,9 +414,16 @@ void main() {
         'which colleges in Jaipur can I join after 12th',
         'top colleges in Mumbai please',
         'admission and fees of colleges in Jaipur',
+        'delhi north colleges',
       ]) {
         expect(service.find(query).hits, isNotEmpty, reason: query);
       }
+      // A city also means the rest of the district named after it.
+      final nashik = service.find('colleges in Nashik').hits;
+      expect(nashik.map((h) => h.record.campuses.first.placeName).toSet(), {
+        'Nashik',
+        'Chandwad',
+      });
       // Nor does a short name that stands for a place or its university.
       final aliasJson = File(SearchAliases.asset).readAsStringSync();
       final aliases = SearchAliases.parse(aliasJson);

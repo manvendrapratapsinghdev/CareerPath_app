@@ -492,6 +492,9 @@ class InstituteCatalogService {
                   // "All colleges in Goa"; elsewhere it is part of a name
                   // (All India Institute of Medical Sciences).
                   word == 'all' ||
+                  // "Delhi north colleges": a side of Delhi, not a subject.
+                  (resolvedPlace.state?.code == 'IN-DL' &&
+                      LocationService.onlyDirections.hasMatch(word)) ||
                   _stateAliases.containsKey(word) ||
                   _multiWordStates.any(
                     (state) => state.$1 == word || state.$2 == word,

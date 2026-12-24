@@ -396,6 +396,7 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
   the legacy records have no location-specific source URLs; the 71 added since 2026-11 have one. The 49 Delhi and Maharashtra campuses come
   from `tooling/import_campus_locations.py`, which also stores the LGD district name ("West", not "West Delhi"). Delhi's direction-only
   districts (North, South West, Central …) are read as places only together with "Delhi" (`LocationService.onlyDirections`).
+  A city also covers the district named after it, so "Nashik" finds Chandwad (`ResolvedPlace.namesakeDistrictLgds`).
 - **institutes.institution_type:** ~119 NULL. Values include government_college, specialized, state_university, central_institute,
   iit, iim, nit, iiit, medical, law, agriculture, central_university, deemed_university, private_university, other, …
 - **institute_courses.level / mode / relation:** free-text with **inconsistent casing & spelling**
