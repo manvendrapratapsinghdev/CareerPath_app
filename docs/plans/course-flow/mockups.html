@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course flow: proposed screens</title>
+<style>
+/* Colours and spacing are copied from lib/config/app_theme.dart (AppColors, AppSpacing, AppRadius). */
+:root{--p:#4F46E5;--pc:#E0E7FF;--opc:#312E81;--bg:#F8FAFC;--card:#fff;--t:#0F172A;--t2:#64748B;--line:#E2E8F0;--hi:#F1F5F9;--teal:#0F766E;--tealbg:#E6F7F5;--amb:#B45309;--ambbg:#FEF5E7}
+.dark{--p:#818CF8;--pc:#312E81;--opc:#E0E7FF;--bg:#0F172A;--card:#1E293B;--t:#F1F5F9;--t2:#94A3B8;--line:#334155;--hi:#334155;--teal:#5EEAD4;--tealbg:#134E4A;--amb:#FCD34D;--ambbg:#422006}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:#CBD5E1;font:14px/1.45 Roboto,"Helvetica Neue",Arial,sans-serif;color:#0F172A}
+.row{display:flex;gap:28px;flex-wrap:wrap}figure{margin:0;width:360px}figcaption{padding:0 4px 10px;font-size:15px;font-weight:700}
+.ph{width:360px;height:760px;background:var(--bg);color:var(--t);border-radius:28px;overflow:hidden;position:relative;border:1px solid #94A3B8}
+.bar{height:56px;background:var(--card);display:flex;align-items:center;gap:14px;padding:0 16px;font-size:18px;font-weight:700;border-bottom:1px solid var(--line)}
+.bar span.g{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ic{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.b{padding:16px}.crumb{white-space:nowrap;overflow:hidden;font-size:13px;color:var(--t2);padding:8px 16px;border-bottom:1px solid var(--line)}.crumb b{color:var(--p)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;min-height:48px}
+.c.col{display:block}.c.hl{border:2px solid var(--teal)}.box{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--tealbg);color:var(--teal)}
+.box.a{background:var(--ambbg);color:var(--amb)}.box.i{background:var(--pc);color:var(--opc)}.g{flex:1;min-width:0}.h{font-weight:700;font-size:15px}.s{color:var(--t2);font-size:13px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bd{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bd i{font-style:normal;font-size:12px;border-radius:40px;padding:4px 10px;background:var(--hi)}.bd i.e{background:var(--pc);color:var(--opc)}
+.ch{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.ch i{font-style:normal;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600}.ch i.on{background:var(--pc);color:var(--opc);border-color:var(--p)}
+.f{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--t2);margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.sec{font-weight:700;margin:14px 0 8px;display:flex;justify-content:space-between}.sec em{font-style:normal;color:var(--p);font-weight:600;font-size:13px}
+.cr{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:center}.cr:first-child{border:0}
+.btn{background:var(--p);color:#fff;border-radius:12px;padding:13px;text-align:center;font-weight:700;margin-top:12px}.dark .btn{color:#1E1B4B}.btn.o{background:none;border:1px solid var(--p);color:var(--p)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:14px 20px 24px}.scrim{position:absolute;inset:0;background:#0F172A80}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 14px}dl{margin:12px 0 0;display:grid;grid-template-columns:104px 1fr;row-gap:9px}dt{color:var(--t2)}dd{margin:0}
+.mt{text-align:center;padding:90px 24px}.circ{width:88px;height:88px;border-radius:50%;background:var(--pc);color:var(--opc);display:grid;place-items:center;margin:0 auto 16px}.note{font-size:12.5px;color:var(--t2);margin:0 2px 10px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="back"><path d="M19 12H5M12 19l-7-7 7-7"/></g><g id="gt"><path d="M9 6l6 6-6 6"/></g><g id="cap"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></g><g id="lad"><path d="M4 5h6v5H4zM14 14h6v5h-6zM10 7h4v9"/></g><g id="star"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.200 9.400l6.100-.8z"/></g>
+<g id="find"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></g><g id="work"><path d="M3 8h18v12H3zM9 8V5h6v3"/></g><g id="book"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></g><g id="x"><path d="M6 6l12 12M18 6L6 18"/></g><g id="out"><path d="M14 4h6v6M20 4l-9 9M10 5H4v15h15v-6"/></g><g id="pin"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2"/></g><g id="step"><path d="M4 19h5v-5h5V9h5V4"/></g></defs></svg>
+<div class="row">
+
+<figure id="s1"><figcaption>S1. Branch page now shows its institutes</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">B.Com / B.Com (Hons)</span></div><div class="crumb">Accounting &amp; Audit › <b>B.Com / B.Com (Hons)</b></div><div class="b">
+<div class="c hl"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h">Institutes and courses</div><div class="s">116 institutes · 206 courses</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box i"><svg viewBox="0 0 24 24" class="ic"><use href="#lad"/></svg></div><div class="g"><div class="h">College ladder</div><div class="s">Commerce and Finance colleges by group and rank</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box a"><svg viewBox="0 0 24 24" class="ic"><use href="#star"/></svg></div><div class="g"><div class="h">M.Com → Professor / Researcher</div><div class="s">Career endpoint</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box a"><svg viewBox="0 0 24 24" class="ic"><use href="#star"/></svg></div><div class="g"><div class="h">Accountant</div><div class="s">Career endpoint</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box a"><svg viewBox="0 0 24 24" class="ic"><use href="#star"/></svg></div><div class="g"><div class="h">Auditor</div><div class="s">Career endpoint</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+</div></div></figure>
+
+<figure id="s2"><figcaption>S2. Endpoint page: count equals the list</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">MCA → Software Engineer</span></div><div class="crumb">Maths / PCM › BCA (Computer Applications) › <b>MCA → Software Engineer</b></div><div class="b">
+<div class="c"><div class="box a"><svg viewBox="0 0 24 24" class="ic"><use href="#work"/></svg></div><div class="g"><div class="h">Job Sectors</div><div class="s">5 sectors</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c hl"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h">Institutes and courses</div><div class="s">84 institutes · 117 courses</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box i"><svg viewBox="0 0 24 24" class="ic"><use href="#lad"/></svg></div><div class="g"><div class="h">College ladder</div><div class="s">Computing, Data and AI colleges by group and rank</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box i"><svg viewBox="0 0 24 24" class="ic"><use href="#book"/></svg></div><div class="g"><div class="h">Recommended Books</div><div class="s">10 books</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+</div></div></figure>
+
+<figure id="s3"><figcaption>S3. Institutes for this career (new list)</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">MCA → Software Engineer</span></div><div class="b">
+<div class="f"><svg viewBox="0 0 24 24" class="ic"><use href="#find"/></svg>Search institutes or courses</div>
+<div class="ch"><i>State: All India</i><i>Study level</i></div>
+<div class="note">Mapped from existing institute records; not independently verified.</div>
+<div class="sec" style="margin-top:0">With course details (79)</div>
+<div class="c col"><div class="h">Aligarh Muslim University</div><div class="s">Aligarh, Uttar Pradesh</div><div class="bd"><i class="e">NIRF 2025 Engineering #34</i></div><div class="cr" style="border-top:0;padding:8px 0 0"><span class="g">1 course for this career</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div></div>
+<div class="c col"><div class="h">Manipal University Jaipur</div><div class="s">Jaipur, Rajasthan</div><div class="bd"><i class="e">NIRF 2025 Engineering #58</i><i>Approval status not checked</i></div><div class="cr" style="border-top:0;padding:8px 0 0"><span class="g">2 courses for this career</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div></div>
+<div class="sec">No course listed for this career yet (5)</div>
+<div class="c col"><div class="h">Indian Institute of Technology Delhi</div><div class="s">New Delhi, Delhi</div><div class="bd"><i class="e">NIRF 2025 Engineering #2</i></div></div>
+</div></div></figure>
+
+<figure id="s4"><figcaption>S4. Institute page (first 3 of 5 rows drawn)</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">Bharati Vidyapeeth</span></div><div class="b">
+<div style="font-size:20px;font-weight:700;margin-bottom:6px">Bharati Vidyapeeth</div>
+<div class="s" style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 24 24" class="ic" style="width:16px;height:16px"><use href="#pin"/></svg>Pune, Maharashtra · location not verified</div>
+<div class="bd"><i class="e">NIRF 2025 Overall #101-150</i><i>Approval status not checked</i></div>
+<div class="btn o">Visit website</div>
+<div class="sec">For MCA → Software Engineer (6)</div>
+<div class="c col" style="padding:2px 14px"><div class="cr"><div class="g"><div class="h clamp">MCA (Master of Computer Application)</div><div class="s">Postgraduate · 2 years · On campus</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="cr"><div class="g"><div class="h clamp">M.C.A (Master of Computer Application)</div><div class="s">Postgraduate · Online</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="cr"><div class="g"><div class="h clamp">BCA (Bachelor of Computer Applications)</div><div class="s">Undergraduate · 3/4 Years (Honours) · On campus</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div><div class="cr" style="color:var(--p);font-weight:700">Show all 6</div></div>
+<div class="sec">All courses (286)</div>
+<div class="c"><span class="g h">Undergraduate</span><span class="s">61</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><span class="g h">Postgraduate</span><span class="s">172</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+</div></div></figure>
+
+<figure id="s5"><figcaption>S5. Course details (new bottom sheet)</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">Bharati Vidyapeeth</span></div><div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div style="display:flex;gap:10px"><div class="g" style="font-size:18px;font-weight:700;line-height:1.35">MCA (Master of Computer Application)</div><svg viewBox="0 0 24 24" class="ic"><use href="#x"/></svg></div>
+<div class="s" style="margin-top:4px">Bharati Vidyapeeth, Pune</div>
+<dl><dt>Level</dt><dd>Postgraduate</dd><dt>Duration</dt><dd>2 years</dd><dt>Study mode</dt><dd>On campus</dd></dl>
+<div class="note" style="margin-top:16px">Check eligibility, fees and dates on the official page.</div>
+<div class="btn">Official source ↗</div></div></div></figure>
+
+<figure id="s6"><figcaption>S6. No result under the saved state filter</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">MCA → Software Engineer</span></div><div class="b">
+<div class="f"><svg viewBox="0 0 24 24" class="ic"><use href="#find"/></svg>Search institutes or courses</div><div class="ch"><i class="on">State: Kerala ✕</i><i>Study level</i></div>
+<div class="mt"><div class="circ"><svg viewBox="0 0 24 24" class="ic" style="width:38px;height:38px"><use href="#pin"/></svg></div><div class="h" style="font-size:18px">No institutes listed in Kerala</div><div class="s" style="margin:8px 0 6px">84 institutes for this career are listed in other states.</div><div class="btn">Show all India</div></div>
+</div></div></figure>
+
+<figure id="s7"><figcaption>S7. Search also finds institutes</figcaption><div class="ph">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g" style="font-weight:400">bharati</span><svg viewBox="0 0 24 24" class="ic"><use href="#x"/></svg></div><div class="b">
+<div class="sec" style="margin-top:0">Institutes</div>
+<div class="c"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h clamp">Bharati Vidyapeeth</div><div class="s">Pune, Maharashtra · 286 courses</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h clamp">Bharati Vidyapeeth (Optometry)</div><div class="s">Pune, Maharashtra</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h clamp">Bharati Vidyapeeth College of Pharmacy</div><div class="s">Kolhapur, Maharashtra · 6 courses</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h clamp">Bharati Vidyapeeth's Institute of Management and Entrepreneurship Development</div><div class="s">Pune, Maharashtra · 6 courses</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="c"><div class="box"><svg viewBox="0 0 24 24" class="ic"><use href="#cap"/></svg></div><div class="g"><div class="h clamp">Visva-Bharati</div><div class="s">Santiniketan, West Bengal</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="btn o">Show more</div>
+</div></div></figure>
+
+<figure id="s8"><figcaption>S8. S4 in dark mode</figcaption><div class="ph dark">
+<div class="bar"><svg viewBox="0 0 24 24" class="ic"><use href="#back"/></svg><span class="g">Bharati Vidyapeeth</span></div><div class="b">
+<div style="font-size:20px;font-weight:700;margin-bottom:6px">Bharati Vidyapeeth</div>
+<div class="s" style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 24 24" class="ic" style="width:16px;height:16px"><use href="#pin"/></svg>Pune, Maharashtra · location not verified</div>
+<div class="bd"><i class="e">NIRF 2025 Overall #101-150</i><i>Approval status not checked</i></div><div class="btn o">Visit website</div>
+<div class="sec">For MCA → Software Engineer (6)</div>
+<div class="c col" style="padding:2px 14px"><div class="cr"><div class="g"><div class="h">MCA (Master of Computer Application)</div><div class="s">Postgraduate · 2 years · On campus</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+<div class="cr"><div class="g"><div class="h">M.C.A (Master of Computer Application)</div><div class="s">Postgraduate · Online</div></div><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div></div>
+<div class="sec">All courses (286)</div><div class="c"><span class="g h">Undergraduate</span><span class="s">61</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div><div class="c"><span class="g h">Postgraduate</span><span class="s">172</span><svg viewBox="0 0 24 24" class="ic"><use href="#gt"/></svg></div>
+</div></div></figure>
+</div></body></html>
