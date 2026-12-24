@@ -545,6 +545,9 @@ On 2026-12-24 the same tool folded six institutes the 2026-11 import had added a
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
 `tooling/hide_training_centres.py` then hid 37 coaching/training centres (`G10b`, `listed = 0`, ownership NULL) by the owner's decision; ITC
 Sangeet Research Academy, KM Music Conservatory, BSE Institute and INIFD stay visible. The AI Guide can still name the hidden ones.
+The six `state_institute_*` research review tables left the shipped file the same day (30 MB → 11 MB, `user_version` still 9). The full
+database is `career_path_full_2026-12-24.db`, one folder above this project and not in git: only read it, and give the two importers that need
+those tables a copy (`--database`; they refuse the shipped file). Audit findings S1 and S2 flag review tables and contact-like text.
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
 The app **replaces its on-device copy from the asset on every start** (temporary file, then rename; if that fails it opens the previous copy, and with none
 `openDataOrAskToRetry` in `main.dart` shows a retry screen) → shipping a new `.db` asset is the only way to change data;

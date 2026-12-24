@@ -473,6 +473,30 @@ def find_personal_contacts(db: sqlite3.Connection) -> Rows:
     return found
 
 
+def check_shipped_file(db: sqlite3.Connection) -> list[Finding]:
+    """Research material that must stay in the full archive. Contact values are never returned."""
+    contacts: Rows = []
+    for table in tables(db):
+        # NGO text is F2's job; review tables are reported whole by S1.
+        if table.startswith(("state_institute_", "ngo")):
+            continue
+        for column in (row[1] for row in db.execute(f"pragma table_info({table})")):
+            # Long numbers here are document ids, not telephones.
+            if column.endswith(("url", "website")) or (table, column) == ("institute_courses", "source_id"):
+                continue
+            for key, value in db.execute(f"select rowid, {column} from {table} where typeof({column}) = 'text'"):
+                kind = personal_contact_kind(value)
+                if kind:
+                    contacts.append((f"{table}.{column}#{key}", kind))
+    return [
+        Finding("S1", "Shipped file", "high", "Research review tables in the app's database",
+                "They make every install about 19 MB larger and hold internal links.",
+                [(t, f"{row_count(db, t)} rows") for t in tables(db) if t.startswith("state_institute_")]),
+        Finding("S2", "Shipped file", "high", "Text that looks like a phone number or e-mail",
+                "A person's contact details may be shown to students.", contacts),
+    ]
+
+
 MAX_PLAUSIBLE_TUITION = 5_000_000        # INR per year; above this is a parse error until proven otherwise
 STALE_YEARS = 2                          # a fee this many academic years behind the newest is stale
 
@@ -627,7 +651,7 @@ def md_table(headers: list[str], rows: list[list]) -> str:
 def run_checks(db: sqlite3.Connection, lib: Path) -> list[Finding]:
     return (check_integrity(db) + check_structure(db) + check_coverage(db)
             + check_quality(db) + check_taxonomy(db) + check_fees_ngos(db)
-            + check_app_impact(db, lib))
+            + check_shipped_file(db) + check_app_impact(db, lib))
 
 
 def sorted_findings(findings: list[Finding]) -> list[Finding]:

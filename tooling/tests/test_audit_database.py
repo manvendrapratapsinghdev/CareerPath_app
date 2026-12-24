@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -135,6 +136,33 @@ class AuditTests(unittest.TestCase):
         by_id = {f.id: f for f in findings}
         self.assertEqual(by_id["I1"].rows, [])
         self.assertEqual(by_id["I2"].rows, [])
+
+    def test_shipped_database_holds_no_review_tables_or_contact_details(self) -> None:
+        by_id = {f.id: f for f in audit(DEFAULT_DATABASE, self.out_dir, DOC, LIB)[0]}
+        self.assertEqual(by_id["S1"].rows, [])
+        self.assertEqual(by_id["S2"].rows, [])
+
+    def test_review_tables_and_contact_details_are_flagged_without_the_value(self) -> None:
+        db = sqlite3.connect(self.db_path)
+        db.execute("create table state_institute_extra (id integer)")
+        db.execute("insert into institutes (name, source_id) values ('Audit Mob 98765 43210', 'audit-9876543210')")
+        db.commit()
+        db.close()
+        by_id = {f.id: f for f in self._run()[0]}
+        self.assertEqual(by_id["S1"].rows, [("state_institute_extra", "0 rows")])
+        self.assertEqual([ref.split("#")[0] for ref, _ in by_id["S2"].rows],
+                         ["institutes.name", "institutes.source_id"])
+        self.assertNotIn("98765", str(by_id["S2"].rows))
+
+
+class ResearchImporterTests(unittest.TestCase):
+    def test_the_importers_refuse_the_shipped_database(self) -> None:
+        for script, extra in (("import_india_state_research.py", []),
+                              ("import_india_website_cross_check.py", ["results.csv"])):
+            for database in ([], ["--database", str(DEFAULT_DATABASE)]):
+                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / script),
+                                      *extra, *database], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2, script)
 
 
 class FeeNgoAuditTests(unittest.TestCase):
