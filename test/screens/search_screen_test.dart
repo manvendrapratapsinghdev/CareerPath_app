@@ -134,6 +134,30 @@ void main() {
     });
   }
 
+  testWidgets('a ranked subject starts with its best college', (tester) async {
+    await pumpApp(tester, screen, size: const Size(400, 3000));
+    await search(tester, 'engineering colleges in delhi');
+    expect(shown(tester).first.name, endsWith('Technology Delhi'));
+  });
+
+  testWidgets('results of an older search never show under a newer one', (
+    tester,
+  ) async {
+    await pumpApp(tester, screen, size: const Size(400, 3000));
+    await tester.enterText(find.byType(TextField), 'iit');
+    await tester.pump(const Duration(milliseconds: 310));
+    await tester.enterText(find.byType(TextField), 'qqqq');
+    for (var turn = 0; turn < 40; turn++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
+      await tester.pump();
+    }
+    expect(shown(tester), isEmpty);
+    await search(tester, 'qqqq');
+    expect(find.text('No results'), findsOneWidget);
+  });
+
   testWidgets('careers come first; nothing found and cleared say so', (
     tester,
   ) async {

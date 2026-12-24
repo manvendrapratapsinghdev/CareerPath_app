@@ -183,6 +183,39 @@ class InstituteCatalogService {
     'course',
     'courses',
     'india',
+    // Said around a question, not a subject: none may empty a place's list.
+    '10th',
+    '12th',
+    'admission',
+    'admissions',
+    'after',
+    'any',
+    'around',
+    'can',
+    'fee',
+    'fees',
+    'find',
+    'from',
+    'get',
+    'give',
+    'good',
+    'have',
+    'join',
+    'my',
+    'near',
+    'nearby',
+    'need',
+    'please',
+    'some',
+    'study',
+    'suggest',
+    'want',
+    'with',
+    // Only a few records say it, so it would hide the other private ones.
+    'private',
+    // Universities named after their city: the alias adds the full name.
+    'du',
+    'uoh',
   };
   static const _rankingCategories = {
     'overall',
@@ -228,6 +261,7 @@ class InstituteCatalogService {
     'nagaland': 'nagaland',
     'odisha': 'odisha',
     'orissa': 'odisha',
+    'raj': 'rajasthan',
     'punjab': 'punjab',
     'rajasthan': 'rajasthan',
     'sikkim': 'sikkim',
@@ -455,6 +489,9 @@ class InstituteCatalogService {
         : {
             for (final word in words)
               if (labelWords.contains(word) ||
+                  // "All colleges in Goa"; elsewhere it is part of a name
+                  // (All India Institute of Medical Sciences).
+                  word == 'all' ||
                   _stateAliases.containsKey(word) ||
                   _multiWordStates.any(
                     (state) => state.$1 == word || state.$2 == word,
@@ -1192,7 +1229,7 @@ class InstituteCatalogService {
   /// False only when the institute's known courses are all at other levels;
   /// most institutes have no course data, so none known is no answer.
   bool mayOfferLevel(int instituteId, Set<String> levels) {
-    final courses = _recordsById[instituteId]?.courses ?? const [];
+    final courses = coursesOf(instituteId);
     return levels.isEmpty ||
         courses.isEmpty ||
         courses.any((c) => CourseLevels.ofCourse(c.level).any(levels.contains));

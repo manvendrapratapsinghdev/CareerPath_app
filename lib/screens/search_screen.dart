@@ -119,6 +119,12 @@ class _SearchScreenState extends State<SearchScreen> {
       // "nit" and "aiims" stand for names no record spells that way.
       final expanded = (await _aliases)?.expand(query) ?? query;
       final ids = {
+        // A subject's ranked colleges, then the others. Asked with the
+        // student's own words: "aiims" alone is a name, not a ranking.
+        for (final listing
+            in await catalog.ladderSearch(query, limit: _maxInstitutes) ??
+                const <InstituteListing>[])
+          listing.instituteId,
         for (final record in catalog.search(
           expanded,
           limit: catalog.records.length,
@@ -135,14 +141,21 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  Widget _instituteCard(InstituteListing listing) => InstituteListingCard(
-    listing: listing,
-    onTap: () => Navigator.push(
-      context,
-      SmoothPageRoute(
-        page: InstituteDetailScreen(
-          instituteId: listing.instituteId,
-          catalog: widget.instituteCatalog!,
+  Widget _instituteCard(
+    InstituteListing listing, {
+    bool showLocationNote = true,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: InstituteListingCard(
+      listing: listing,
+      showLocationNote: showLocationNote,
+      onTap: () => Navigator.push(
+        context,
+        SmoothPageRoute(
+          page: InstituteDetailScreen(
+            instituteId: listing.instituteId,
+            catalog: widget.instituteCatalog!,
+          ),
         ),
       ),
     ),
@@ -208,6 +221,7 @@ class _SearchScreenState extends State<SearchScreen> {
         actions: [
           if (_controller.text.isNotEmpty)
             IconButton(
+              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
               onPressed: () {
                 _controller.clear();
                 _onSearch('');
@@ -245,7 +259,7 @@ class _SearchScreenState extends State<SearchScreen> {
         for (final node in _results) _careerCard(node, l, colorScheme),
         if (_institutes.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Semantics(
               header: true,
               child: Text(
@@ -254,8 +268,17 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              l.institute_mappedLocationDisclaimer,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
           for (final listing in _institutes.take(_firstInstitutes))
-            _instituteCard(listing),
+            _instituteCard(listing, showLocationNote: false),
           if (_institutes.length > _firstInstitutes)
             TextButton(
               onPressed: () => _showMoreInstitutes(l),

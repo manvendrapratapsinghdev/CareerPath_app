@@ -214,9 +214,10 @@ Keyword step details:
    with a mapped campus is placed by it; the others by their stored city/district/state text; `ladderSearch` uses the same rule
    (`ResolvedPlace.matchesStoredText`; `InstituteMatches.unreviewedLocation`, `describe` prints "Listed location (… not
    reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in a named place lists
-   nothing. The institution type ("engineering", "iit") is searched with the name, not as a place. A ranking
+   nothing, so words that only surround a question ("near", "after", "fees") must be in the catalog's stop words. No `MATCH SUMMARY`
+   for a ranking without a place. The institution type ("engineering", "iit") is searched with the name, not as a place. A ranking
    question gets the domain-ladder institutes first (minus those whose known courses are all at another level), then the other
-   `find` hits, up to one limit, without repeats; every one carries its matching courses and the source id `institute:<id>`. The
+   `find` hits, up to one limit, without repeats (a department counts as its institute; family and hidden rows are left out); every one carries its matching courses and the source id `institute:<id>`. The
    "does not currently list matching institutes" note appears only when both are empty.
    Empty → `AiGroundingContext(text: <coverage note or ''>, sources:[])` → `noRecordsFound`; voice then sends
    `NO RECORDS FOUND\n<note>`. `merge` keeps a keyword-side note even when only semantic search found records.
@@ -490,7 +491,7 @@ Services on top (wired in `main.dart`):
   back the cascading picker and shared chat/voice matching. The legacy city list remains a fallback for resolving text, but does not
   create a campus link for an unresolved institute. In `matchesFilter` a **state** also matches the stored `institutes.state` of an
   institute without a campus; district and city stay campus-only.
-- `SearchScreen` lists careers, then institutes: the query is expanded with `SearchAliases`, every `find` match goes through
+- `SearchScreen` lists careers, then institutes: the query is expanded with `SearchAliases`, every `ladderSearch` then `find` match goes through
   `publicInstituteId` (no family, hidden or department rows, each institute once), and only then is cut to 20 (5 shown, "Show more").
   That filter is in the screen, so AI answers do not change.
 - Screens: a career page opens `CareerInstitutesScreen`; it, the ladder cards and AI Guide sources (`AiChatSource.instituteId`, read

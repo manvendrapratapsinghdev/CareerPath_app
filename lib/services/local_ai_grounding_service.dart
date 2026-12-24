@@ -322,7 +322,7 @@ class LocalAiGroundingService {
     var rankings = const <(InstituteRecord, InstituteRanking)>[];
     InstituteMatches? found;
     List<InstituteListing>? ladderListings;
-    var matchedCourses = const <int, List<InstituteCourse>>{};
+    var matchedCourses = <int, List<InstituteCourse>>{};
     final catalog = this.catalog;
     if (catalog != null) {
       final specific = catalog.hasSpecificSearchFilter(query);
@@ -350,9 +350,13 @@ class LocalAiGroundingService {
         // for, so the course and name matches follow, without repeats.
         rankings = const [];
         final matches = catalog.find(query, limit: catalog.records.length);
-        matchedCourses = {
-          for (final hit in matches.hits) hit.record.institute.id: hit.courses,
-        };
+        // A department's match counts for its institute; family summaries and
+        // hidden rows are never on a ladder, so they do not follow one either.
+        matchedCourses = {};
+        for (final (:record, :courses) in matches.hits) {
+          final id = catalog.publicInstituteId(record.institute.id);
+          if (id != null) (matchedCourses[id] ??= []).addAll(courses);
+        }
         final ladder = [
           for (final listing in tiered)
             if (catalog.mayOfferLevel(listing.instituteId, matches.levels))
@@ -360,8 +364,10 @@ class LocalAiGroundingService {
         ];
         final onLadder = {for (final listing in ladder) listing.instituteId};
         final others = [
-          for (final hit in matches.hits)
-            if (!onLadder.contains(hit.record.institute.id)) hit,
+          for (final MapEntry(key: id, value: courses)
+              in matchedCourses.entries)
+            if (!onLadder.contains(id))
+              (record: catalog.recordById(id)!, courses: courses),
         ];
         ladderListings = ladder.take(limit).toList(growable: false);
         institutes = others
@@ -370,7 +376,10 @@ class LocalAiGroundingService {
         found = (
           hits: institutes,
           totalInstitutes: ladder.length + others.length,
-          totalCourses: matches.totalCourses,
+          totalCourses: matchedCourses.values.fold(
+            0,
+            (sum, courses) => sum + courses.length,
+          ),
           place: catalog.resolvePlaceLabel(query) ?? matches.place,
           inPlace: matches.inPlace,
           // A tier does not say which course levels an institute has.
@@ -410,7 +419,11 @@ class LocalAiGroundingService {
       'CAREERPATH EXPLORE DATA. Use only these records.\n',
     );
     final summary = [
-      if (found != null && found.totalInstitutes > 0)
+      // Across India, loosely similar names ("IIT" also finds every "Indian
+      // Institute") would inflate the total that follows a ladder.
+      if (found != null &&
+          found.totalInstitutes > 0 &&
+          (found.place != null || (ladderListings?.isEmpty ?? true)))
         _instituteSummary(
           found,
           institutes.length + (ladderListings?.length ?? 0),
