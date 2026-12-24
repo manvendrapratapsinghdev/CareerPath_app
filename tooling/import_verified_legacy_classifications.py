@@ -15,6 +15,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from domain_tiers import assign_tiers
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = ROOT / "assets/data/career_path.db"
@@ -107,6 +109,7 @@ def import_records(database: Path, source: Path, apply: bool) -> dict[str, int]:
                 ),
             )
             summary["imported"] += 1
+        summary["tiers"] = assign_tiers(connection)
         connection.commit()
         return summary
     except Exception:

@@ -15,6 +15,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from domain_tiers import assign_tiers
 from fill_institute_states import fill_states
 from fix_data_spellings import fix_spellings
 from load_family_batch import warn_near_matches
@@ -485,6 +486,8 @@ def import_verified(
         fix_spellings(connection)
         # Institutes added by hand have a city but no state.
         fill_states(connection)
+        # New career links move institutes onto (or up) the college ladders.
+        assign_tiers(connection)
         # Keep the application's schema version intact. Older databases with
         # no version marker get the importer's initial version, but importing
         # verified records must never downgrade a newer bundled database.

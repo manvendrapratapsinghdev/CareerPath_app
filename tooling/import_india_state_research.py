@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from domain_tiers import assign_tiers
 from load_family_batch import warn_near_matches
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -1121,6 +1122,8 @@ def import_research(
             campus_count,
             ranking_count,
         ) = import_verified_core(connection, records)
+        # New career links move institutes onto (or up) the college ladders.
+        assign_tiers(connection)
         foreign_key_errors = {
             tuple(row) for row in connection.execute("PRAGMA foreign_key_check")
         }

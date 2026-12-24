@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,7 +14,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tooling"))
 
-from domain_tiers import DOMAINS, NODE_DOMAINS, assign_tiers, ladder, seed, tier_for  # noqa: E402
+from domain_tiers import DOMAINS, NODE_DOMAINS, assign_tiers, ladder, seed, tier_for, tier_rows  # noqa: E402
+from import_verified_legacy_classifications import import_records  # noqa: E402
 from institution_taxonomy import apply  # noqa: E402
 from load_family_batch import DEFAULT_DATABASE  # noqa: E402
 
@@ -113,6 +117,27 @@ class DomainTiersTest(unittest.TestCase):
         connection.execute("DELETE FROM families WHERE slug = 'nlu'")
         with self.assertRaisesRegex(ValueError, "unknown apex families: \\['nlu'\\]"):
             seed(connection)
+
+    def test_the_legacy_importer_puts_a_new_institute_on_its_ladders(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            database, source = Path(folder) / "career_path.db", Path(folder) / "records.json"
+            shutil.copyfile(DEFAULT_DATABASE, database)
+            connection = sqlite3.connect(database)
+            institute = connection.execute(
+                "SELECT institute_id FROM institute_domain_tiers JOIN institute_classification USING (institute_id) "
+                "WHERE family_slug = 'nlu' LIMIT 1").fetchone()[0]
+            for table in ("institute_domain_tiers", "institute_classification"):
+                connection.execute(f"DELETE FROM {table} WHERE institute_id = ?", (institute,))
+            connection.commit()
+            source.write_text(json.dumps({"records": [{
+                "database_id": institute, "outcome": "classified", "group_code": "G4", "family_slug": "nlu",
+                "ownership": "state_govt", "confidence": "high", "evidence": "x", "source_url": "https://example.org",
+            }]}))
+            import_records(database, source, apply=True)
+            stored = set(connection.execute("SELECT institute_id, domain_slug, tier FROM institute_domain_tiers"))
+            self.assertIn((institute, "law", 1), stored)
+            self.assertEqual(stored, set(tier_rows(connection)[0]))
+            connection.close()
 
     def test_rerun_rebuilds_the_derived_table(self) -> None:
         connection = _database()

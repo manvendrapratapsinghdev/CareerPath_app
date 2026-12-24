@@ -18,10 +18,7 @@ cleanup_institutes.py refuses rows that a batch has classified, and all five
 are classified, so this script lists them explicitly. Each fix checks the row's
 name first and is skipped when already applied, so a re-run changes nothing.
 None of the five has a tier row of its own and their parents already have theirs,
-so institute_domain_tiers is left alone. (That table is stale in general: a rebuild
-with domain_tiers.assign_tiers gives about 1,170 rows, the shipped asset has 600.
-Refreshing it changes which institutes the app lists on each ladder, so it is its
-own change.)
+so institute_domain_tiers is left alone.
 
 Not handled here: Acharya Narendra Deva University of Agriculture and
 Technology is in the database twice (ids 674 and 714, 102 courses each, two

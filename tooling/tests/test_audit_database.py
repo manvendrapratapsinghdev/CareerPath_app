@@ -137,6 +137,17 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(by_id["I1"].rows, [])
         self.assertEqual(by_id["I2"].rows, [])
 
+    def test_shipped_tiers_match_a_rebuild_and_a_difference_is_flagged(self) -> None:
+        by_id = {f.id: f for f in audit(DEFAULT_DATABASE, self.out_dir, DOC, LIB)[0]}
+        self.assertEqual(by_id["T13"].rows, [])
+        db = sqlite3.connect(self.db_path)
+        institute, domain, tier = db.execute("select * from institute_domain_tiers limit 1").fetchone()
+        db.execute("delete from institute_domain_tiers where institute_id = ? and domain_slug = ?", (institute, domain))
+        db.commit()
+        db.close()
+        by_id = {f.id: f for f in self._run()[0]}
+        self.assertEqual(by_id["T13"].rows, [(str(institute), f"{domain} tier {tier}: missing")])
+
     def test_shipped_database_holds_no_review_tables_or_contact_details(self) -> None:
         by_id = {f.id: f for f in audit(DEFAULT_DATABASE, self.out_dir, DOC, LIB)[0]}
         self.assertEqual(by_id["S1"].rows, [])

@@ -226,8 +226,9 @@ def tier_for(rows: list[tuple[int, str, str | None]], group: str, family: str | 
     return None
 
 
-def assign_tiers(connection: sqlite3.Connection) -> dict[str, int]:
-    """Rebuild institute_domain_tiers from classification + career links."""
+def tier_rows(connection: sqlite3.Connection) -> tuple[list[tuple[int, str, int]], int]:
+    """The (institute, domain, tier) rows that classification + career links
+    give now, and how many links no tier takes. Writes nothing."""
     parent = dict(connection.execute("SELECT id, parent_id FROM career_nodes"))
     node_domain = dict(connection.execute("SELECT node_id, domain_slug FROM domain_nodes"))
 
@@ -260,7 +261,6 @@ def assign_tiers(connection: sqlite3.Connection) -> dict[str, int]:
         if domain:
             links.setdefault(owner.get(institute_id, institute_id), set()).add(domain)
 
-    connection.execute("DELETE FROM institute_domain_tiers")
     rows, unplaced = [], 0
     for institute_id, group, family in institutes:
         for domain in sorted(links.get(institute_id, ())):
@@ -269,6 +269,13 @@ def assign_tiers(connection: sqlite3.Connection) -> dict[str, int]:
                 unplaced += 1
                 continue
             rows.append((institute_id, domain, tier))
+    return rows, unplaced
+
+
+def assign_tiers(connection: sqlite3.Connection) -> dict[str, int]:
+    """Rebuild institute_domain_tiers from classification + career links."""
+    rows, unplaced = tier_rows(connection)
+    connection.execute("DELETE FROM institute_domain_tiers")
     connection.executemany(
         "INSERT INTO institute_domain_tiers (institute_id, domain_slug, tier) VALUES (?, ?, ?)", rows
     )

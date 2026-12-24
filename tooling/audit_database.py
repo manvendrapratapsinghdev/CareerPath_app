@@ -33,6 +33,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from domain_tiers import tier_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_ROWS = 8        # rows shown per finding in the markdown report
 CSV_ROW_CAP = 300      # rows written per finding to findings.csv
@@ -339,6 +341,8 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
     names = {i: n for i, n in db.execute("select id, name from career_nodes")}
     domain_of = {n: d for n, d in db.execute("select node_id, domain_slug from domain_nodes")}
     has_children = {p for p in parent.values() if p is not None}
+    stored_tiers = set(db.execute("select institute_id, domain_slug, tier from institute_domain_tiers"))
+    current_tiers = set(tier_rows(db)[0])
     no_domain: Rows = [
         (str(node), names[node]) for node in sorted(parent)
         if node not in has_children and not any(a in domain_of for a in ancestors(parent, node))
@@ -386,6 +390,10 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
                              left join institute_classification p on p.institute_id = c.parent_institute_id
                              where c.parent_institute_id is not null
                                and (p.institute_id is null or p.parent_institute_id is not null)""")),
+        Finding("T13", "Taxonomy", "high", "institute_domain_tiers rows that a rebuild would change",
+                "The college ladders miss or misplace these institutes. Fix: domain_tiers.assign_tiers.",
+                [(str(i), f"{domain} tier {tier}: {'missing' if (i, domain, tier) in current_tiers else 'stale'}")
+                 for i, domain, tier in sorted(stored_tiers ^ current_tiers)]),
         Finding("T6", "Taxonomy", "low", "domain_tiers referencing an unknown group code",
                 "A tier that can never contain an institute.", bad_groups),
         Finding("T7", "Taxonomy", "low", "domain_tiers referencing an unknown family slug",
