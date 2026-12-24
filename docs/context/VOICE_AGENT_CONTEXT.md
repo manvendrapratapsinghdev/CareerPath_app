@@ -249,10 +249,10 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
-institute_courses 10 335 · node_books 2 751 · node_institutes 6 939 · node_job_sectors 1 375 · course_career_nodes 11 097
+institute_courses 10 335 · node_books 2 751 · node_institutes 7 115 · node_job_sectors 1 375 · course_career_nodes 11 394
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
 892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 139 ·
-place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 073.
+place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 151.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -556,6 +556,9 @@ UGC evidence they stay "Approval status not checked"; never store `ugc_verified 
 archive). Each was approved only if its official page, opened on 2026-12-24, still named the subject beside the qualification; the other 140 stay out with
 the reason (81: page not reachable). Their `verification_status` ends in **`_partial_list`**: the institute page says "Some of its courses", the AI Guide
 gets "Course list: incomplete", and `mayOfferLevel` treats missing levels as unknown (`InstituteCourse.isFromPartialList`).
+`link_course_careers.py` then linked 290 courses that no one had matched to a career (`research/release_c_course_careers.json`: 103 from the November
+import, the new ones, and two at ids 1062 and 1110) and gave 30 others a reason. The five institutes with courses but no career (1062, 1110, 1112, 1113,
+1116) now have one. On ladders now: 713 institutes, 2 151 rows.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
@@ -614,7 +617,7 @@ Tables the app never queries (build-time/taxonomy work, found by `tooling/audit_
 `v_institute_taxonomy`, `v_institute_profiles`) · `nirf_2025_source_records` 1 866 · `nirf_2025_institute_matches` 514 ·
 `countries` 1. `institute_accreditations` is empty, so NAAC grades never show.
 For a full integrity/coverage/quality pass run `python3 tooling/audit_database.py` (read-only; writes `research/audit/`).
-Audit rules worth knowing: T13 lists `institute_domain_tiers` rows a rebuild would change (0 today; fix with `assign_tiers`); T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
+Audit rules worth knowing: T13 lists `institute_domain_tiers` rows a rebuild would change (0 today; fix with `assign_tiers`); T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 312 courses left unmapped
 on purpose, each with its reason (35 library science, 25 generic Ph.D./M.Phil., 16 home science, 12 generic B.A./B.Sc./M.Sc., 11 yoga, 8 public
 health, 8 geography/GIS, 7 astrology, 4 beauty and wellness, 67 one-offs). C8 skips institutes whose city is a placeholder ("Various", "Online"), which Q8 lists.
 **Fees, NGOs, scholarships (plan: `docs/plans/DATA_EXPANSION_PLAN.md`) — code is in, tables are NOT in the shipped asset yet.**
