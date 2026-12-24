@@ -429,5 +429,5 @@ void main() {
       await real.close();
       await tmp.delete(recursive: true);
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

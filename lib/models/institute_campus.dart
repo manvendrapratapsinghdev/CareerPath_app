@@ -9,6 +9,11 @@ class InstituteCampus {
   final int districtLgd;
   final String stateCode;
   final String stateName;
+
+  /// "Pune, Maharashtra", or just "Delhi" where the city is the state.
+  String get placeLabel =>
+      placeName == stateName ? placeName : '$placeName, $stateName';
+
   final bool isMain;
   final String? sourceUrl;
   final String? verifiedAt;

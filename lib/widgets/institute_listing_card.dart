@@ -93,7 +93,7 @@ class InstituteFacts extends StatelessWidget {
     final private = listing.classification?.isPrivate ?? false;
     final location = listing.campuses.isNotEmpty
         ? listing.campuses
-              .map((campus) => '${campus.placeName}, ${campus.stateName}')
+              .map((campus) => campus.placeLabel)
               .toSet()
               .join(' · ')
         : [listing.city, listing.state]

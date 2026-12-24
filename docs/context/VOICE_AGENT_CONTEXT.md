@@ -251,8 +251,8 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
 institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
-892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
-place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 038.
+892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 139 ·
+place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 038.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -391,9 +391,11 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
 - **Tree depth:** L1 = 17 roots, L2 = 84, L3 = 241, L4 = 38 → **275 leaves**, 17 root nodes.
   Books/institutes/sectors hang off nodes (mostly leaves) via junction tables.
 - **institutes.state:** filled for 983 of 1,008 institute rows. This is not the same as having a resolved campus:
-  only 252 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
-  an explicit district and 9 district labels do not match LGD. No districts are inferred. Campus citations are NULL because
-  the legacy records have no location-specific source URLs.
+  only 301 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Maharashtra 31, Delhi 18, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 618 physical institute rows need location review (`research/location_review.csv`); 658 lack
+  an explicit district and 9 district labels do not match LGD. No districts are inferred. 230 older campuses have no citation because
+  the legacy records have no location-specific source URLs; the 71 added since 2026-11 have one. The 49 Delhi and Maharashtra campuses come
+  from `tooling/import_campus_locations.py`, which also stores the LGD district name ("West", not "West Delhi"). Delhi's direction-only
+  districts (North, South West, Central …) are read as places only together with "Delhi" (`LocationService.onlyDirections`).
 - **institutes.institution_type:** ~119 NULL. Values include government_college, specialized, state_university, central_institute,
   iit, iim, nit, iiit, medical, law, agriculture, central_university, deemed_university, private_university, other, …
 - **institute_courses.level / mode / relation:** free-text with **inconsistent casing & spelling**

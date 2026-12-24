@@ -221,6 +221,12 @@ class LocationService {
   /// Placeholder city values that are not places.
   static const _notPlaces = {'various', 'online', 'multiple', 'panindia'};
 
+  /// Delhi's district names such as "North" and "South West".
+  static final onlyDirections = RegExp(
+    r'^((north|south|east|west|central|outer)\s*)+$',
+    caseSensitive: false,
+  );
+
   /// Longest phrase tried when scanning a sentence ("andaman and nicobar
   /// islands" is four words).
   static const _maxWords = 4;
@@ -582,7 +588,15 @@ class LocationService {
     );
     for (final district in districts) {
       _districtByLgd[district.lgdCode] = district;
-      _addDistrictKey(compact(district.name), district);
+      // Delhi's "North" or "Central" is a place only when said with Delhi;
+      // alone it is part of a name (North Eastern Hill University).
+      final state = _stateByCode[district.stateCode.toUpperCase()];
+      _addDistrictKey(
+        onlyDirections.hasMatch(district.name)
+            ? compact('${district.name} ${state?.name ?? ''}')
+            : compact(district.name),
+        district,
+      );
       _districtAliasKeys[district.lgdCode] = {compact(district.name)};
     }
     for (final place in places) {

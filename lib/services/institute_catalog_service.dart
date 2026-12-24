@@ -1200,7 +1200,7 @@ class InstituteCatalogService {
     final lines = <String>[
       'Title: ${institute.name}',
       if (record.campuses.isNotEmpty)
-        'Mapped campus locations: ${record.campuses.map((campus) => '${campus.placeName}, ${campus.stateName}').toSet().join('; ')}',
+        'Mapped campus locations: ${record.campuses.map((campus) => campus.placeLabel).toSet().join('; ')}',
       if (record.campuses.any(_hasUnverifiedLocation))
         'Location provenance: mapped from existing institute records; not independently verified',
       if (record.campuses.isEmpty && institute.city?.trim().isNotEmpty == true)
@@ -1251,7 +1251,7 @@ class InstituteCatalogService {
     final rank = listing.ranking;
     final badge = listing.ugcBadge;
     final campusLocations = listing.campuses
-        .map((campus) => '${campus.placeName}, ${campus.stateName}'.trim())
+        .map((campus) => campus.placeLabel.trim())
         .toSet();
     return [
       'Title: ${listing.name}',
@@ -1325,6 +1325,7 @@ class InstituteCatalogService {
             if (_haystack(value).trim() case final place
                 when place.isNotEmpty &&
                     !_notPlaces.contains(place) &&
+                    !LocationService.onlyDirections.hasMatch(place) &&
                     seen.add(place))
               (place.split(' ').toSet(), ' $place'),
     ];

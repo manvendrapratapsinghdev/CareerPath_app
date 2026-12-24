@@ -293,6 +293,21 @@ void main() {
       expect(place?.state?.code, 'IN-MP');
       expect(place?.district, isNull);
     });
+
+    test('a direction is a Delhi district only when Delhi is named', () async {
+      final delhi = LocationService(
+        loadStates: local.getStates,
+        loadCities: () async => const [],
+        loadDistricts: () async => const [
+          DistrictRegion(lgdCode: 80, stateCode: 'IN-DL', name: 'North'),
+          DistrictRegion(lgdCode: 84, stateCode: 'IN-DL', name: 'South West'),
+        ],
+      );
+      expect(await delhi.resolve('north eastern hill university'), isNull);
+      expect((await delhi.resolve('colleges in North Delhi'))?.districtLgd, 80);
+      expect((await delhi.resolve('south west delhi'))?.districtLgd, 84);
+      expect((await delhi.resolve('Delhi'))?.level, PlaceLevel.state);
+    });
   });
 
   test('the bundled asset resolves real places', () async {
