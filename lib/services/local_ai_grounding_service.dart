@@ -322,6 +322,7 @@ class LocalAiGroundingService {
     var rankings = const <(InstituteRecord, InstituteRanking)>[];
     InstituteMatches? found;
     List<InstituteListing>? ladderListings;
+    var matchedCourses = const <int, List<InstituteCourse>>{};
     final catalog = this.catalog;
     if (catalog != null) {
       final specific = catalog.hasSpecificSearchFilter(query);
@@ -333,54 +334,51 @@ class LocalAiGroundingService {
               : AiProviderConfig.maxGroundingInstitutes,
         );
       }
-      ladderListings = await catalog.ladderSearch(
+      final limit = specific
+          ? AiProviderConfig.maxNarrowedInstitutes
+          : AiProviderConfig.maxGroundingInstitutes;
+      final tiered = await catalog.ladderSearch(
         query,
-        limit: specific
-            ? AiProviderConfig.maxNarrowedInstitutes
-            : AiProviderConfig.maxGroundingInstitutes,
+        limit: catalog.records.length,
       );
-      // The ladder lists tiered institutes by domain. A degree or name asked
-      // for may still be offered by institutes it has no tier for, so try the
-      // course and name search before reporting a gap.
-      if (ladderListings != null &&
-          ladderListings.isEmpty &&
-          catalog.find(query, limit: 1).hits.isNotEmpty) {
-        ladderListings = null;
-      }
-      if (ladderListings != null) {
-        rankings = const [];
-        found = (
-          hits: [
-            for (final listing in ladderListings)
-              if (catalog.recordById(listing.instituteId) case final record?)
-                (record: record, courses: const <InstituteCourse>[]),
-          ],
-          totalInstitutes: ladderListings.length,
-          totalCourses: 0,
-          place: catalog.resolvePlaceLabel(query),
-          inPlace: ladderListings.length,
-          levels: const <String>{},
-          unreviewedLocation: false,
-        );
+      if (tiered == null) {
+        found = catalog.find(query, limit: limit);
+        institutes = found.hits;
       } else {
-        found = catalog.find(
-          query,
-          limit: specific
-              ? AiProviderConfig.maxNarrowedInstitutes
-              : AiProviderConfig.maxGroundingInstitutes,
-        );
-        // A place, level or course asked for: the student wants the list.
-        final narrowed =
-            found.place != null ||
-            found.levels.isNotEmpty ||
-            found.hits.any((hit) => hit.courses.isNotEmpty);
-        institutes = found.hits
-            .take(
-              narrowed || specific
-                  ? AiProviderConfig.maxNarrowedInstitutes
-                  : AiProviderConfig.maxGroundingInstitutes,
-            )
+        // The ladder lists tiered institutes by domain, best first. A degree
+        // or name asked for may also be offered by institutes it has no tier
+        // for, so the course and name matches follow, without repeats.
+        rankings = const [];
+        final matches = catalog.find(query, limit: catalog.records.length);
+        matchedCourses = {
+          for (final hit in matches.hits) hit.record.institute.id: hit.courses,
+        };
+        final ladder = [
+          for (final listing in tiered)
+            if (catalog.mayOfferLevel(listing.instituteId, matches.levels))
+              listing,
+        ];
+        final onLadder = {for (final listing in ladder) listing.instituteId};
+        final others = [
+          for (final hit in matches.hits)
+            if (!onLadder.contains(hit.record.institute.id)) hit,
+        ];
+        ladderListings = ladder.take(limit).toList(growable: false);
+        institutes = others
+            .take(limit - ladderListings.length)
             .toList(growable: false);
+        found = (
+          hits: institutes,
+          totalInstitutes: ladder.length + others.length,
+          totalCourses: matches.totalCourses,
+          place: catalog.resolvePlaceLabel(query) ?? matches.place,
+          inPlace: matches.inPlace,
+          // A tier does not say which course levels an institute has.
+          levels: ladder.isEmpty ? matches.levels : const <String>{},
+          unreviewedLocation:
+              ladder.every((listing) => listing.campuses.isEmpty) &&
+              others.every((hit) => hit.record.campuses.isEmpty),
+        );
       }
     }
     var bookHits = const <BookRecord>[];
@@ -390,7 +388,8 @@ class LocalAiGroundingService {
       await books.ensureLoaded();
       (hits: bookHits, total: bookTotal) = books.search(query);
     }
-    final coverage = ladderListings != null && ladderListings.isEmpty
+    final coverage =
+        ladderListings != null && ladderListings.isEmpty && institutes.isEmpty
         ? 'CareerPath does not currently list matching institutes for this '
               'domain and location. Say that the local list is incomplete; '
               'do not substitute institutes from another domain or place.'
@@ -411,8 +410,11 @@ class LocalAiGroundingService {
       'CAREERPATH EXPLORE DATA. Use only these records.\n',
     );
     final summary = [
-      if (found != null && institutes.isNotEmpty)
-        _instituteSummary(found, institutes.length),
+      if (found != null && found.totalInstitutes > 0)
+        _instituteSummary(
+          found,
+          institutes.length + (ladderListings?.length ?? 0),
+        ),
       if (bookHits.isNotEmpty)
         '$bookTotal ${bookTotal == 1 ? 'book matches' : 'books match'}; '
             'showing ${bookHits.length}.',
@@ -436,6 +438,19 @@ class LocalAiGroundingService {
         );
       }
     }
+    if (ladderListings != null && ladderListings.isNotEmpty) {
+      buffer.writeln('\nInstitutes from the domain ladder:');
+      for (final listing in ladderListings) {
+        buffer
+          ..writeln('\nSOURCE institute:${listing.instituteId}')
+          ..writeln(
+            catalog!.describeListing(
+              listing,
+              matched: matchedCourses[listing.instituteId] ?? const [],
+            ),
+          );
+      }
+    }
     if (institutes.isNotEmpty) {
       buffer.writeln(
         '\nInstitutes: ${institutes.map((hit) => hit.record.institute.name).join(", ")}',
@@ -444,14 +459,6 @@ class LocalAiGroundingService {
         buffer
           ..writeln('\nSOURCE institute:${record.institute.id}')
           ..writeln(InstituteCatalogService.describe(record, matched: courses));
-      }
-    }
-    if (ladderListings != null && ladderListings.isNotEmpty) {
-      buffer.writeln('\nInstitutes from the domain ladder:');
-      for (final listing in ladderListings) {
-        buffer
-          ..writeln('\nSOURCE institute:${listing.instituteId}')
-          ..writeln(catalog!.describeListing(listing));
       }
     }
     for (final record in bookHits) {
@@ -515,17 +522,10 @@ class LocalAiGroundingService {
             title:
                 '${record.institute.name} · ${ranking.label} #${ranking.rankLabel}',
           ),
-        for (final (:record, courses: _) in institutes)
-          AiChatSource(
-            sourceId: 'institute:${record.institute.id}',
-            sourceType: 'institute',
-            title: record.institute.name,
-          ),
         if (ladderListings != null)
-          for (final listing in ladderListings.take(3))
+          for (final listing in ladderListings)
             AiChatSource(
-              sourceId:
-                  'institute:${listing.instituteId}:${listing.ranking?.year ?? 0}',
+              sourceId: 'institute:${listing.instituteId}',
               sourceType: 'institute',
               title: [
                 listing.name,
@@ -533,6 +533,12 @@ class LocalAiGroundingService {
                   '${listing.ranking!.label} #${listing.ranking!.rankLabel}',
               ].join(' · '),
             ),
+        for (final (:record, courses: _) in institutes)
+          AiChatSource(
+            sourceId: 'institute:${record.institute.id}',
+            sourceType: 'institute',
+            title: record.institute.name,
+          ),
         // A book chip opens the career path the book is recommended for.
         for (final record in bookHits.take(3))
           AiChatSource(

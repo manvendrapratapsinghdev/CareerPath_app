@@ -68,7 +68,7 @@ void main() {
   tearDown(() => local.close());
 
   test(
-    'resolves canonical/alias places; the ladder needs a mapped campus',
+    'resolves canonical/alias places, the same way for search and ladder',
     () async {
       await catalog.ensureLoaded();
       await catalog.ensureLocationsLoaded();
@@ -81,7 +81,7 @@ void main() {
       final ladder = await catalog.ladderSearch(
         'top engineering colleges in Bombay',
       );
-      expect(ladder?.map((item) => item.instituteId), [1]);
+      expect(ladder?.map((item) => item.instituteId), [1, 2]);
       expect(matches.place, 'Mumbai');
       // 2 has no campus, only a stored city; 4 is mapped to the other Mumbai.
       expect(matches.hits.map((hit) => hit.record.institute.id).toSet(), {
@@ -92,7 +92,7 @@ void main() {
       final familyAliasLadder = await catalog.ladderSearch(
         'top IIT colleges in Bombay',
       );
-      expect(familyAliasLadder?.map((item) => item.instituteId), [1]);
+      expect(familyAliasLadder?.map((item) => item.instituteId), [1, 2]);
     },
   );
 

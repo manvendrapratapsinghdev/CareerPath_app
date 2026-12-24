@@ -375,6 +375,13 @@ void main() {
       final service = InstituteCatalogService(
         real.getInstituteCatalog,
         taxonomy: real,
+        locations: LocationService(
+          loadStates: real.getStates,
+          loadCities: real.getInstituteCities,
+          loadDistricts: real.getDistricts,
+          loadPlaces: real.getPlaces,
+          loadPlaceAliases: real.getPlaceAliases,
+        ),
       );
       final ladder = await service.ladderFor('engineering');
       final top = ladder.first.institutes;
@@ -388,6 +395,15 @@ void main() {
       expect(bombay.familyName, isNotNull);
       expect(bombay.highlight, RankHighlight.top10);
       expect(bombay.ugcBadge, UgcBadge.notApplicable);
+
+      // Delhi institutes have no mapped campus; the stored city places them.
+      const delhiQuery = 'engineering colleges in Delhi';
+      await service.ensureLocationsLoaded();
+      final delhi = service.find(delhiQuery).hits;
+      expect(delhi, isNotEmpty);
+      expect(delhi.every((h) => h.record.institute.state == 'Delhi'), isTrue);
+      final ranked = await service.ladderSearch(delhiQuery);
+      expect(ranked!.first.name, endsWith('Technology Delhi'));
     } finally {
       await real.close();
       await tmp.delete(recursive: true);

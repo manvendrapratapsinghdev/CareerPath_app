@@ -211,11 +211,13 @@ Keyword step details:
    so the guide can say how many matched. When a named place yields no institute, a `COVERAGE:` note says so ("CareerPath has no
    institutes in Goa yet. It lists institutes in: Rajasthan (123), …" — states computed from the catalog — or "lists N in Indore, but
    has no course data there for what was asked") and no college from elsewhere is cited. Place matching in `find`: an institute
-   with a mapped campus is placed by it; the others by their stored city/district/state text
+   with a mapped campus is placed by it; the others by their stored city/district/state text; `ladderSearch` uses the same rule
    (`ResolvedPlace.matchesStoredText`; `InstituteMatches.unreviewedLocation`, `describe` prints "Listed location (… not
    reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in a named place lists
-   nothing. The institution type ("engineering", "iit") is searched with the name, not as a place. An empty domain ladder
-   falls back to `find` before the "does not currently list matching institutes" note.
+   nothing. The institution type ("engineering", "iit") is searched with the name, not as a place. A ranking
+   question gets the domain-ladder institutes first (minus those whose known courses are all at another level), then the other
+   `find` hits, up to one limit, without repeats; every one carries its matching courses and the source id `institute:<id>`. The
+   "does not currently list matching institutes" note appears only when both are empty.
    Empty → `AiGroundingContext(text: <coverage note or ''>, sources:[])` → `noRecordsFound`; voice then sends
    `NO RECORDS FOUND\n<note>`. `merge` keeps a keyword-side note even when only semantic search found records.
 

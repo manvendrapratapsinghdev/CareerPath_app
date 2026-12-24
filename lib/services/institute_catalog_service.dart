@@ -463,22 +463,12 @@ class InstituteCatalogService {
                 word,
           };
     final subjectWords = words.difference(placeWords);
-    bool storedInPlace(InstituteRecord record) =>
-        record.campuses.isEmpty &&
-        resolvedPlace!.matchesStoredText(
-          city: record.institute.city,
-          district: record.institute.district,
-          state: record.institute.state,
-        );
     final scored = <(InstituteMatch, int, bool)>[];
     var inPlace = 0;
     for (final record in records) {
-      // A mapped campus is reviewed place data, so it decides; most institutes
-      // have none and are placed by their stored city and state.
       final matchesPlace = resolvedPlace == null
           ? _isIn(record, requestedState, requestedPlaces)
-          : _locations!.matchesRecord(resolvedPlace, record) ||
-                storedInPlace(record);
+          : _isAt(resolvedPlace, record);
       if (!matchesPlace) continue;
       inPlace++;
       _scoreRecord(
@@ -611,6 +601,17 @@ class InstituteCatalogService {
         if (_isIn(record, requestedState, requestedPlaces)) record.institute.id,
     };
   }
+
+  /// A mapped campus is reviewed place data, so it decides; most institutes
+  /// have none and are placed by their stored city and state.
+  bool _isAt(ResolvedPlace place, InstituteRecord record) =>
+      _locations!.matchesRecord(place, record) ||
+      record.campuses.isEmpty &&
+          place.matchesStoredText(
+            city: record.institute.city,
+            district: record.institute.district,
+            state: record.institute.state,
+          );
 
   /// [record] is in the requested state (if any) and one of the requested
   /// cities or districts (if any).
@@ -1018,13 +1019,14 @@ class InstituteCatalogService {
     final place = filter.place;
     final institute = record.institute;
     return place == null ||
-        (_locations?.matchesRecord(place, record) ??
-            place.matches(
-                  city: institute.city,
-                  district: institute.district,
-                  state: institute.state,
-                ) ||
-                record.campuses.any(place.matchesCampus));
+        (_locations != null
+            ? _isAt(place, record)
+            : place.matches(
+                    city: institute.city,
+                    district: institute.district,
+                    state: institute.state,
+                  ) ||
+                  record.campuses.any(place.matchesCampus));
   }
 
   static bool _matchesLocationFilter(
@@ -1175,10 +1177,7 @@ class InstituteCatalogService {
         'Institution type: ${institute.institutionType!.trim()}',
       if (record.categories.isNotEmpty)
         'Categories: ${record.categories.join(', ')}',
-      if (matched.isNotEmpty)
-        'Matching courses (${matched.length}): '
-            '${matched.take(10).map(_courseLabel).join('; ')}'
-            '${matched.length > 10 ? ' (+${matched.length - 10} more)' : ''}',
+      if (matched.isNotEmpty) _matchingCourses(matched),
       if (matched.isNotEmpty && others.isNotEmpty)
         'Other courses: ${others.length}'
       else if (others.isNotEmpty)
@@ -1190,9 +1189,26 @@ class InstituteCatalogService {
     return lines.join('\n');
   }
 
+  /// False only when the institute's known courses are all at other levels;
+  /// most institutes have no course data, so none known is no answer.
+  bool mayOfferLevel(int instituteId, Set<String> levels) {
+    final courses = _recordsById[instituteId]?.courses ?? const [];
+    return levels.isEmpty ||
+        courses.isEmpty ||
+        courses.any((c) => CourseLevels.ofCourse(c.level).any(levels.contains));
+  }
+
+  static String _matchingCourses(List<InstituteCourse> matched) =>
+      'Matching courses (${matched.length}): '
+      '${matched.take(10).map(_courseLabel).join('; ')}'
+      '${matched.length > 10 ? ' (+${matched.length - 10} more)' : ''}';
+
   /// Grounding text for a classified institute, including only facts present
-  /// in the taxonomy and ranking tables.
-  String describeListing(InstituteListing listing) {
+  /// in the taxonomy and ranking tables, plus its [matched] courses.
+  String describeListing(
+    InstituteListing listing, {
+    List<InstituteCourse> matched = const [],
+  }) {
     final record = _recordsById[listing.instituteId];
     final classification = listing.classification;
     final rank = listing.ranking;
@@ -1232,6 +1248,7 @@ class InstituteCatalogService {
         'Regulators: ${classification!.regulators}',
       if (record?.institute.website?.isNotEmpty == true)
         'Website: ${record!.institute.website}',
+      if (matched.isNotEmpty) _matchingCourses(matched),
     ].join('\n');
   }
 
