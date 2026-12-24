@@ -734,6 +734,7 @@ class InstituteCatalogService {
     final db = _taxonomy;
     if (db == null) return const [];
     await ensureLoaded();
+    if (filter.locationFilter != null) await ensureLocationsLoaded();
     final taxonomy = await _loadTaxonomy(db);
     final domain = filter.domainSlug;
     final Map<int, int?> candidates = domain == null
@@ -1007,20 +1008,12 @@ class InstituteCatalogService {
       }
     }
     final institute = record.institute;
-    final hasCampusScopedLocations =
-        _locations?.hasCampusScopedLocationData == true;
     return InstituteListing(
       instituteId: id,
       name: institute.name,
-      city: hasCampusScopedLocations && record.campuses.isEmpty
-          ? null
-          : institute.city,
-      district: hasCampusScopedLocations && record.campuses.isEmpty
-          ? null
-          : institute.district,
-      state: hasCampusScopedLocations && record.campuses.isEmpty
-          ? null
-          : institute.state,
+      city: institute.city,
+      district: institute.district,
+      state: institute.state,
       campuses: record.campuses,
       classification: classification,
       groupName: taxonomy.groupNames[classification?.groupCode],

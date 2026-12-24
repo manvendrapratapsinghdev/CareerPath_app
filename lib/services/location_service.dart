@@ -413,8 +413,13 @@ class LocationService {
 
     final institute = record.institute;
     if (record.campuses.any(campusMatches)) return true;
-    if (hasCampusScopedLocationData) return false;
     if (record.campuses.isNotEmpty) return false;
+    // Stored district and city text does not say which state it is in
+    // (Bilaspur is in two), so only the state may fall back to it.
+    if (hasCampusScopedLocationData &&
+        (filter.placeId != null || filter.districtLgd != null)) {
+      return false;
+    }
     if (filter.placeId != null) {
       final keys =
           _placeAliasKeys[filter.placeId] ?? {compact(filter.placeName)};
@@ -428,9 +433,11 @@ class LocationService {
       return keys.contains(compact(institute.district));
     }
     final selectedState = _stateByCode[filter.stateCode?.toUpperCase()];
-    return selectedState != null &&
-        (stateNamed(institute.state)?.code == selectedState.code ||
-            compact(institute.city).contains(compact(selectedState.name)));
+    if (selectedState == null) return false;
+    final storedState = stateNamed(institute.state);
+    return storedState != null
+        ? storedState.code == selectedState.code
+        : compact(institute.city).contains(compact(selectedState.name));
   }
 
   bool matchesRecord(ResolvedPlace place, InstituteRecord record) {

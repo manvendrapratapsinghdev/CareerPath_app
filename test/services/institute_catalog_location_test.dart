@@ -93,8 +93,20 @@ void main() {
     },
   );
 
+  test('a saved state works before anything else loaded the states', () async {
+    final listings = await catalog.filter(
+      const InstituteFilter(
+        locationFilter: InstituteLocationFilter(
+          stateCode: 'IN-MH',
+          stateName: 'Maharashtra',
+        ),
+      ),
+    );
+    expect(listings.map((item) => item.instituteId), [1, 2, 4]);
+  });
+
   test(
-    'cascading state/district/city filters exclude unmapped legacy rows',
+    'a state filter uses stored text without a campus; district and city do not',
     () async {
       await locations.ensureLoaded();
       expect(
@@ -111,7 +123,7 @@ void main() {
           ),
         ),
       );
-      expect(byState.map((item) => item.instituteId), [1, 4]);
+      expect(byState.map((item) => item.instituteId), [1, 2, 4]);
 
       final byDistrict = await catalog.filter(
         const InstituteFilter(
@@ -153,10 +165,10 @@ void main() {
       );
       expect(sameNameDifferentPlace.map((item) => item.instituteId), [1]);
 
-      // An unmapped row does not inherit the old city/state strings.
+      // A row without a campus still shows where its record places it.
       final legacy = await catalog.displayInfo(2);
-      expect(legacy?.city, isNull);
-      expect(legacy?.state, isNull);
+      expect(legacy?.city, 'Mumbai');
+      expect(legacy?.state, 'Maharashtra');
     },
   );
 }
