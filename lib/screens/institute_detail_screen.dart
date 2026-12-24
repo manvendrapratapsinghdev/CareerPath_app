@@ -161,7 +161,11 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
             ),
           ),
         ] else ...[
-          heading(l10n.institute_allCourses(courses.length)),
+          heading(
+            courses.any((course) => course.isFromPartialList)
+                ? l10n.institute_partialCourses(courses.length)
+                : l10n.institute_allCourses(courses.length),
+          ),
           for (final group in CourseLevelGroup.values)
             if (byLevel[group] case final levelCourses?)
               Card(

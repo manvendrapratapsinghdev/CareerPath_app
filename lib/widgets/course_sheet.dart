@@ -181,8 +181,7 @@ class _CourseSheetState extends State<_CourseSheet> {
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
-                  if (course.verificationStatus ==
-                      'verified_programme_family') ...[
+                  if (course.isProgrammeFamily) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       l10n.course_programmeFamily,

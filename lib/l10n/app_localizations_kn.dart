@@ -1034,6 +1034,11 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'ಕೆಲವು ಕೋರ್ಸ್‌ಗಳು ($count). ಇನ್ನೂ ಇರಬಹುದು.';
+  }
+
+  @override
   String get institute_showMore => 'ಇನ್ನಷ್ಟು ತೋರಿಸಿ';
 
   @override

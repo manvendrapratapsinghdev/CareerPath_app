@@ -1041,6 +1041,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'சில படிப்புகள் ($count). மேலும் இருக்கலாம்.';
+  }
+
+  @override
   String get institute_showMore => 'மேலும் காட்டு';
 
   @override

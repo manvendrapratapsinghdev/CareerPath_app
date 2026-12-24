@@ -1040,6 +1040,11 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'ചില കോഴ്സുകൾ ($count). കൂടുതൽ ഉണ്ടാകാം.';
+  }
+
+  @override
   String get institute_showMore => 'കൂടുതൽ കാണിക്കുക';
 
   @override

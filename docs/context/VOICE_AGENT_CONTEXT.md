@@ -249,10 +249,10 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
-institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
+institute_courses 10 335 · node_books 2 751 · node_institutes 6 939 · node_job_sectors 1 375 · course_career_nodes 11 097
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
 892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 139 ·
-place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 038.
+place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 073.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -550,8 +550,12 @@ the three Community Science courses 674 had left unmapped on purpose are now map
 links or groups now calls `assign_tiers`, and audit T13 fails when the stored rows are stale.
 Also on 2026-12-24, `import_verified_legacy_classifications.py --source research/release_c_classifications.json` added 148 groups: 125 private or
 trust institutes with positive UGC evidence (state private and deemed university lists, the 2(f)/12(B) college table, or GGSIPU's list of
-self financing institutes) and 23 government ones. On ladders now: 691 institutes, 2 038 rows. The other 116 have **no** row on purpose: without
+self financing institutes) and 23 government ones. On ladders then: 691 institutes, 2 038 rows. The other 116 have **no** row on purpose: without
 UGC evidence they stay "Approval status not checked"; never store `ugc_verified = 0` just because a name was not found.
+`import_reviewed_courses.py` then added 350 researched courses at 53 institutes that had none (`research/release_c_courses.json`, taken from the full
+archive). Each was approved only if its official page, opened on 2026-12-24, still named the subject beside the qualification; the other 140 stay out with
+the reason (81: page not reachable). Their `verification_status` ends in **`_partial_list`**: the institute page says "Some of its courses", the AI Guide
+gets "Course list: incomplete", and `mayOfferLevel` treats missing levels as unknown (`InstituteCourse.isFromPartialList`).
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).

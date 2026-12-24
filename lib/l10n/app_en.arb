@@ -413,6 +413,8 @@
   "@institute_forCareer": {"placeholders": {"career": {"type": "String"}, "count": {"type": "int"}}},
   "institute_allCourses": "All courses ({count})",
   "@institute_allCourses": {"placeholders": {"count": {"type": "int"}}},
+  "institute_partialCourses": "Some of its courses ({count}). There may be more.",
+  "@institute_partialCourses": {"placeholders": {"count": {"type": "int"}}},
   "institute_showMore": "Show more",
   "institute_showAll": "Show all {count}",
   "@institute_showAll": {"placeholders": {"count": {"type": "int"}}},

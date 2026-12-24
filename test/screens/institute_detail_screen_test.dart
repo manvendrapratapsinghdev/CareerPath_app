@@ -31,6 +31,9 @@ final _seed = [
       "verification_status = 'verified_programme_family' WHERE id = 1",
   "UPDATE institute_courses SET official_course_url = "
       "'http://college.example/list.PDF' WHERE id = 2",
+  'INSERT INTO institute_courses (id, institute_id, name, level, '
+      "official_course_url, verification_status) VALUES (900, 3, 'M.Sc.', "
+      "'PG', 'https://college.example/9', 'verified_partial_list')",
 ];
 
 void main() {
@@ -176,6 +179,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(launched, ['http://college.example/list.PDF']);
     expect(find.textContaining('could not be opened'), findsNothing);
+  });
+
+  testWidgets('a partial course list says there may be more', (tester) async {
+    const partial = 'Some of its courses (1). There may be more.';
+    await open(tester, 3);
+    expect(find.text(partial), findsOneWidget);
+    expect(find.text('All courses (1)'), findsNothing);
+    // Its missing levels are unknown, not absent.
+    expect(catalog.mayOfferLevel(3, {'undergraduate'}), isTrue);
+    expect(
+      InstituteCatalogService.describe(
+        catalog.find('government college').hits.single.record,
+      ),
+      contains('Course list: incomplete'),
+    );
   });
 
   for (final layout in strictLayouts) {

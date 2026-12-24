@@ -1032,6 +1032,11 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'కొన్ని కోర్సులు ($count). ఇంకా ఉండవచ్చు.';
+  }
+
+  @override
   String get institute_showMore => 'మరిన్ని చూపించు';
 
   @override

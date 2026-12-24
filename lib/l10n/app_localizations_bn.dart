@@ -1013,6 +1013,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'কিছু কোর্স ($count)। আরও থাকতে পারে।';
+  }
+
+  @override
   String get institute_showMore => 'আরও দেখান';
 
   @override

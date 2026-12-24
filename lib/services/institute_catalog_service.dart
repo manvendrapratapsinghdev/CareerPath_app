@@ -1220,6 +1220,8 @@ class InstituteCatalogService {
       else if (others.isNotEmpty)
         'Courses: ${others.take(10).map(_courseLabel).join('; ')}'
             '${others.length > 10 ? ' (+${others.length - 10} more)' : ''}',
+      if (record.courses.any((course) => course.isFromPartialList))
+        _partialListNote,
       if (record.rankings.isNotEmpty)
         'Rankings: ${record.rankings.map((r) => '${r.label}: ${r.rankLabel}${r.score == null ? '' : ' (score ${r.score})'}').join('; ')}',
     ];
@@ -1227,13 +1229,17 @@ class InstituteCatalogService {
   }
 
   /// False only when the institute's known courses are all at other levels;
-  /// most institutes have no course data, so none known is no answer.
+  /// none known, or an incomplete list, is no answer.
   bool mayOfferLevel(int instituteId, Set<String> levels) {
     final courses = coursesOf(instituteId);
     return levels.isEmpty ||
         courses.isEmpty ||
+        courses.any((c) => c.isFromPartialList) ||
         courses.any((c) => CourseLevels.ofCourse(c.level).any(levels.contains));
   }
+
+  static const _partialListNote =
+      'Course list: incomplete; the institute may offer more courses';
 
   static String _matchingCourses(List<InstituteCourse> matched) =>
       'Matching courses (${matched.length}): '
@@ -1286,6 +1292,7 @@ class InstituteCatalogService {
       if (record?.institute.website?.isNotEmpty == true)
         'Website: ${record!.institute.website}',
       if (matched.isNotEmpty) _matchingCourses(matched),
+      if (matched.any((course) => course.isFromPartialList)) _partialListNote,
     ].join('\n');
   }
 
