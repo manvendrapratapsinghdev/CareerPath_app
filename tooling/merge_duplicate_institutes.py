@@ -26,8 +26,9 @@ REIMPORTED lists the pairs where the older row has no research source_id and the
 moves the courses and links to the older row, which also takes the source id, so a
 re-import finds it, plus the newer checked website and the district.
 
-CLEANED corrects two imported names. One also held a phone number in its source id,
-so a re-import of that record would add it again (the importer then warns).
+CLEANED corrects four imported names. One also held a phone number in its source id
+and in its courses' source ids, so a re-import of that record would add it again
+(the importer then warns).
 
 A fix is refused when a name differs, when the rows share no campus place, or
 when a course of the dropped row has no counterpart in the kept row. A table that
@@ -87,6 +88,9 @@ CLEANED = (
     (685, "Muzaffarnagar", "C.C.R.D. College, Muzaffarnagar", "c-c-r-d-college-muzaffarnagar"),
     (673, "Indore", "School of Computer and Electronics, IPS Academy, Indore",
      "school-of-computer-and-electronics-ips-academy-rajendra-nagar-a-b-road-indore-452012"),
+    (576, "Jaipur", "St. Wilfred's P. G. College", "st-wilfred-s-p-g-college"),
+    (1078, "Nashik", "Mumbai Education Trust's College of Pharmacy",
+     "nirf-mumbai-education-trust-s-college-of-pharmacy"),
 )
 
 # (table, column) pairs that point at institutes(id). Every pair must be listed.
@@ -178,6 +182,14 @@ def _clean_names(connection: sqlite3.Connection) -> list[int]:
     ]
 
 
+def _clean_course_ids(connection: sqlite3.Connection) -> int:
+    """Take the phone number out of institute 685's course source ids; count the rows changed."""
+    return connection.execute(
+        "UPDATE institute_courses SET source_id = 'c-c-r-d-college-muzaffarnagar' "
+        "|| substr(source_id, instr(source_id, '-ccrd-')) "
+        "WHERE institute_id = 685 AND source_id LIKE 'c-c-r-d-college-muzaffarnagar-mob-no-%-ccrd-%'").rowcount
+
+
 def apply(connection: sqlite3.Connection, verified_at: str) -> dict[str, list[str]]:
     """Apply every merge that is still needed. Refused merges are listed, nothing else changes."""
     report: dict[str, list[str]] = {"merged": [], "already_applied": [], "refused": []}
@@ -207,6 +219,7 @@ def apply(connection: sqlite3.Connection, verified_at: str) -> dict[str, list[st
             continue
         report["merged"].append(_merge(connection, merge, verified_at))
     report["cleaned"] = [str(institute_id) for institute_id in _clean_names(connection)]
+    report["cleaned_course_ids"] = [str(_clean_course_ids(connection))]
 
     problems = connection.execute("PRAGMA foreign_key_check").fetchall()
     if problems:

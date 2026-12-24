@@ -269,6 +269,17 @@ class ReimportedInstitutesTest(unittest.TestCase):
                          ("C.C.R.D. College, Muzaffarnagar", "c-c-r-d-college-muzaffarnagar"))
         self.assertEqual(apply(self.db, "2026-12-24")["cleaned"], [])
 
+    def test_course_source_ids_lose_the_phone_number(self) -> None:
+        self.db.execute(
+            "INSERT INTO institute_courses (source_id, institute_id, name, level, official_course_url, "
+            "verification_status) VALUES ('c-c-r-d-college-muzaffarnagar-mob-no-0000000000-0131-0000000-ccrd-test', "
+            "685, 'Test', 'UG', 'https://e.org', 'verified')")
+        self.assertEqual(apply(self.db, "2026-12-24")["cleaned_course_ids"], ["1"])
+        self.assertIsNotNone(self.db.execute(
+            "SELECT 1 FROM institute_courses WHERE source_id = 'c-c-r-d-college-muzaffarnagar-ccrd-test'").fetchone())
+        self.assertEqual(self.db.execute(
+            "SELECT count(*) FROM institute_courses WHERE source_id LIKE '%-mob-no-%'").fetchone(), (0,))
+
 
 if __name__ == "__main__":
     unittest.main()
