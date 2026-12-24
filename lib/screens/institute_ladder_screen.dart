@@ -712,38 +712,49 @@ class _StateFilterPageState extends State<StateFilterPage> {
           if (snapshot.hasError) {
             return Center(child: Text(l10n.institute_locationUnavailable));
           }
-          return ListView(
-            padding: AppSpacing.pagePadding,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Card(
-                child: ListTile(
-                  key: const Key('ladder-location-all-india'),
-                  title: Text(l10n.institute_allIndia),
-                  selected: _stateCode == null,
-                  trailing: _stateCode == null
-                      ? const Icon(Icons.check_circle)
-                      : null,
-                  onTap: _reset,
+              Expanded(
+                child: ListView(
+                  padding: AppSpacing.pagePadding,
+                  children: [
+                    Card(
+                      child: ListTile(
+                        key: const Key('ladder-location-all-india'),
+                        title: Text(l10n.institute_allIndia),
+                        selected: _stateCode == null,
+                        trailing: _stateCode == null
+                            ? const Icon(Icons.check_circle)
+                            : null,
+                        onTap: _reset,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    for (final state in widget.locations.states)
+                      Card(
+                        child: ListTile(
+                          key: Key('ladder-location-${state.code}'),
+                          title: Text(state.name),
+                          selected: _stateCode == state.code,
+                          trailing: _stateCode == state.code
+                              ? const Icon(Icons.check_circle)
+                              : null,
+                          onTap: () => setState(() => _stateCode = state.code),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final state in widget.locations.states)
-                Card(
-                  child: ListTile(
-                    key: Key('ladder-location-${state.code}'),
-                    title: Text(state.name),
-                    selected: _stateCode == state.code,
-                    trailing: _stateCode == state.code
-                        ? const Icon(Icons.check_circle)
-                        : null,
-                    onTap: () => setState(() => _stateCode = state.code),
-                  ),
+              // Outside the list: always in view, however long the list is.
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.all(AppSpacing.base),
+                child: FilledButton(
+                  key: const Key('ladder-location-apply'),
+                  onPressed: _apply,
+                  child: Text(l10n.institute_applyLocation),
                 ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                key: const Key('ladder-location-apply'),
-                onPressed: _apply,
-                child: Text(l10n.institute_applyLocation),
               ),
             ],
           );
