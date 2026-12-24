@@ -1209,4 +1209,8 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'സ്ഥാപനത്തിന്റെ പേജ് തുറക്കുക';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath-ന് ഡാറ്റ തുറക്കാനായില്ല. കുറച്ച് സ്റ്റോറേജ് ഒഴിവാക്കി വീണ്ടും ശ്രമിക്കുക.';
 }

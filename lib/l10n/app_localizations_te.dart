@@ -1212,4 +1212,8 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'సంస్థ పేజీ తెరవండి';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath తన డేటాను తెరవలేకపోయింది. కొంత స్టోరేజ్ ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.';
 }

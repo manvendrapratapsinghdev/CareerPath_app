@@ -1223,4 +1223,8 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'நிறுவனப் பக்கத்தைத் திறக்கவும்';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath தனது தரவைத் திறக்க முடியவில்லை. சிறிது சேமிப்பிடத்தை காலி செய்து மீண்டும் முயற்சிக்கவும்.';
 }

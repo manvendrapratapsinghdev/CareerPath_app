@@ -2203,6 +2203,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open institute page'**
   String get ai_openInstitute;
+
+  /// No description provided for @app_dataOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'CareerPath could not open its data. Free some storage and try again.'**
+  String get app_dataOpenFailed;
 }
 
 class _AppLocalizationsDelegate

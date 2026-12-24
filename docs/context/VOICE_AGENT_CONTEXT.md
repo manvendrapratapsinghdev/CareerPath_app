@@ -544,7 +544,8 @@ On 2026-12-24 the same tool folded six institutes the 2026-11 import had added a
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
-The app **overwrites its on-device copy from the asset on every start** → shipping a new `.db` asset is the only way to change data;
+The app **replaces its on-device copy from the asset on every start** (temporary file, then rename; if that fails it opens the previous copy, and with none
+`openDataOrAskToRetry` in `main.dart` shows a retry screen) → shipping a new `.db` asset is the only way to change data;
 bump the version in `pubspec.yaml` when you do. Schema changes require matching edits in `LocalDatabase` queries + models + tests.
 
 ## 9. Tests covering the voice path (all under `test/`)

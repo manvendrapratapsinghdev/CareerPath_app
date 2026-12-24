@@ -1185,4 +1185,8 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'સંસ્થાનું પેજ ખોલો';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath તેનો ડેટા ખોલી શક્યું નહીં. ફોનમાં થોડી જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો.';
 }

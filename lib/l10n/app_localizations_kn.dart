@@ -1214,4 +1214,8 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'ಸಂಸ್ಥೆಯ ಪುಟ ತೆರೆಯಿರಿ';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath ತನ್ನ ಡೇಟಾವನ್ನು ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಂಗ್ರಹಣೆಯನ್ನು ಖಾಲಿ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 }

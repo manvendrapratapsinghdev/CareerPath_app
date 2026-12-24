@@ -1212,4 +1212,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'Open institute page';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath could not open its data. Free some storage and try again.';
 }

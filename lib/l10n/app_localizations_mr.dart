@@ -1186,4 +1186,8 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'संस्थेचे पान उघडा';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath त्याचा डेटा उघडू शकले नाही. थोडी जागा रिकामी करून पुन्हा प्रयत्न करा.';
 }

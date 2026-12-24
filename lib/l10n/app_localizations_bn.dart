@@ -1175,4 +1175,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'প্রতিষ্ঠানের পেজ খুলুন';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath তার ডেটা খুলতে পারেনি। ফোনে কিছু জায়গা খালি করে আবার চেষ্টা করুন।';
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The database is copied from the app at every start. At 30 MB it would use
+     up the 25 MB backup limit, and then profiles and bookmarks are not saved. -->
+<full-backup-content>
+    <exclude domain="database" path="career_path.db"/>
+    <exclude domain="database" path="career_path.db.new"/>
+</full-backup-content>

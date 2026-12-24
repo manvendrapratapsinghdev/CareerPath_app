@@ -470,5 +470,6 @@
   "institute_noneInStateLadderHint": "{count, plural, one{1 college is listed in another state.} other{{count} colleges are listed in other states.}}",
   "@institute_noneInStateLadderHint": {"placeholders": {"count": {"type": "int"}}},
   "institute_heading": "Institutes",
-  "ai_openInstitute": "Open institute page"
+  "ai_openInstitute": "Open institute page",
+  "app_dataOpenFailed": "CareerPath could not open its data. Free some storage and try again."
 }

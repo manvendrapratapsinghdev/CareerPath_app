@@ -1178,4 +1178,8 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get ai_openInstitute => 'ସଂସ୍ଥାନ ପୃଷ୍ଠା ଖୋଲନ୍ତୁ';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath ନିଜ ଡାଟା ଖୋଲିପାରିଲା ନାହିଁ। କିଛି ଷ୍ଟୋରେଜ୍ ଖାଲି କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
 }
