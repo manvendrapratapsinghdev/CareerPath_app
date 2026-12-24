@@ -383,7 +383,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'ಸರ್ವರ್ ಕೆಳಗಿದೆ.\nದಯವಿಟ್ಟು ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಲು ನಿರ್ವಾಹಕರನ್ನು (9807942950) ಸಂಪರ್ಕಿಸಿ.';
+      'ಸರ್ವರ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ.\nದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get explore_failedToLoadCategories =>
@@ -570,26 +570,26 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ಫಿಲ್ಟರ್';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'ಸ್ಥಳದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಿ...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'ತೆರವುಗೊಳಿಸಿ';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'ಎಲ್ಲಾ ಸ್ಥಳಗಳು';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count ಆಯ್ಕೆಯಾಗಿದೆ';
   }
 
   @override
@@ -624,12 +624,6 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'ಉನ್ನತ ಸಂಸ್ಥೆಗಳು';
-
-  @override
-  String get sub_noInstitutesAvailable => 'ಯಾವ ಸಂಸ್ಥೆಗಳೂ ಲಭ್ಯವಿಲ್ಲ';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -660,7 +654,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'ಸರ್ವರ್ ಕೆಳಗಿದೆ.\nದಯವಿಟ್ಟು ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಲು ನಿರ್ವಾಹಕರನ್ನು (9807942950) ಸಂಪರ್ಕಿಸಿ.';
+      'ಸರ್ವರ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ.\nದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get sub_loadError =>
@@ -675,9 +669,6 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'ವೃತ್ತಿ ಮಾರ್ಗ';
-
-  @override
-  String get compare_topInstitutes => 'ಉನ್ನತ ಸಂಸ್ಥೆಗಳು';
 
   @override
   String get compare_jobSectors => 'ಉದ್ಯೋಗ ಕ್ಷೇತ್ರಗಳು';
@@ -1207,4 +1198,20 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain ಕಾಲೇಜುಗಳು, ಗುಂಪು ಮತ್ತು ಶ್ರೇಯಾಂಕದ ಪ್ರಕಾರ';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'ಇತರ ರಾಜ್ಯಗಳಲ್ಲಿ $count ಕಾಲೇಜುಗಳು ಪಟ್ಟಿಯಲ್ಲಿವೆ.';
+  }
+
+  @override
+  String get institute_heading => 'ಸಂಸ್ಥೆಗಳು';
+
+  @override
+  String get ai_openInstitute => 'ಸಂಸ್ಥೆಯ ಪುಟ ತೆರೆಯಿರಿ';
 }

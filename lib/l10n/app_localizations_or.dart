@@ -380,7 +380,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'ସର୍ଭର ବନ୍ଦ ଅଛି।\nଦୟାକରି ସର୍ଭର ଆରମ୍ଭ କରିବାକୁ ଆଡମିନ (9807942950) ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।';
+      'ସର୍ଭର ବନ୍ଦ ଅଛି।\nଦୟାକରି କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
 
   @override
   String get explore_failedToLoadCategories => 'ବର୍ଗ ଲୋଡ୍ କରିବାରେ ବିଫଳ';
@@ -566,26 +566,26 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ଫିଲ୍ଟର';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'ସ୍ଥାନ ଅନୁସାରେ ଫିଲ୍ଟର କରନ୍ତୁ';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'ସ୍ଥାନ ଖୋଜନ୍ତୁ...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'ସଫା କରନ୍ତୁ';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ଫିଲ୍ଟର ଲାଗୁ କରନ୍ତୁ';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'ସମସ୍ତ ସ୍ଥାନ';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$countଟି ବଛାଯାଇଛି';
   }
 
   @override
@@ -620,12 +620,6 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'ଶ୍ରେଷ୍ଠ ସଂସ୍ଥାନ';
-
-  @override
-  String get sub_noInstitutesAvailable => 'କୌଣସି ସଂସ୍ଥାନ ଉପଲବ୍ଧ ନାହିଁ';
-
-  @override
   String sub_institutesCount(int count) {
     return '$count ସଂସ୍ଥାନ';
   }
@@ -650,7 +644,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'ସର୍ଭର ବନ୍ଦ ଅଛି।\nଦୟାକରି ସର୍ଭର ଆରମ୍ଭ କରିବାକୁ ଆଡମିନ (9807942950) ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।';
+      'ସର୍ଭର ବନ୍ଦ ଅଛି।\nଦୟାକରି କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
 
   @override
   String get sub_loadError =>
@@ -664,9 +658,6 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'କ୍ୟାରିୟର ପଥ';
-
-  @override
-  String get compare_topInstitutes => 'ଶ୍ରେଷ୍ଠ ସଂସ୍ଥାନ';
 
   @override
   String get compare_jobSectors => 'ଚାକିରି କ୍ଷେତ୍ର';
@@ -1171,4 +1162,20 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ଫିଲ୍ଟର ସଫା କରନ୍ତୁ';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain କଲେଜ, ଗୋଷ୍ଠୀ ଓ ରାଙ୍କ ଅନୁସାରେ';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'ଅନ୍ୟ ରାଜ୍ୟରେ $countଟି କଲେଜ ତାଲିକାରେ ଅଛି।';
+  }
+
+  @override
+  String get institute_heading => 'ସଂସ୍ଥାନ';
+
+  @override
+  String get ai_openInstitute => 'ସଂସ୍ଥାନ ପୃଷ୍ଠା ଖୋଲନ୍ତୁ';
 }

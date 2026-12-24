@@ -14,6 +14,7 @@ import '../services/ai_chat_repository.dart';
 import '../services/ai_guide_extras.dart';
 import '../services/ai_voice_services.dart';
 import '../services/analytics_service.dart';
+import '../services/institute_catalog_service.dart';
 import '../services/speech_recognition_service.dart';
 import '../services/text_to_speech_service.dart';
 
@@ -21,6 +22,9 @@ class AiChatTab extends StatefulWidget {
   final AiChatRepository repository;
   final AnalyticsService? analyticsService;
   final ValueChanged<AiChatSource?> onOpenExplore;
+
+  /// Tells which sources have an institute page to open.
+  final InstituteCatalogService? instituteCatalog;
   final String? streamId;
   final SpeechRecognitionService? speechRecognitionService;
   final TextToSpeechService? textToSpeechService;
@@ -41,6 +45,7 @@ class AiChatTab extends StatefulWidget {
     super.key,
     required this.repository,
     required this.onOpenExplore,
+    this.instituteCatalog,
     this.analyticsService,
     this.streamId,
     this.speechRecognitionService,
@@ -289,12 +294,24 @@ class _AiChatTabState extends State<AiChatTab> {
     final extras = widget.extras;
     if (extras == null) return _openExplore(source);
     final hindi = Localizations.localeOf(context).languageCode == 'hi';
+    final instituteId = source.instituteId;
+    if (instituteId != null) {
+      await widget.instituteCatalog?.ensureLoaded();
+      if (!mounted) return;
+    }
+    final hasPage =
+        instituteId != null &&
+        widget.instituteCatalog?.publicInstituteId(instituteId) != null;
     final dive = extras.deepDive.deepDive(source, hindi: hindi);
     final action = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _SourceSheet(source: source, deepDive: dive),
+      builder: (_) => _SourceSheet(
+        source: source,
+        deepDive: dive,
+        opensInstitute: hasPage,
+      ),
     );
     if (action == null || !mounted) return;
     if (action < 0) return _openExplore(source);
@@ -1930,12 +1947,19 @@ class _AnswerSections extends StatelessWidget {
 }
 
 /// "Learn more about this": a short intro, questions with instant answers
-/// and a link to Explore. Pops the tapped question index, or -1 for Explore.
+/// and a link to its page. Pops the tapped question index, or -1 for the link.
 class _SourceSheet extends StatelessWidget {
   final AiChatSource source;
   final Future<AiDeepDive> deepDive;
 
-  const _SourceSheet({required this.source, required this.deepDive});
+  /// Whether the link opens an institute page instead of Explore.
+  final bool opensInstitute;
+
+  const _SourceSheet({
+    required this.source,
+    required this.deepDive,
+    required this.opensInstitute,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2004,8 +2028,14 @@ class _SourceSheet extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   FilledButton.tonalIcon(
                     onPressed: () => Navigator.pop(context, -1),
-                    icon: const Icon(Icons.explore_rounded),
-                    label: Text(l.ai_openInExplore),
+                    icon: Icon(
+                      opensInstitute
+                          ? Icons.school_rounded
+                          : Icons.explore_rounded,
+                    ),
+                    label: Text(
+                      opensInstitute ? l.ai_openInstitute : l.ai_openInExplore,
+                    ),
                   ),
                 ],
               ],

@@ -382,7 +382,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'సర్వర్ డౌన్ అయింది.\nసర్వర్ ప్రారంభించడానికి దయచేసి అడ్మిన్ (9807942950) ని సంప్రదించండి.';
+      'సర్వర్ డౌన్ అయింది.\nదయచేసి కొంతసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String get explore_failedToLoadCategories =>
@@ -569,26 +569,26 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ఫిల్టర్';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'ప్రాంతం వారీగా ఫిల్టర్ చేయండి';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'ప్రాంతాలను వెతకండి...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'తొలగించు';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ఫిల్టర్‌లు వర్తింపజేయి';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'అన్ని ప్రాంతాలు';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count ఎంచుకున్నారు';
   }
 
   @override
@@ -623,12 +623,6 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'టాప్ సంస్థలు';
-
-  @override
-  String get sub_noInstitutesAvailable => 'సంస్థలు అందుబాటులో లేవు';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -659,7 +653,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'సర్వర్ డౌన్ అయింది.\nసర్వర్ ప్రారంభించడానికి దయచేసి అడ్మిన్ (9807942950) ని సంప్రదించండి.';
+      'సర్వర్ డౌన్ అయింది.\nదయచేసి కొంతసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String get sub_loadError =>
@@ -673,9 +667,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'కెరీర్ మార్గం';
-
-  @override
-  String get compare_topInstitutes => 'టాప్ సంస్థలు';
 
   @override
   String get compare_jobSectors => 'ఉద్యోగ రంగాలు';
@@ -1205,4 +1196,20 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ఫిల్టర్‌లు తొలగించు';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain కళాశాలలు, సమూహం మరియు ర్యాంక్ వారీగా';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'ఇతర రాష్ట్రాల్లో $count కళాశాలలు జాబితాలో ఉన్నాయి.';
+  }
+
+  @override
+  String get institute_heading => 'సంస్థలు';
+
+  @override
+  String get ai_openInstitute => 'సంస్థ పేజీ తెరవండి';
 }

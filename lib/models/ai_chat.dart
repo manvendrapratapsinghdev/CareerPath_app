@@ -35,6 +35,12 @@ class AiChatSource {
     this.exploreNodeId,
   });
 
+  /// The institute an `institute:<id>…` or `ranking:<id>:…` source is about.
+  int? get instituteId => int.tryParse(
+    RegExp(r'^(?:institute|ranking):(\d+)').firstMatch(sourceId)?.group(1) ??
+        '',
+  );
+
   factory AiChatSource.fromJson(Map<String, dynamic> json) {
     return AiChatSource(
       sourceId: json['sourceId'] as String? ?? '',

@@ -141,7 +141,7 @@
   "@explore_subPathsCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "explore_serverDown": "Server is down.\nPlease contact admin (9807942950) to start the server.",
+  "explore_serverDown": "Server is down.\nPlease try again later.",
   "explore_failedToLoadCategories": "Failed to load categories",
   "explore_noCategoriesAvailable": "No categories available",
 
@@ -245,8 +245,6 @@
   "@sub_booksCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "sub_topInstitutes": "Top Institutes",
-  "sub_noInstitutesAvailable": "No institutes available",
   "sub_institutesCount": "{count, plural, one{1 institute} other{{count} institutes}}",
   "@sub_institutesCount": {
     "placeholders": { "count": { "type": "int" } }
@@ -259,13 +257,12 @@
   },
   "sub_moreDetailsSoonTitle": "More details coming soon!",
   "sub_moreDetailsSoonSubtitle": "Resources for this career path\nare being curated",
-  "sub_serverDownError": "Server is down.\nPlease contact admin (9807942950) to start the server.",
+  "sub_serverDownError": "Server is down.\nPlease try again later.",
   "sub_loadError": "Error loading data.\nCheck your connection and try again.",
   "sub_shareFooter": "\nExplore more on CareerPath app!",
 
   "compare_title": "Compare Careers",
   "compare_careerPath": "Career Path",
-  "compare_topInstitutes": "Top Institutes",
   "compare_jobSectors": "Job Sectors",
   "compare_recommendedBooks": "Recommended Books",
   "compare_noInstitutes": "No institutes",
@@ -467,5 +464,11 @@
   "institute_noneInStateHint": "{count, plural, one{1 institute for this career is listed in another state.} other{{count} institutes for this career are listed in other states.}}",
   "@institute_noneInStateHint": {"placeholders": {"count": {"type": "int"}}},
   "institute_showAllIndia": "Show all India",
-  "institute_clearFilters": "Clear filters"
+  "institute_clearFilters": "Clear filters",
+  "institute_ladderForDomain": "{domain} colleges by group and rank",
+  "@institute_ladderForDomain": {"placeholders": {"domain": {"type": "String"}}},
+  "institute_noneInStateLadderHint": "{count, plural, one{1 college is listed in another state.} other{{count} colleges are listed in other states.}}",
+  "@institute_noneInStateLadderHint": {"placeholders": {"count": {"type": "int"}}},
+  "institute_heading": "Institutes",
+  "ai_openInstitute": "Open institute page"
 }

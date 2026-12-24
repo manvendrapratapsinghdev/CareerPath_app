@@ -489,6 +489,9 @@ Services on top (wired in `main.dart`):
   back the cascading picker and shared chat/voice matching. The legacy city list remains a fallback for resolving text, but does not
   create a campus link for an unresolved institute. In `matchesFilter` a **state** also matches the stored `institutes.state` of an
   institute without a campus; district and city stay campus-only.
+- Screens: a career page opens `CareerInstitutesScreen`; it, the ladder cards and AI Guide sources (`AiChatSource.instituteId`, read
+  from `institute:<id>…` / `ranking:<id>:…`) open `InstituteDetailScreen`. The list and the ladder share the saved state
+  (`institute_location_filter`).
 - `InstituteCatalogService.careerInstitutes(institutes, domainSlug:)` → ranked `CareerInstitute` cards with that career's courses;
   `coursesOf(id)` includes departments; `publicInstituteId(id)` is the page to open (parent, or null for family/unlisted rows).
 - **`RouteService(localDb)`**: `routeForNode(id)` / `routeForDomain(slug)` → `CareerRoute` (domain, `RouteType` degree /

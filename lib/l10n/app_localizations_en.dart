@@ -374,8 +374,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get explore_serverDown =>
-      'Server is down.\nPlease contact admin (9807942950) to start the server.';
+  String get explore_serverDown => 'Server is down.\nPlease try again later.';
 
   @override
   String get explore_failedToLoadCategories => 'Failed to load categories';
@@ -615,12 +614,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'Top Institutes';
-
-  @override
-  String get sub_noInstitutesAvailable => 'No institutes available';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -650,8 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources for this career path\nare being curated';
 
   @override
-  String get sub_serverDownError =>
-      'Server is down.\nPlease contact admin (9807942950) to start the server.';
+  String get sub_serverDownError => 'Server is down.\nPlease try again later.';
 
   @override
   String get sub_loadError =>
@@ -665,9 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'Career Path';
-
-  @override
-  String get compare_topInstitutes => 'Top Institutes';
 
   @override
   String get compare_jobSectors => 'Job Sectors';
@@ -1201,4 +1190,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'Clear filters';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain colleges by group and rank';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colleges are listed in other states.',
+      one: '1 college is listed in another state.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get institute_heading => 'Institutes';
+
+  @override
+  String get ai_openInstitute => 'Open institute page';
 }

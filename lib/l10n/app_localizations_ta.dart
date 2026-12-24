@@ -388,7 +388,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'சேவையகம் செயலிழந்துள்ளது.\nசேவையகத்தைத் தொடங்க நிர்வாகி (9807942950) ஐ தொடர்பு கொள்ளுங்கள்.';
+      'சேவையகம் செயலிழந்துள்ளது.\nசிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get explore_failedToLoadCategories => 'வகைகளை ஏற்ற இயலவில்லை';
@@ -575,26 +575,26 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'வடிகட்டி';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'இடத்தின்படி வடிகட்டவும்';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'இடங்களைத் தேடுங்கள்...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'அழிக்கவும்';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'வடிப்பான்களைப் பயன்படுத்து';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'அனைத்து இடங்கள்';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count தேர்ந்தெடுக்கப்பட்டது';
   }
 
   @override
@@ -629,12 +629,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'சிறந்த நிறுவனங்கள்';
-
-  @override
-  String get sub_noInstitutesAvailable => 'நிறுவனங்கள் எதுவும் இல்லை';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -665,7 +659,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'சேவையகம் செயலிழந்துள்ளது.\nசேவையகத்தைத் தொடங்க நிர்வாகி (9807942950) ஐ தொடர்பு கொள்ளுங்கள்.';
+      'சேவையகம் செயலிழந்துள்ளது.\nசிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get sub_loadError =>
@@ -679,9 +673,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'தொழில் பாதை';
-
-  @override
-  String get compare_topInstitutes => 'சிறந்த நிறுவனங்கள்';
 
   @override
   String get compare_jobSectors => 'வேலை துறைகள்';
@@ -1216,4 +1207,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'வடிப்பான்களை அழிக்கவும்';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain கல்லூரிகள், குழு மற்றும் தரவரிசைப்படி';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'பிற மாநிலங்களில் $count கல்லூரிகள் பட்டியலில் உள்ளன.';
+  }
+
+  @override
+  String get institute_heading => 'நிறுவனங்கள்';
+
+  @override
+  String get ai_openInstitute => 'நிறுவனப் பக்கத்தைத் திறக்கவும்';
 }

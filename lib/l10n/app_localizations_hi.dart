@@ -375,7 +375,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'सर्वर बंद है।\nकृपया सर्वर शुरू करने के लिए एडमिन (9807942950) से संपर्क करें।';
+      'सर्वर बंद है।\nकृपया थोड़ी देर बाद फिर से प्रयास करें।';
 
   @override
   String get explore_failedToLoadCategories => 'श्रेणियाँ लोड करने में विफल';
@@ -559,26 +559,26 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'फ़िल्टर';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'स्थान के अनुसार फ़िल्टर करें';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'स्थान खोजें...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'साफ़ करें';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'फ़िल्टर लागू करें';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'सभी स्थान';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count चुने गए';
   }
 
   @override
@@ -613,12 +613,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'शीर्ष संस्थान';
-
-  @override
-  String get sub_noInstitutesAvailable => 'कोई संस्थान उपलब्ध नहीं';
-
-  @override
   String sub_institutesCount(int count) {
     return '$count संस्थान';
   }
@@ -643,7 +637,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'सर्वर बंद है।\nकृपया सर्वर शुरू करने के लिए एडमिन (9807942950) से संपर्क करें।';
+      'सर्वर बंद है।\nकृपया थोड़ी देर बाद फिर से प्रयास करें।';
 
   @override
   String get sub_loadError =>
@@ -657,9 +651,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'करियर पथ';
-
-  @override
-  String get compare_topInstitutes => 'शीर्ष संस्थान';
 
   @override
   String get compare_jobSectors => 'नौकरी क्षेत्र';
@@ -1166,4 +1157,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'फ़िल्टर हटाएं';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain के कॉलेज, समूह और रैंक के अनुसार';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'अन्य राज्यों में $count कॉलेज सूचीबद्ध हैं।';
+  }
+
+  @override
+  String get institute_heading => 'संस्थान';
+
+  @override
+  String get ai_openInstitute => 'संस्थान का पेज खोलें';
 }

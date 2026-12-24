@@ -378,7 +378,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'ਸਰਵਰ ਬੰਦ ਹੈ।\nਕਿਰਪਾ ਕਰਕੇ ਸਰਵਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਐਡਮਿਨ (9807942950) ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
+      'ਸਰਵਰ ਬੰਦ ਹੈ।\nਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
   @override
   String get explore_failedToLoadCategories => 'ਸ਼੍ਰੇਣੀਆਂ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫ਼ਲ';
@@ -564,26 +564,26 @@ class AppLocalizationsPa extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ਫਿਲਟਰ';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'ਟਿਕਾਣੇ ਅਨੁਸਾਰ ਫਿਲਟਰ ਕਰੋ';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'ਟਿਕਾਣੇ ਖੋਜੋ...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'ਸਾਫ਼ ਕਰੋ';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ਫਿਲਟਰ ਲਾਗੂ ਕਰੋ';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'ਸਾਰੇ ਟਿਕਾਣੇ';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count ਚੁਣੇ ਗਏ';
   }
 
   @override
@@ -618,12 +618,6 @@ class AppLocalizationsPa extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'ਚੋਟੀ ਦੀਆਂ ਸੰਸਥਾਵਾਂ';
-
-  @override
-  String get sub_noInstitutesAvailable => 'ਕੋਈ ਸੰਸਥਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -654,7 +648,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'ਸਰਵਰ ਬੰਦ ਹੈ।\nਕਿਰਪਾ ਕਰਕੇ ਸਰਵਰ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਐਡਮਿਨ (9807942950) ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
+      'ਸਰਵਰ ਬੰਦ ਹੈ।\nਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 
   @override
   String get sub_loadError =>
@@ -668,9 +662,6 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'ਕਰੀਅਰ ਮਾਰਗ';
-
-  @override
-  String get compare_topInstitutes => 'ਚੋਟੀ ਦੀਆਂ ਸੰਸਥਾਵਾਂ';
 
   @override
   String get compare_jobSectors => 'ਨੌਕਰੀ ਖੇਤਰ';
@@ -1181,4 +1172,20 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ਫਿਲਟਰ ਹਟਾਓ';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain ਕਾਲਜ, ਸਮੂਹ ਅਤੇ ਰੈਂਕ ਅਨੁਸਾਰ';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'ਹੋਰ ਰਾਜਾਂ ਵਿੱਚ $count ਕਾਲਜ ਸੂਚੀ ਵਿੱਚ ਹਨ।';
+  }
+
+  @override
+  String get institute_heading => 'ਸੰਸਥਾਵਾਂ';
+
+  @override
+  String get ai_openInstitute => 'ਸੰਸਥਾ ਦਾ ਪੰਨਾ ਖੋਲ੍ਹੋ';
 }

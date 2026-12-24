@@ -10,7 +10,10 @@ import '../models/institution_family.dart';
 import '../services/institute_catalog_service.dart';
 import '../services/location_service.dart';
 import '../services/route_service.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/institute_listing_card.dart';
+import '../widgets/page_transitions.dart';
+import 'institute_detail_screen.dart';
 import 'institute_location_filter_sheet.dart';
 
 class InstituteLadderScreen extends StatefulWidget {
@@ -86,11 +89,33 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
       locationFilter: _locationFilter,
       groupCode: _groupCode,
     );
+    // Only the empty message needs the count for all India.
+    final listedInIndia = availableListings.isNotEmpty
+        ? availableListings.length
+        : (await widget.catalog.ladderFor(
+            widget.domainSlug,
+          )).fold(0, (total, rung) => total + rung.institutes.length);
     return _LadderData(
       route: route,
       families: families,
       groups: groups,
       ladder: ladder,
+      listedInIndia: listedInIndia,
+    );
+  }
+
+  void _openInstitute(InstituteListing listing) {
+    final id = widget.catalog.publicInstituteId(listing.instituteId);
+    if (id == null) return;
+    Navigator.push(
+      context,
+      SmoothPageRoute(
+        page: InstituteDetailScreen(
+          instituteId: id,
+          catalog: widget.catalog,
+          domainSlug: widget.domainSlug,
+        ),
+      ),
     );
   }
 
@@ -268,11 +293,25 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
         if ((counts[group.code] ?? 0) > 0) group,
     ];
     if (groups.isEmpty) {
+      final stateName = _locationFilter.stateName;
       return [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: Center(child: Text(l10n.institute_noListedInTier)),
-        ),
+        if (stateName != null && _groupCode == null && data.listedInIndia > 0)
+          EmptyState(
+            icon: Icons.location_off_outlined,
+            title: l10n.institute_noneInState(stateName),
+            subtitle: l10n.institute_noneInStateLadderHint(data.listedInIndia),
+            actionLabel: l10n.institute_showAllIndia,
+            onAction: _clearFilters,
+          )
+        else
+          EmptyState(
+            icon: Icons.search_off_rounded,
+            title: l10n.institute_noListedInTier,
+            actionLabel: l10n.institute_clearFilters,
+            onAction: _locationFilter.isAllIndia && _groupCode == null
+                ? null
+                : _clearFilters,
+          ),
       ];
     }
     return [
@@ -297,6 +336,7 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
                 ),
           ],
           familiesBySlug: familiesBySlug,
+          onOpen: _openInstitute,
         ),
     ];
   }
@@ -419,6 +459,7 @@ class _GroupCard extends StatelessWidget {
   final int listedCount;
   final List<LadderTier> tiers;
   final Map<String, InstitutionFamily> familiesBySlug;
+  final ValueChanged<InstituteListing> onOpen;
 
   const _GroupCard({
     super.key,
@@ -426,6 +467,7 @@ class _GroupCard extends StatelessWidget {
     required this.listedCount,
     required this.tiers,
     required this.familiesBySlug,
+    required this.onOpen,
   });
 
   @override
@@ -448,6 +490,7 @@ class _GroupCard extends StatelessWidget {
               tier: rung.tier,
               institutes: rung.institutes,
               familiesBySlug: familiesBySlug,
+              onOpen: onOpen,
             ),
         ],
       ),
@@ -799,11 +842,13 @@ class _TierCard extends StatelessWidget {
   final DomainTier tier;
   final List<InstituteListing> institutes;
   final Map<String, InstitutionFamily> familiesBySlug;
+  final ValueChanged<InstituteListing> onOpen;
 
   const _TierCard({
     required this.tier,
     required this.institutes,
     required this.familiesBySlug,
+    required this.onOpen,
   });
 
   String _coverageLabel(AppLocalizations l10n) {
@@ -854,7 +899,10 @@ class _TierCard extends StatelessWidget {
                   AppSpacing.sm,
                   AppSpacing.sm,
                 ),
-                child: InstituteListingCard(listing: listing),
+                child: InstituteListingCard(
+                  listing: listing,
+                  onTap: () => onOpen(listing),
+                ),
               ),
         ],
       ),
@@ -920,10 +968,14 @@ class _LadderData {
   final List<InstitutionGroup> groups;
   final List<LadderTier> ladder;
 
+  /// For the empty message; correct for all India only when a state has none.
+  final int listedInIndia;
+
   const _LadderData({
     required this.route,
     required this.families,
     required this.groups,
     required this.ladder,
+    required this.listedInIndia,
   });
 }

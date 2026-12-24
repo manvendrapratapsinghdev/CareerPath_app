@@ -134,13 +134,14 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
 
   void _shareCareerPath() {
     final name = _currentNode?.name ?? '';
+    final l10n = AppLocalizations.of(context)!;
     final buffer = StringBuffer('Career Path: $name\n');
     if (_currentNode?.intro != null && _currentNode!.intro!.isNotEmpty) {
       buffer.writeln('\n${_currentNode.intro}');
     }
     if (_leafDetails != null) {
       if (_leafDetails!.institutes.isNotEmpty) {
-        buffer.writeln('\nTop Institutes:');
+        buffer.writeln('\n${l10n.institute_heading}:');
         for (final inst in _leafDetails!.institutes.take(3)) {
           buffer.write('- ${inst.name}');
           if (inst.city != null) buffer.write(' (${inst.city})');
@@ -154,7 +155,7 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
         }
       }
     }
-    buffer.writeln('\n${AppLocalizations.of(context)!.sub_shareFooter}');
+    buffer.writeln('\n${l10n.sub_shareFooter}');
     widget.analyticsService?.logShareCareerPath(name);
     SharePlus.instance.share(ShareParams(text: buffer.toString()));
   }
@@ -866,7 +867,7 @@ class _DomainRouteCardState extends State<_DomainRouteCard> {
           ? l10n.institute_ladderTitle
           : l10n.institute_stepsTitle;
       final subtitle = route.hasCollegeLadder
-          ? l10n.institute_collegeLadderSubtitle(route.tiers.length)
+          ? l10n.institute_ladderForDomain(route.domain.name)
           : '${l10n.institute_entryRoutesSummary}${route.entryExams.isEmpty ? '' : ' · ${route.entryExams.take(2).join(', ')}'}';
       return Card(
         clipBehavior: Clip.antiAlias,

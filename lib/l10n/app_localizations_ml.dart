@@ -391,7 +391,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'സെർവർ ഡൗൺ ആണ്.\nദയവായി സെർവർ ആരംഭിക്കാൻ അഡ്മിനെ (9807942950) ബന്ധപ്പെടുക.';
+      'സെർവർ പ്രവർത്തിക്കുന്നില്ല.\nദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
 
   @override
   String get explore_failedToLoadCategories => 'വിഭാഗങ്ങൾ ലോഡ് ചെയ്യാനായില്ല';
@@ -577,26 +577,26 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ഫിൽട്ടർ';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'സ്ഥലം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുക';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'സ്ഥലങ്ങൾ തിരയുക...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'മായ്ക്കുക';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ഫിൽട്ടറുകൾ പ്രയോഗിക്കുക';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'എല്ലാ സ്ഥലങ്ങളും';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count തിരഞ്ഞെടുത്തു';
   }
 
   @override
@@ -631,12 +631,6 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'മികച്ച സ്ഥാപനങ്ങൾ';
-
-  @override
-  String get sub_noInstitutesAvailable => 'സ്ഥാപനങ്ങൾ ലഭ്യമല്ല';
-
-  @override
   String sub_institutesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -667,7 +661,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'സെർവർ ഡൗൺ ആണ്.\nദയവായി സെർവർ ആരംഭിക്കാൻ അഡ്മിനെ (9807942950) ബന്ധപ്പെടുക.';
+      'സെർവർ പ്രവർത്തിക്കുന്നില്ല.\nദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
 
   @override
   String get sub_loadError =>
@@ -682,9 +676,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'കരിയർ പാത';
-
-  @override
-  String get compare_topInstitutes => 'മികച്ച സ്ഥാപനങ്ങൾ';
 
   @override
   String get compare_jobSectors => 'ജോലി മേഖലകൾ';
@@ -1202,4 +1193,20 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ഫിൽട്ടറുകൾ മായ്ക്കുക';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain കോളേജുകൾ, വിഭാഗവും റാങ്കും അനുസരിച്ച്';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'മറ്റ് സംസ്ഥാനങ്ങളിൽ $count കോളേജുകൾ പട്ടികയിലുണ്ട്.';
+  }
+
+  @override
+  String get institute_heading => 'സ്ഥാപനങ്ങൾ';
+
+  @override
+  String get ai_openInstitute => 'സ്ഥാപനത്തിന്റെ പേജ് തുറക്കുക';
 }

@@ -378,7 +378,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'সার্ভার বন্ধ আছে।\nসার্ভার চালু করতে অনুগ্রহ করে অ্যাডমিনের (9807942950) সাথে যোগাযোগ করুন।';
+      'সার্ভার বন্ধ আছে।\nঅনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।';
 
   @override
   String get explore_failedToLoadCategories => 'বিভাগ লোড করতে ব্যর্থ';
@@ -564,26 +564,26 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ফিল্টার';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'অবস্থান অনুযায়ী ফিল্টার করুন';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'অবস্থান খুঁজুন...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'মুছুন';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ফিল্টার প্রয়োগ করুন';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'সব অবস্থান';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$countটি নির্বাচিত';
   }
 
   @override
@@ -618,12 +618,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'শীর্ষ প্রতিষ্ঠান';
-
-  @override
-  String get sub_noInstitutesAvailable => 'কোনো প্রতিষ্ঠান উপলব্ধ নেই';
-
-  @override
   String sub_institutesCount(int count) {
     return '$countটি প্রতিষ্ঠান';
   }
@@ -648,7 +642,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'সার্ভার বন্ধ আছে।\nসার্ভার চালু করতে অনুগ্রহ করে অ্যাডমিনের (9807942950) সাথে যোগাযোগ করুন।';
+      'সার্ভার বন্ধ আছে।\nঅনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।';
 
   @override
   String get sub_loadError =>
@@ -662,9 +656,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'ক্যারিয়ার পথ';
-
-  @override
-  String get compare_topInstitutes => 'শীর্ষ প্রতিষ্ঠান';
 
   @override
   String get compare_jobSectors => 'চাকরির ক্ষেত্র';
@@ -1168,4 +1159,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get institute_clearFilters => 'ফিল্টার মুছুন';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain কলেজ, গোষ্ঠী ও র‌্যাঙ্ক অনুযায়ী';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'অন্য রাজ্যে $countটি কলেজ তালিকায় আছে।';
+  }
+
+  @override
+  String get institute_heading => 'প্রতিষ্ঠান';
+
+  @override
+  String get ai_openInstitute => 'প্রতিষ্ঠানের পেজ খুলুন';
 }

@@ -815,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @explore_serverDown.
   ///
   /// In en, this message translates to:
-  /// **'Server is down.\nPlease contact admin (9807942950) to start the server.'**
+  /// **'Server is down.\nPlease try again later.'**
   String get explore_serverDown;
 
   /// No description provided for @explore_failedToLoadCategories.
@@ -1232,18 +1232,6 @@ abstract class AppLocalizations {
   /// **'{count} books'**
   String sub_booksCount(int count);
 
-  /// No description provided for @sub_topInstitutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Institutes'**
-  String get sub_topInstitutes;
-
-  /// No description provided for @sub_noInstitutesAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No institutes available'**
-  String get sub_noInstitutesAvailable;
-
   /// No description provided for @sub_institutesCount.
   ///
   /// In en, this message translates to:
@@ -1283,7 +1271,7 @@ abstract class AppLocalizations {
   /// No description provided for @sub_serverDownError.
   ///
   /// In en, this message translates to:
-  /// **'Server is down.\nPlease contact admin (9807942950) to start the server.'**
+  /// **'Server is down.\nPlease try again later.'**
   String get sub_serverDownError;
 
   /// No description provided for @sub_loadError.
@@ -1309,12 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Career Path'**
   String get compare_careerPath;
-
-  /// No description provided for @compare_topInstitutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Institutes'**
-  String get compare_topInstitutes;
 
   /// No description provided for @compare_jobSectors.
   ///
@@ -2197,6 +2179,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear filters'**
   String get institute_clearFilters;
+
+  /// No description provided for @institute_ladderForDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} colleges by group and rank'**
+  String institute_ladderForDomain(String domain);
+
+  /// No description provided for @institute_noneInStateLadderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 college is listed in another state.} other{{count} colleges are listed in other states.}}'**
+  String institute_noneInStateLadderHint(int count);
+
+  /// No description provided for @institute_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutes'**
+  String get institute_heading;
+
+  /// No description provided for @ai_openInstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Open institute page'**
+  String get ai_openInstitute;
 }
 
 class _AppLocalizationsDelegate

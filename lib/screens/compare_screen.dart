@@ -135,7 +135,7 @@ class _CompareScreenState extends State<CompareScreen> {
           _buildSection(
             context,
             icon: Icons.school_rounded,
-            title: l.compare_topInstitutes,
+            title: l.institute_heading,
             child: _buildComparisonRow(
               context,
               details,
