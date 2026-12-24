@@ -249,7 +249,7 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
-institute_courses 10 335 · node_books 2 751 · node_institutes 7 115 · node_job_sectors 1 375 · course_career_nodes 11 394
+institute_courses 10 335 · node_books 2 751 · node_institutes 7 125 · node_job_sectors 1 375 · course_career_nodes 11 394
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
 892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 139 ·
 place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 151.
@@ -558,7 +558,8 @@ the reason (81: page not reachable). Their `verification_status` ends in **`_par
 gets "Course list: incomplete", and `mayOfferLevel` treats missing levels as unknown (`InstituteCourse.isFromPartialList`).
 `link_course_careers.py` then linked 290 courses that no one had matched to a career (`research/release_c_course_careers.json`: 103 from the November
 import, the new ones, and two at ids 1062 and 1110) and gave 30 others a reason. The five institutes with courses but no career (1062, 1110, 1112, 1113,
-1116) now have one. On ladders now: 713 institutes, 2 151 rows.
+1116) now have one. On ladders now: 713 institutes, 2 151 rows. To correct a researched course, edit
+`research/release_c_courses.json` and run `import_reviewed_courses.py --apply` again: it updates courses it added earlier.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).

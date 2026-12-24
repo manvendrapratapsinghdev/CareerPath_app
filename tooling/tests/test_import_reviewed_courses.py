@@ -46,6 +46,17 @@ class ReviewedCoursesTest(unittest.TestCase):
             "(SELECT id FROM institute_courses WHERE source_id = ?)", (course["course_id"],))}
         self.assertEqual(nodes, {node["node_id"] for node in course["career_nodes"]})
 
+    def test_applies_a_correction_to_a_course_added_earlier(self) -> None:
+        course = next(c for c in self.courses if c["review"] == "approved" and c["career_nodes"])
+        row = self.db.execute("SELECT id FROM institute_courses WHERE source_id = ?", (course["course_id"],)).fetchone()
+        self.db.execute("UPDATE institute_courses SET level = 'wrong' WHERE id = ?", row)
+        self.db.execute("UPDATE course_career_nodes SET node_id = 351 WHERE course_id = ?", row)
+        self.assertEqual(add_courses(self.db, [c for c in self.courses if c["institute_id"] == course["institute_id"]]), 0)
+        self.assertEqual(self.db.execute("SELECT level FROM institute_courses WHERE id = ?", row).fetchone()[0], course["level"])
+        self.assertEqual({node for (node,) in self.db.execute(
+            "SELECT node_id FROM course_career_nodes WHERE course_id = ?", row)},
+            {node["node_id"] for node in course["career_nodes"]})
+
     def test_refuses_a_wrong_institute_or_one_with_other_courses(self) -> None:
         course = copy.deepcopy(next(c for c in self.courses if c["review"] == "approved"))
         with self.assertRaisesRegex(ValueError, "is not"):

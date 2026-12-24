@@ -84,10 +84,10 @@ def institute_rows(con: sqlite3.Connection, size: int, rng: random.Random) -> li
 def course_rows(con: sqlite3.Connection, size: int, rng: random.Random) -> list[dict]:
     family = con.execute(
         "SELECT c.*, i.name AS institute FROM institute_courses c JOIN institutes i ON i.id = c.institute_id "
-        "WHERE c.verification_status = 'verified_programme_family' ORDER BY c.id").fetchall()
+        "WHERE c.verification_status LIKE 'verified_programme_family%' ORDER BY c.id").fetchall()
     other = con.execute(
         "SELECT c.*, i.name AS institute FROM institute_courses c JOIN institutes i ON i.id = c.institute_id "
-        "WHERE c.verification_status <> 'verified_programme_family' ORDER BY c.id").fetchall()
+        "WHERE c.verification_status NOT LIKE 'verified_programme_family%' ORDER BY c.id").fetchall()
     take_family = min(len(family), max(20, round(size * len(family) / max(1, len(family) + len(other)))))
     picked = rng.sample(family, take_family) + rng.sample(other, min(size - take_family, len(other)))
     return [{

@@ -4,7 +4,8 @@
 Only courses marked ``approved`` in the review file are added, each with the
 ``_partial_list`` status because the research did not cover the whole
 catalogue. An institute that already has other courses is refused: a partial
-list must not be mixed into a full one.
+list must not be mixed into a full one. Courses added earlier are updated, so a
+corrected review file can be applied again.
 
 Dry run by default. Usage: python3 tooling/import_reviewed_courses.py [--apply]
 """
@@ -39,13 +40,22 @@ def add_courses(connection: sqlite3.Connection, courses: list[dict]) -> int:
             raise ValueError(f"{source_id}: institute {institute} is not {course['institute_name']!r}")
         if institute in busy:
             raise ValueError(f"{source_id}: institute {institute} already has other courses")
+        values = [course.get(field) for field in FIELDS]
         if source_id in owners:
-            continue
-        course_row = connection.execute(
-            f"INSERT INTO institute_courses (source_id, institute_id, {', '.join(FIELDS)}, "
-            f"verification_status, mapping_gap) VALUES ({', '.join('?' * (len(FIELDS) + 4))})",
-            (source_id, institute, *(course.get(field) for field in FIELDS),
-             f"{course['verification_status']}_partial_list", course.get("mapping_gap"))).lastrowid
+            connection.execute(f"UPDATE institute_courses SET {', '.join(f'{field} = ?' for field in FIELDS)} "
+                               "WHERE source_id = ?", (*values, source_id))
+            course_row = connection.execute("SELECT id FROM institute_courses WHERE source_id = ?",
+                                            (source_id,)).fetchone()[0]
+            # Without careers here, link_course_careers.py decides them.
+            if course["career_nodes"]:
+                connection.execute("DELETE FROM course_career_nodes WHERE course_id = ?", (course_row,))
+        else:
+            course_row = connection.execute(
+                f"INSERT INTO institute_courses (source_id, institute_id, {', '.join(FIELDS)}, "
+                f"verification_status, mapping_gap) VALUES ({', '.join('?' * (len(FIELDS) + 4))})",
+                (source_id, institute, *values,
+                 f"{course['verification_status']}_partial_list", course.get("mapping_gap"))).lastrowid
+            added += 1
         for node in course["career_nodes"]:
             if slugs.get(node["node_id"]) != node["slug"]:
                 raise ValueError(f"{source_id}: career {node['node_id']} is not {node['slug']!r}")
@@ -54,7 +64,6 @@ def add_courses(connection: sqlite3.Connection, courses: list[dict]) -> int:
                                 node["mapping_status"]))
             connection.execute("INSERT OR IGNORE INTO node_institutes VALUES (?, ?)",
                                (node["node_id"], institute))
-        added += 1
     return added
 
 
