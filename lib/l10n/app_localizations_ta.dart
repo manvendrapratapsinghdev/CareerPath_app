@@ -1021,4 +1021,148 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'சேர்க்கை வழிகள்';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count படிப்புகள்',
+      one: '$count படிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career - இதற்கானவை ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'அனைத்து படிப்புகள் ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'அனைத்து $count-ஐயும் காட்டு';
+  }
+
+  @override
+  String get institute_noCourseDetails =>
+      'படிப்பு விவரங்கள் இன்னும் கிடைக்கவில்லை';
+
+  @override
+  String get institute_approvalNotChecked =>
+      'அங்கீகார நிலை சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get course_level => 'நிலை';
+
+  @override
+  String get course_duration => 'காலம்';
+
+  @override
+  String get course_mode => 'படிக்கும் முறை';
+
+  @override
+  String get course_eligibility => 'தகுதி';
+
+  @override
+  String get course_levelUg => 'இளநிலை';
+
+  @override
+  String get course_levelIntegrated => 'ஒருங்கிணைந்த';
+
+  @override
+  String get course_levelPg => 'முதுநிலை';
+
+  @override
+  String get course_levelPgDiploma => 'முதுநிலை டிப்ளமோ';
+
+  @override
+  String get course_levelFellowship => 'ஃபெலோஷிப் அல்லது உயர் சிறப்பு';
+
+  @override
+  String get course_levelDoctoral => 'முனைவர்';
+
+  @override
+  String get course_levelDiploma => 'டிப்ளமோ';
+
+  @override
+  String get course_levelCertificate => 'சான்றிதழ்';
+
+  @override
+  String get course_levelOther => 'பிற படிப்புகள்';
+
+  @override
+  String get course_modeOnline => 'ஆன்லைன்';
+
+  @override
+  String get course_modeDistance => 'தொலைதூரக் கல்வி';
+
+  @override
+  String get course_modeBlended => 'ஆன்லைன் மற்றும் வளாகம்';
+
+  @override
+  String get course_modePartTime => 'பகுதிநேரம்';
+
+  @override
+  String get course_modeFullTime => 'முழுநேரம்';
+
+  @override
+  String get course_modeEvening => 'மாலை வகுப்புகள்';
+
+  @override
+  String get course_modeOnCampus => 'வளாகத்தில்';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ஆண்டுகள்',
+      one: '$count ஆண்டு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள்',
+      one: '$count மாதம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'அதிகாரப்பூர்வ ஆதாரம்';
+
+  @override
+  String get course_officialSourcePdf => 'அதிகாரப்பூர்வ ஆதாரம் (PDF)';
+
+  @override
+  String get course_programmeFamily => 'பாடத்திட்டங்களின் தொகுப்பு';
+
+  @override
+  String get course_checkOfficial =>
+      'தகுதி, கட்டணம், தேதிகளை அதிகாரப்பூர்வ பக்கத்தில் சரிபார்க்கவும்.';
+
+  @override
+  String get common_linkFailed =>
+      'இந்த இணைப்பைத் திறக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்தத் தொழிலுக்கு $count படிப்புகள்',
+      one: 'இந்தத் தொழிலுக்கு $count படிப்பு',
+    );
+    return '$_temp0';
+  }
 }

@@ -997,4 +997,128 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'प्रवेश के रास्ते';
+
+  @override
+  String institute_courseCount(int count) {
+    return '$count कोर्स';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career के लिए ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'सभी कोर्स ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'सभी $count दिखाएं';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'कोर्स की जानकारी अभी उपलब्ध नहीं है';
+
+  @override
+  String get institute_approvalNotChecked => 'मान्यता की जाँच नहीं हुई है';
+
+  @override
+  String get course_level => 'स्तर';
+
+  @override
+  String get course_duration => 'अवधि';
+
+  @override
+  String get course_mode => 'पढ़ाई का तरीका';
+
+  @override
+  String get course_eligibility => 'योग्यता';
+
+  @override
+  String get course_levelUg => 'स्नातक';
+
+  @override
+  String get course_levelIntegrated => 'एकीकृत';
+
+  @override
+  String get course_levelPg => 'स्नातकोत्तर';
+
+  @override
+  String get course_levelPgDiploma => 'स्नातकोत्तर डिप्लोमा';
+
+  @override
+  String get course_levelFellowship => 'फेलोशिप या सुपर-स्पेशियलिटी';
+
+  @override
+  String get course_levelDoctoral => 'डॉक्टरेट';
+
+  @override
+  String get course_levelDiploma => 'डिप्लोमा';
+
+  @override
+  String get course_levelCertificate => 'सर्टिफिकेट';
+
+  @override
+  String get course_levelOther => 'अन्य कोर्स';
+
+  @override
+  String get course_modeOnline => 'ऑनलाइन';
+
+  @override
+  String get course_modeDistance => 'दूरस्थ शिक्षा';
+
+  @override
+  String get course_modeBlended => 'ऑनलाइन और कैंपस दोनों';
+
+  @override
+  String get course_modePartTime => 'अंशकालिक';
+
+  @override
+  String get course_modeFullTime => 'पूर्णकालिक';
+
+  @override
+  String get course_modeEvening => 'शाम की कक्षाएं';
+
+  @override
+  String get course_modeOnCampus => 'कैंपस में';
+
+  @override
+  String course_years(int count) {
+    return '$count वर्ष';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महीने',
+      one: '$count महीना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'आधिकारिक स्रोत';
+
+  @override
+  String get course_officialSourcePdf => 'आधिकारिक स्रोत (PDF)';
+
+  @override
+  String get course_programmeFamily => 'कई कार्यक्रमों का समूह';
+
+  @override
+  String get course_checkOfficial =>
+      'योग्यता, फीस और तारीखें आधिकारिक पेज पर जाँचें।';
+
+  @override
+  String get common_linkFailed =>
+      'यह लिंक नहीं खुल सका। अपना इंटरनेट कनेक्शन जाँचें।';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    return 'इस करियर के लिए $count कोर्स';
+  }
 }

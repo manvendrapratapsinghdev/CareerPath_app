@@ -1014,4 +1014,146 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'ಪ್ರವೇಶದ ಮಾರ್ಗಗಳು';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಕೋರ್ಸ್‌ಗಳು',
+      one: '$count ಕೋರ್ಸ್',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career ಗಾಗಿ ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'ಎಲ್ಲಾ ಕೋರ್ಸ್‌ಗಳು ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'ಎಲ್ಲಾ $count ತೋರಿಸಿ';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'ಕೋರ್ಸ್ ವಿವರಗಳು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get institute_approvalNotChecked => 'ಮಾನ್ಯತೆಯ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿಲ್ಲ';
+
+  @override
+  String get course_level => 'ಹಂತ';
+
+  @override
+  String get course_duration => 'ಅವಧಿ';
+
+  @override
+  String get course_mode => 'ಅಧ್ಯಯನ ವಿಧಾನ';
+
+  @override
+  String get course_eligibility => 'ಅರ್ಹತೆ';
+
+  @override
+  String get course_levelUg => 'ಪದವಿ';
+
+  @override
+  String get course_levelIntegrated => 'ಸಂಯೋಜಿತ';
+
+  @override
+  String get course_levelPg => 'ಸ್ನಾತಕೋತ್ತರ';
+
+  @override
+  String get course_levelPgDiploma => 'ಸ್ನಾತಕೋತ್ತರ ಡಿಪ್ಲೊಮಾ';
+
+  @override
+  String get course_levelFellowship => 'ಫೆಲೋಶಿಪ್ ಅಥವಾ ಸೂಪರ್-ಸ್ಪೆಷಾಲಿಟಿ';
+
+  @override
+  String get course_levelDoctoral => 'ಡಾಕ್ಟರೇಟ್';
+
+  @override
+  String get course_levelDiploma => 'ಡಿಪ್ಲೊಮಾ';
+
+  @override
+  String get course_levelCertificate => 'ಪ್ರಮಾಣಪತ್ರ';
+
+  @override
+  String get course_levelOther => 'ಇತರ ಕೋರ್ಸ್‌ಗಳು';
+
+  @override
+  String get course_modeOnline => 'ಆನ್‌ಲೈನ್';
+
+  @override
+  String get course_modeDistance => 'ದೂರ ಶಿಕ್ಷಣ';
+
+  @override
+  String get course_modeBlended => 'ಆನ್‌ಲೈನ್ ಮತ್ತು ಕ್ಯಾಂಪಸ್ ಎರಡೂ';
+
+  @override
+  String get course_modePartTime => 'ಅರೆಕಾಲಿಕ';
+
+  @override
+  String get course_modeFullTime => 'ಪೂರ್ಣಕಾಲಿಕ';
+
+  @override
+  String get course_modeEvening => 'ಸಂಜೆ ತರಗತಿಗಳು';
+
+  @override
+  String get course_modeOnCampus => 'ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ವರ್ಷಗಳು',
+      one: '$count ವರ್ಷ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ತಿಂಗಳುಗಳು',
+      one: '$count ತಿಂಗಳು',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'ಅಧಿಕೃತ ಮೂಲ';
+
+  @override
+  String get course_officialSourcePdf => 'ಅಧಿಕೃತ ಮೂಲ (PDF)';
+
+  @override
+  String get course_programmeFamily => 'ಕಾರ್ಯಕ್ರಮಗಳ ಗುಂಪು';
+
+  @override
+  String get course_checkOfficial =>
+      'ಅರ್ಹತೆ, ಶುಲ್ಕ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಅಧಿಕೃತ ಪುಟದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get common_linkFailed =>
+      'ಈ ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ಈ ವೃತ್ತಿಗೆ $count ಕೋರ್ಸ್‌ಗಳು',
+      one: 'ಈ ವೃತ್ತಿಗೆ $count ಕೋರ್ಸ್',
+    );
+    return '$_temp0';
+  }
 }

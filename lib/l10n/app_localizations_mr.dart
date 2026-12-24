@@ -1003,4 +1003,135 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'प्रवेशाचे मार्ग';
+
+  @override
+  String institute_courseCount(int count) {
+    return '$count अभ्यासक्रम';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career साठी ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'सर्व अभ्यासक्रम ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'सर्व $count दाखवा';
+  }
+
+  @override
+  String get institute_noCourseDetails =>
+      'अभ्यासक्रमाची माहिती अद्याप उपलब्ध नाही';
+
+  @override
+  String get institute_approvalNotChecked => 'मान्यतेची पडताळणी झालेली नाही';
+
+  @override
+  String get course_level => 'स्तर';
+
+  @override
+  String get course_duration => 'कालावधी';
+
+  @override
+  String get course_mode => 'शिक्षण पद्धत';
+
+  @override
+  String get course_eligibility => 'पात्रता';
+
+  @override
+  String get course_levelUg => 'पदवी';
+
+  @override
+  String get course_levelIntegrated => 'एकात्मिक';
+
+  @override
+  String get course_levelPg => 'पदव्युत्तर';
+
+  @override
+  String get course_levelPgDiploma => 'पदव्युत्तर डिप्लोमा';
+
+  @override
+  String get course_levelFellowship => 'फेलोशिप किंवा सुपर-स्पेशॅलिटी';
+
+  @override
+  String get course_levelDoctoral => 'डॉक्टरेट';
+
+  @override
+  String get course_levelDiploma => 'डिप्लोमा';
+
+  @override
+  String get course_levelCertificate => 'प्रमाणपत्र';
+
+  @override
+  String get course_levelOther => 'इतर अभ्यासक्रम';
+
+  @override
+  String get course_modeOnline => 'ऑनलाइन';
+
+  @override
+  String get course_modeDistance => 'दूरस्थ शिक्षण';
+
+  @override
+  String get course_modeBlended => 'ऑनलाइन आणि कॅम्पस दोन्ही';
+
+  @override
+  String get course_modePartTime => 'अर्धवेळ';
+
+  @override
+  String get course_modeFullTime => 'पूर्णवेळ';
+
+  @override
+  String get course_modeEvening => 'सायंकालीन';
+
+  @override
+  String get course_modeOnCampus => 'कॅम्पसमध्ये';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वर्षे',
+      one: '$count वर्ष',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिने',
+      one: '$count महिना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'अधिकृत स्रोत';
+
+  @override
+  String get course_officialSourcePdf => 'अधिकृत स्रोत (PDF)';
+
+  @override
+  String get course_programmeFamily => 'कार्यक्रमांचा गट';
+
+  @override
+  String get course_checkOfficial =>
+      'पात्रता, शुल्क आणि तारखा अधिकृत पानावर तपासा.';
+
+  @override
+  String get common_linkFailed =>
+      'ही लिंक उघडता आली नाही. तुमचे इंटरनेट कनेक्शन तपासा.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    return 'या करिअरसाठी $count अभ्यासक्रम';
+  }
 }

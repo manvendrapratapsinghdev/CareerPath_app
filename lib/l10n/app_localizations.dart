@@ -1927,6 +1927,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry routes'**
   String get institute_entryRoutesSummary;
+
+  /// No description provided for @institute_courseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 course} other{{count} courses}}'**
+  String institute_courseCount(int count);
+
+  /// No description provided for @institute_forCareer.
+  ///
+  /// In en, this message translates to:
+  /// **'For {career} ({count})'**
+  String institute_forCareer(String career, int count);
+
+  /// No description provided for @institute_allCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'All courses ({count})'**
+  String institute_allCourses(int count);
+
+  /// No description provided for @institute_showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String institute_showAll(int count);
+
+  /// No description provided for @institute_noCourseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details not available yet'**
+  String get institute_noCourseDetails;
+
+  /// No description provided for @institute_approvalNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval status not checked'**
+  String get institute_approvalNotChecked;
+
+  /// No description provided for @course_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get course_level;
+
+  /// No description provided for @course_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get course_duration;
+
+  /// No description provided for @course_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Study mode'**
+  String get course_mode;
+
+  /// No description provided for @course_eligibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility'**
+  String get course_eligibility;
+
+  /// No description provided for @course_levelUg.
+  ///
+  /// In en, this message translates to:
+  /// **'Undergraduate'**
+  String get course_levelUg;
+
+  /// No description provided for @course_levelIntegrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated'**
+  String get course_levelIntegrated;
+
+  /// No description provided for @course_levelPg.
+  ///
+  /// In en, this message translates to:
+  /// **'Postgraduate'**
+  String get course_levelPg;
+
+  /// No description provided for @course_levelPgDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Postgraduate diploma'**
+  String get course_levelPgDiploma;
+
+  /// No description provided for @course_levelFellowship.
+  ///
+  /// In en, this message translates to:
+  /// **'Fellowship or super-speciality'**
+  String get course_levelFellowship;
+
+  /// No description provided for @course_levelDoctoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctoral'**
+  String get course_levelDoctoral;
+
+  /// No description provided for @course_levelDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Diploma'**
+  String get course_levelDiploma;
+
+  /// No description provided for @course_levelCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get course_levelCertificate;
+
+  /// No description provided for @course_levelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other courses'**
+  String get course_levelOther;
+
+  /// No description provided for @course_modeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get course_modeOnline;
+
+  /// No description provided for @course_modeDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get course_modeDistance;
+
+  /// No description provided for @course_modeBlended.
+  ///
+  /// In en, this message translates to:
+  /// **'Blended'**
+  String get course_modeBlended;
+
+  /// No description provided for @course_modePartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-time'**
+  String get course_modePartTime;
+
+  /// No description provided for @course_modeFullTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-time'**
+  String get course_modeFullTime;
+
+  /// No description provided for @course_modeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get course_modeEvening;
+
+  /// No description provided for @course_modeOnCampus.
+  ///
+  /// In en, this message translates to:
+  /// **'On campus'**
+  String get course_modeOnCampus;
+
+  /// No description provided for @course_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 year} other{{count} years}}'**
+  String course_years(int count);
+
+  /// No description provided for @course_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 month} other{{count} months}}'**
+  String course_months(int count);
+
+  /// No description provided for @course_officialSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Official source'**
+  String get course_officialSource;
+
+  /// No description provided for @course_officialSourcePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Official source (PDF)'**
+  String get course_officialSourcePdf;
+
+  /// No description provided for @course_programmeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Group of programmes'**
+  String get course_programmeFamily;
+
+  /// No description provided for @course_checkOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Check eligibility, fees and dates on the official page.'**
+  String get course_checkOfficial;
+
+  /// No description provided for @common_linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This link could not be opened. Check your connection.'**
+  String get common_linkFailed;
+
+  /// No description provided for @institute_coursesForCareer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 course for this career} other{{count} courses for this career}}'**
+  String institute_coursesForCareer(int count);
 }
 
 class _AppLocalizationsDelegate

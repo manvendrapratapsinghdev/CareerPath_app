@@ -1002,4 +1002,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'Entry routes';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return 'For $career ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'All courses ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'Course details not available yet';
+
+  @override
+  String get institute_approvalNotChecked => 'Approval status not checked';
+
+  @override
+  String get course_level => 'Level';
+
+  @override
+  String get course_duration => 'Duration';
+
+  @override
+  String get course_mode => 'Study mode';
+
+  @override
+  String get course_eligibility => 'Eligibility';
+
+  @override
+  String get course_levelUg => 'Undergraduate';
+
+  @override
+  String get course_levelIntegrated => 'Integrated';
+
+  @override
+  String get course_levelPg => 'Postgraduate';
+
+  @override
+  String get course_levelPgDiploma => 'Postgraduate diploma';
+
+  @override
+  String get course_levelFellowship => 'Fellowship or super-speciality';
+
+  @override
+  String get course_levelDoctoral => 'Doctoral';
+
+  @override
+  String get course_levelDiploma => 'Diploma';
+
+  @override
+  String get course_levelCertificate => 'Certificate';
+
+  @override
+  String get course_levelOther => 'Other courses';
+
+  @override
+  String get course_modeOnline => 'Online';
+
+  @override
+  String get course_modeDistance => 'Distance';
+
+  @override
+  String get course_modeBlended => 'Blended';
+
+  @override
+  String get course_modePartTime => 'Part-time';
+
+  @override
+  String get course_modeFullTime => 'Full-time';
+
+  @override
+  String get course_modeEvening => 'Evening';
+
+  @override
+  String get course_modeOnCampus => 'On campus';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'Official source';
+
+  @override
+  String get course_officialSourcePdf => 'Official source (PDF)';
+
+  @override
+  String get course_programmeFamily => 'Group of programmes';
+
+  @override
+  String get course_checkOfficial =>
+      'Check eligibility, fees and dates on the official page.';
+
+  @override
+  String get common_linkFailed =>
+      'This link could not be opened. Check your connection.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses for this career',
+      one: '1 course for this career',
+    );
+    return '$_temp0';
+  }
 }

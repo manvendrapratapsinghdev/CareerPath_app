@@ -1005,4 +1005,122 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'ভর্তির পথ';
+
+  @override
+  String institute_courseCount(int count) {
+    return '$countটি কোর্স';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career-এর জন্য ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'সব কোর্স ($count)';
+  }
+
+  @override
+  String institute_showAll(int count) {
+    return 'সব $countটি দেখান';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'কোর্সের তথ্য এখনও পাওয়া যায়নি';
+
+  @override
+  String get institute_approvalNotChecked => 'অনুমোদনের অবস্থা যাচাই করা হয়নি';
+
+  @override
+  String get course_level => 'স্তর';
+
+  @override
+  String get course_duration => 'সময়কাল';
+
+  @override
+  String get course_mode => 'পড়ার ধরন';
+
+  @override
+  String get course_eligibility => 'যোগ্যতা';
+
+  @override
+  String get course_levelUg => 'স্নাতক';
+
+  @override
+  String get course_levelIntegrated => 'সমন্বিত';
+
+  @override
+  String get course_levelPg => 'স্নাতকোত্তর';
+
+  @override
+  String get course_levelPgDiploma => 'স্নাতকোত্তর ডিপ্লোমা';
+
+  @override
+  String get course_levelFellowship => 'ফেলোশিপ বা সুপার-স্পেশালিটি';
+
+  @override
+  String get course_levelDoctoral => 'ডক্টরেট';
+
+  @override
+  String get course_levelDiploma => 'ডিপ্লোমা';
+
+  @override
+  String get course_levelCertificate => 'সার্টিফিকেট';
+
+  @override
+  String get course_levelOther => 'অন্যান্য কোর্স';
+
+  @override
+  String get course_modeOnline => 'অনলাইন';
+
+  @override
+  String get course_modeDistance => 'দূরশিক্ষা';
+
+  @override
+  String get course_modeBlended => 'অনলাইন ও ক্যাম্পাস মিলিয়ে';
+
+  @override
+  String get course_modePartTime => 'খণ্ডকালীন';
+
+  @override
+  String get course_modeFullTime => 'পূর্ণকালীন';
+
+  @override
+  String get course_modeEvening => 'সান্ধ্য';
+
+  @override
+  String get course_modeOnCampus => 'ক্যাম্পাসে';
+
+  @override
+  String course_years(int count) {
+    return '$count বছর';
+  }
+
+  @override
+  String course_months(int count) {
+    return '$count মাস';
+  }
+
+  @override
+  String get course_officialSource => 'সরকারি উৎস';
+
+  @override
+  String get course_officialSourcePdf => 'সরকারি উৎস (PDF)';
+
+  @override
+  String get course_programmeFamily => 'একাধিক প্রোগ্রামের সমষ্টি';
+
+  @override
+  String get course_checkOfficial =>
+      'যোগ্যতা, ফি ও তারিখ সরকারি পেজে দেখে নিন।';
+
+  @override
+  String get common_linkFailed =>
+      'লিঙ্কটি খোলা যায়নি। আপনার ইন্টারনেট সংযোগ দেখুন।';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    return 'এই ক্যারিয়ারের জন্য $countটি কোর্স';
+  }
 }
