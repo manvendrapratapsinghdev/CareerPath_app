@@ -41,6 +41,40 @@ void main() {
     });
   });
 
+  group('searchNodes', () {
+    List<String> names(String query) =>
+        service.searchNodes(query).map((n) => n.name).toList();
+
+    setUp(() {
+      service.initializeWithData(testStreams, {
+        for (final name in [
+          'Embassy / Consulate Officer',
+          'MBA Finance → CFO Track',
+          'Integrated (MBA)',
+          'Biochemist (Research)',
+          'B.Tech / B.E.',
+        ])
+          name: CareerNode(id: name, name: name, childIds: const []),
+      });
+    });
+
+    test('matches the start of a word, not the middle', () {
+      expect(names('MBA'), ['MBA Finance → CFO Track', 'Integrated (MBA)']);
+      expect(names('fin'), ['MBA Finance → CFO Track']);
+      expect(names(' mba finance '), ['MBA Finance → CFO Track']);
+    });
+
+    test('looks inside words when no word starts with the text', () {
+      expect(names('chemist'), ['Biochemist (Research)']);
+    });
+
+    test('takes punctuation literally', () {
+      expect(names('b.tech'), ['B.Tech / B.E.']);
+      expect(names('(MBA'), ['Integrated (MBA)']);
+      expect(names('  '), isEmpty);
+    });
+  });
+
   group('getCategoriesForStream', () {
     test('returns correct nodes for science stream', () {
       final categories = service.getCategoriesForStream('science');

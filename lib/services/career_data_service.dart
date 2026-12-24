@@ -207,7 +207,8 @@ class CareerDataService {
     String streamSlug, {
     bool forceRefresh = false,
   }) async {
-    if ((isLocal || !forceRefresh) && _fetchedStreamCategories.contains(streamSlug)) {
+    if ((isLocal || !forceRefresh) &&
+        _fetchedStreamCategories.contains(streamSlug)) {
       return getCategoriesForStream(streamSlug);
     }
     _fetchedStreamCategories.remove(streamSlug);
@@ -331,15 +332,23 @@ class CareerDataService {
 
   List<CareerNode> getAllNodes() => List.unmodifiable(_nodesMap.values);
 
-  /// Searches loaded nodes by name (case-insensitive substring match).
-  /// Returns at most [limit] results.
+  /// Up to [limit] careers with [query] at the start of a word in the name, so
+  /// "MBA" does not list "Embassy". Only when there are none does it look
+  /// inside words ("chemist" in "Biochemist").
   List<CareerNode> searchNodes(String query, {int limit = 50}) {
-    if (query.trim().isEmpty) return [];
-    final lower = query.toLowerCase();
-    return _nodesMap.values
-        .where((n) => n.name.toLowerCase().contains(lower))
-        .take(limit)
-        .toList();
+    final text = query.trim();
+    if (text.isEmpty) return [];
+    List<CareerNode> matching(String pattern) {
+      final regExp = RegExp(pattern, caseSensitive: false, unicode: true);
+      return _nodesMap.values
+          .where((n) => regExp.hasMatch(n.name))
+          .take(limit)
+          .toList();
+    }
+
+    final escaped = RegExp.escape(text);
+    final atWordStart = matching('(?<![\\p{L}\\p{N}])$escaped');
+    return atWordStart.isNotEmpty ? atWordStart : matching(escaped);
   }
 
   // ── depth computation ──────────────────────────────────────────────────────
