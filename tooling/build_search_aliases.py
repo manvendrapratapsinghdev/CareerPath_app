@@ -38,7 +38,9 @@ COMMON_SHORT = set(
     "fit hot key lab law map mom dad pen art act add age ago air arm bag bat "
     "bed box boy buy cap cat cow cry dog dry ear egg eye fan fat fee fly gas "
     "god gun hat ice ink kid leg lip mad mat mix mud net oil pan pet pin pot "
-    "raw red rod sad sea sky son spa tea tie toy van web wet win".split()
+    "raw red rod sad sea sky son spa tea tie toy van web wet win "
+    # "dnt" is typed for "don't"; the others are not short forms students use.
+    "dnt dsy ipi".split()
 )
 STOP = {"of", "and", "the", "for", "in", "at", "&", "to", "on"}
 

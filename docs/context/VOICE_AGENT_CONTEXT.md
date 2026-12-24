@@ -245,11 +245,11 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
-Row counts verified 2026-10-02: streams 3 · career_nodes 380 · books 1 111 · institutes 951 · job_sectors 476 ·
-institute_courses 8 376 · node_books 2 751 · node_institutes 6 204 · node_job_sectors 1 375 · course_career_nodes 9 495
-· institute_categories 409 · institute_rankings 576 · institution_groups 13 · families 114 · institute_classification
-708 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 784 · places 100 ·
-place_aliases 3 · campuses 231 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 600.
+Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
+institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
+· institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
+707 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
+place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 600.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -387,9 +387,8 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
 - **Streams:** 1 science, 2 commerce, 3 art.
 - **Tree depth:** L1 = 17 roots, L2 = 84, L3 = 241, L4 = 38 → **275 leaves**, 17 root nodes.
   Books/institutes/sectors hang off nodes (mostly leaves) via junction tables.
-- **institutes.state:** filled for 926 of 951 legacy institute rows. This is not the same as having a resolved campus:
-  only 231 institutes currently link to campus/place/district records, across Rajasthan (117), Madhya Pradesh (70), and
-  Uttar Pradesh (44). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
+- **institutes.state:** filled for 983 of 1,008 institute rows. This is not the same as having a resolved campus:
+  only 252 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
   an explicit district and 9 district labels do not match LGD. No districts are inferred. Campus citations are NULL because
   the legacy records have no location-specific source URLs.
 - **institutes.institution_type:** ~119 NULL. Values include government_college, specialized, state_university, central_institute,
@@ -541,6 +540,9 @@ matches move over, its node links and campus are dropped. The two rows had mappe
 the three Community Science courses 674 had left unmapped on purpose are now mapped to "Common Paths" (low). Re-running the UP NIRF import for
 674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` in the asset is stale (600 rows; `assign_tiers` now gives ~1,170);
 refreshing it changes the ladders, so it was left alone.
+On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
+1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
+(`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
 The app **overwrites its on-device copy from the asset on every start** → shipping a new `.db` asset is the only way to change data;
 bump the version in `pubspec.yaml` when you do. Schema changes require matching edits in `LocalDatabase` queries + models + tests.
@@ -572,7 +574,7 @@ Fakes: the controller accepts injected `client` (`GeminiLiveClient`) and `audio`
 - Gemini Live model is a **preview** (`gemini-3.1-flash-live-preview`) on `v1beta` — expect API drift.
 - `search_careers` sets `_holdSpeech`; changing tool order/names requires updating `LiveVoicePrompts` **and** controller hold/discard logic **and** tests.
 - Prompt says the model must never speak before `format_answer`; the controller is the safety net if it does.
-- Search assets must be rebuilt when their sources change: DB → `build_search_aliases.py`; never edit `search_aliases.json` by hand. The current generated asset rebuilds to 573 keys / 690 expansions with no diff. SQLite place aliases resolve during location matching but are not added to the spelling-correction vocabulary, so typo correction for a place alias remains a follow-up.
+- Search assets must be rebuilt when their sources change: DB → `build_search_aliases.py`; never edit `search_aliases.json` by hand. The current generated asset rebuilds to 588 keys / 713 expansions with no diff. SQLite place aliases resolve during location matching but are not added to the spelling-correction vocabulary, so typo correction for a place alias remains a follow-up.
 - Keyword grounding drops stop-words and only matches node names/intros: a sentence like "what can I do after twelfth" leaves just `twelfth` (0 matches). Retrieval therefore uses `search_keywords`, `broad: true` for overview/advice intents, and `10th/12th/tenth/twelfth/graduation` count as career-intent words (→ stream roots).
 - Both prompts tell the model to say the `MATCH SUMMARY` count and, on a `COVERAGE` note, to say plainly what CareerPath does not list (and which states it does) without naming colleges from elsewhere.
 - Coverage limits to expect in answers: courses exist only for the researched Rajasthan/MP/UP institutes, so level/course questions elsewhere get the "lists N institutes in <place>, but none offer…" note; districts are NULL outside those states.

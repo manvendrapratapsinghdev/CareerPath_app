@@ -8,14 +8,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tooling"))
 
 from audit_database import audit  # noqa: E402
-from load_family_batch import DEFAULT_DATABASE, BatchError  # noqa: E402
-from merge_duplicate_institutes import MERGES, apply, main  # noqa: E402
+from load_family_batch import DEFAULT_DATABASE, BatchError, near_matches  # noqa: E402
+from merge_duplicate_institutes import MERGES, REIMPORTED, apply, main  # noqa: E402
 
 MERGE = MERGES[0]
 KEEP, DROP = MERGE.keep_id, MERGE.drop_id
@@ -34,6 +35,9 @@ class MergeDuplicateInstitutesTest(unittest.TestCase):
         self.db.execute("PRAGMA foreign_keys = ON")
         self.addCleanup(self.db.close)
         self._build_duplicate()
+        only_merges = mock.patch("merge_duplicate_institutes.REIMPORTED", ())
+        only_merges.start()
+        self.addCleanup(only_merges.stop)
 
     def _build_duplicate(self) -> None:
         """Make the state the fix is for: the kept row plus a duplicate, whatever the shipped DB holds."""
@@ -203,6 +207,67 @@ class MergeDuplicateInstitutesTest(unittest.TestCase):
         self.assertEqual(main(["--database", str(self.db_path), "--write"]), 0)
         self.assertEqual(duplicates(), 0)
         self.db = sqlite3.connect(self.db_path)  # reopened so addCleanup closes a live handle
+
+
+class ReimportedInstitutesTest(unittest.TestCase):
+    """Puts each re-imported duplicate back into a copy of the shipped database, then merges it."""
+
+    def setUp(self) -> None:
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        source = sqlite3.connect(DEFAULT_DATABASE)
+        source.backup(self.db)
+        source.close()
+        self.db.execute("PRAGMA foreign_keys = ON")
+        self.node = self.db.execute("SELECT min(id) FROM career_nodes").fetchone()[0]
+        for merge in REIMPORTED:
+            self.db.execute("DELETE FROM institutes WHERE id = ?", (merge.drop_id,))
+            self.db.execute("UPDATE institutes SET source_id = NULL, district = NULL WHERE id = ?", (merge.keep_id,))
+            self.db.execute(
+                "INSERT INTO institutes (id, name, city, state, website, district, source_id) "
+                "SELECT ?, ?, city, state, 'https://new.example/', 'New district', ? FROM institutes WHERE id = ?",
+                (merge.drop_id, merge.drop_name, f"research-{merge.drop_id}", merge.keep_id))
+            self.db.execute("INSERT INTO node_institutes VALUES (?, ?)", (self.node, merge.drop_id))
+            course = self.db.execute(
+                "INSERT INTO institute_courses (source_id, institute_id, name, level, official_course_url, "
+                "verification_status) VALUES (?, ?, 'Only on the new row', 'UG', 'https://e.org', 'verified')",
+                (f"new-course-{merge.drop_id}", merge.drop_id)).lastrowid
+            self.db.execute("INSERT INTO course_career_nodes (course_id, node_id, relation, confidence, "
+                            "mapping_status) VALUES (?, ?, 'x', 'high', 'x')", (course, self.node))
+
+    def test_the_older_row_gets_everything_and_the_source_id(self) -> None:
+        courses = self.db.execute("SELECT count(*) FROM institute_courses").fetchone()
+        report = apply(self.db, "2026-12-24")
+        self.assertEqual((len(report["merged"]), report["refused"]), (len(REIMPORTED), []))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM institute_courses").fetchone(), courses)
+        for merge in REIMPORTED:
+            self.assertIsNone(self.db.execute("SELECT 1 FROM institutes WHERE id = ?", (merge.drop_id,)).fetchone())
+            self.assertEqual(
+                self.db.execute("SELECT name, source_id, website, district FROM institutes WHERE id = ?",
+                                (merge.keep_id,)).fetchone(),
+                (merge.keep_name, f"research-{merge.drop_id}", "https://new.example/", "New district"))
+            self.assertIsNotNone(self.db.execute(
+                "SELECT 1 FROM institute_courses c JOIN course_career_nodes x ON x.course_id = c.id "
+                "JOIN node_institutes n ON n.institute_id = c.institute_id AND n.node_id = x.node_id "
+                "WHERE c.source_id = ? AND c.institute_id = ?",
+                (f"new-course-{merge.drop_id}", merge.keep_id)).fetchone())
+        self.assertEqual(apply(self.db, "2026-12-24")["merged"], [])
+
+    def test_the_importer_would_warn_about_each_pair(self) -> None:
+        for merge in REIMPORTED:
+            self.assertIn(merge.keep_id, near_matches(self.db, merge.drop_id), merge.drop_name)
+
+    def test_same_name_in_another_city_is_no_match(self) -> None:
+        merge = REIMPORTED[0]
+        self.db.execute("UPDATE institutes SET city = 'Noida' WHERE id = ?", (merge.drop_id,))
+        self.assertNotIn(merge.keep_id, near_matches(self.db, merge.drop_id))
+
+    def test_imported_names_are_cleaned(self) -> None:
+        self.db.execute("UPDATE institutes SET name = 'Old', source_id = 'old' WHERE id = 685")
+        self.assertIn("685", apply(self.db, "2026-12-24")["cleaned"])
+        self.assertEqual(self.db.execute("SELECT name, source_id FROM institutes WHERE id = 685").fetchone(),
+                         ("C.C.R.D. College, Muzaffarnagar", "c-c-r-d-college-muzaffarnagar"))
+        self.assertEqual(apply(self.db, "2026-12-24")["cleaned"], [])
 
 
 if __name__ == "__main__":

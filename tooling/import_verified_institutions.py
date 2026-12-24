@@ -17,6 +17,7 @@ from typing import Any
 
 from fill_institute_states import fill_states
 from fix_data_spellings import fix_spellings
+from load_family_batch import warn_near_matches
 from validate_verifications import validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -293,6 +294,7 @@ def upsert_institute(
             """,
             values,
         )
+        warn_near_matches(connection, int(cursor.lastrowid))
         return int(cursor.lastrowid)
 
     connection.execute(

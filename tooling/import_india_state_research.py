@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from load_family_batch import warn_near_matches
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE = REPO_ROOT / "assets/data/career_path.db"
 DEFAULT_RESEARCH_DIR = (
@@ -456,6 +458,7 @@ def insert_or_update_core_institute(
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             values,
         )
+        warn_near_matches(connection, int(cursor.lastrowid))
         return int(cursor.lastrowid), True
 
     connection.execute(
