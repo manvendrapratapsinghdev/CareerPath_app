@@ -251,8 +251,8 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
 institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
-744 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
-place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 1 164.
+892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
+place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 038.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -451,7 +451,7 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
   department/centre rows ("IIT Bombay (Civil)", "IIM Lucknow - PGP-SM" which stays in Noida, "AIIMS Nursing College") have
   `parent_institute_id`; "IITs", "IITs (Data Science programs)", "IITs (Statistics Dept)", "IIM (MBA Marketing)",
   "IIM A/B/C (MBA Finance)", "AIIMS (All Campuses)", "NIFT (all campuses)", the RIE and SAI rows are `is_family_record` rows. Cities follow NIRF ("Bengaluru", Bodh Gaya → "Gaya",
-  Ropar → "Rupnagar"). All other institutes are not classified yet. IIT/IIM/medical short forms (iitkgp, iima, pgimer, nimhans …) are
+  Ropar → "Rupnagar"). 116 institutes are not classified, see §8.6. IIT/IIM/medical short forms (iitkgp, iima, pgimer, nimhans …) are
   hand-written in `tooling/search_aliases.txt`, because official renames drop the "(IIMA)"-style names they were
   derived from.
   Tiers are never a quality score (only group + family); they inherit any noise in `node_institutes` (e.g. IISc is
@@ -546,6 +546,10 @@ matches move over, its node links and campus are dropped. The two rows had mappe
 the three Community Science courses 674 had left unmapped on purpose are now mapped to "Common Paths" (low). Re-running the UP NIRF import for
 674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` was rebuilt on 2026-12-24 (600 → 1 164 rows, 391 → 553 institutes on a ladder); every importer that writes
 links or groups now calls `assign_tiers`, and audit T13 fails when the stored rows are stale.
+Also on 2026-12-24, `import_verified_legacy_classifications.py --source research/release_c_classifications.json` added 148 groups: 125 private or
+trust institutes with positive UGC evidence (state private and deemed university lists, the 2(f)/12(B) college table, or GGSIPU's list of
+self financing institutes) and 23 government ones. On ladders now: 691 institutes, 2 038 rows. The other 116 have **no** row on purpose: without
+UGC evidence they stay "Approval status not checked"; never store `ugc_verified = 0` just because a name was not found.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).

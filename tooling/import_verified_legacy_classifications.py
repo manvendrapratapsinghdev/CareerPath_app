@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Import verified, non-private legacy taxonomy classifications.
+"""Import verified taxonomy classifications.
 
 The review JSON is deliberately broader than the database import set.  This
-command imports only ``classified`` rows with non-private ownership; private
-and trust rows require an explicit UGC Yes/No value and are reported but not
-written.  Manual-review rows are never imported.
+command imports only ``classified`` rows.  A private or trust row also needs a
+``ugc`` block that proves UGC recognition; without one it is reported but not
+written, so it stays "not checked" and is never stored as "No".  Manual-review
+rows are never imported.
 """
 
 from __future__ import annotations
@@ -31,17 +32,27 @@ def load_records(source: Path) -> list[dict]:
     return records
 
 
+def has_ugc_evidence(record: dict) -> bool:
+    ugc = record.get("ugc") or {}
+    return (
+        ugc.get("verified") is True
+        and all(ugc.get(key) for key in ("list_name", "reference_id", "checked_at"))
+        and str(ugc.get("source_url", "")).startswith(("http://", "https://"))
+    )
+
+
 def import_records(database: Path, source: Path, apply: bool) -> dict[str, int]:
     records = load_records(source)
     eligible = [
         record
         for record in records
         if record.get("outcome") == "classified"
-        and record.get("ownership") not in {"private", "trust"}
+        and (record.get("ownership") not in {"private", "trust"} or has_ugc_evidence(record))
     ]
     blocked_private = sum(
         record.get("outcome") == "classified"
         and record.get("ownership") in {"private", "trust"}
+        and not has_ugc_evidence(record)
         for record in records
     )
     manual_review = sum(record.get("outcome") == "manual_review" for record in records)
@@ -70,6 +81,9 @@ def import_records(database: Path, source: Path, apply: bool) -> dict[str, int]:
             family = record.get("family_slug")
             if family is not None and family not in families:
                 errors.append(f"{institute_id}: invalid family_slug {family!r}")
+            parent = record.get("parent_institute_id")
+            if parent is not None and (parent not in existing or parent == institute_id):
+                errors.append(f"{institute_id}: invalid parent_institute_id {parent!r}")
             if not record.get("source_url", "").startswith(("http://", "https://")):
                 errors.append(f"{institute_id}: missing source_url")
             if not record.get("evidence"):
@@ -91,14 +105,17 @@ def import_records(database: Path, source: Path, apply: bool) -> dict[str, int]:
         for record in eligible:
             notes = [f"Evidence: {record['evidence']}"]
             notes.extend(record.get("notes") or [])
+            ugc = record.get("ugc") if record.get("ownership") in {"private", "trust"} else None
+            ugc = ugc or {}
             listed = 0 if record.get("group_code") in {"G10b", "X"} or not record.get("admits_students", 1) else 1
             connection.execute(
                 """
                 INSERT INTO institute_classification
                   (institute_id, group_code, family_slug, ownership, statutory_basis,
                    admits_students, is_family_record, regulators, listed, confidence,
-                   source_url, verified_at, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   source_url, verified_at, notes, parent_institute_id, ugc_verified,
+                   ugc_list_name, ugc_reference_id, ugc_source_url, ugc_checked_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record["database_id"], record["group_code"], record.get("family_slug"),
@@ -106,6 +123,8 @@ def import_records(database: Path, source: Path, apply: bool) -> dict[str, int]:
                     int(bool(record.get("admits_students", 1))), int(bool(record.get("is_family_record", 0))),
                     json.dumps(record.get("regulators") or [], ensure_ascii=False), listed,
                     record["confidence"], record["source_url"], verified_at, "\n".join(notes),
+                    record.get("parent_institute_id"), 1 if ugc else None,
+                    ugc.get("list_name"), ugc.get("reference_id"), ugc.get("source_url"), ugc.get("checked_at"),
                 ),
             )
             summary["imported"] += 1

@@ -38,8 +38,9 @@ The original “plan only” status is no longer accurate. The current branch co
 - Prepared and reviewed all 439 legacy records as 44 deterministic batches (43 batches of 10 and a final batch of 9).
   The cumulative review is merged at `research/legacy_group_batches/legacy-group-all-439.json`: 426
   evidence-backed classifications and 13 `manual_review` records. The verified non-private subset (196 rows) is now
-  imported into SQLite by `tooling/import_verified_legacy_classifications.py`. The remaining 230 private/trust rows require
-  the structured UGC Yes/No evidence required by §8.6, and 13 records remain manual review.
+  imported into SQLite by `tooling/import_verified_legacy_classifications.py`. Of the remaining private/trust rows, those
+  with positive UGC evidence (§8.6) were imported on 2026-12-24 from `research/release_c_classifications.json`; the rest
+  still need it, and 13 records remain manual review.
 - Taxonomy/batch JSON validation passes. The full tooling suite passes 80/80 tests. Both Rajasthan career-mapping
   artifacts have been refreshed against the active database tree: 0 breadcrumb mismatches across 3,659 verification
   mappings and 2,916 NIRF mappings. Older notes/statuses about the former pharmacy label are marked as historical.

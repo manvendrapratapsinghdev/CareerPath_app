@@ -1,0 +1,3680 @@
+{
+ "artifact": "release_c_classifications",
+ "generated_on": "2026-12-24",
+ "policy": "Plan F15: a private row needs positive UGC evidence (plan 8.6). Institutes without it are left out and stay \"not checked\"; \"No\" is never inferred.",
+ "records": [
+  {
+   "database_id": 3,
+   "name": "Birla Institute of Technology & Science - Pilani",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Institution deemed to be a university under Section 3 of the UGC Act, 1956; notification dated 18 June 1964",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.bits-pilani.ac.in/ugc-approval/",
+   "evidence": "BITS Pilani's official UGC Approval page identifies it as an Institution Deemed to be University established under Section 3 of the UGC Act, 1956. Its official Pilani campus page confirms the Pilani campus and residential student programmes.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical BITS family is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 122: Birla Institute of Technology & Science",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 4,
+   "name": "VIT",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Institution deemed to be a university under Section 3 of the UGC Act, 1956",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://vit.ac.in/about-vit",
+   "evidence": "VIT's official About VIT page states that it was established under Section 3 of the UGC Act, 1956. Its official recognition material describes VIT as a deemed-to-be university and a private institution.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical VIT family is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 155: Vellore Institute of Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 31,
+   "name": "Symbiosis Institute of Design Pune",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "ugc_deemed",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sid.edu.in/about/about-sid",
+   "evidence": "SID's official site identifies it as a constituent of Symbiosis International (Deemed University), and its mandatory disclosure cites Section 3 of the UGC Act, 1956.",
+   "notes": [
+    "Constituent-institute parent link to Symbiosis International should be added by the department/parent cleanup pass."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 112: Symbiosis International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 56,
+   "name": "Chennai Mathematical Institute",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "ugc_deemed",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.cmi.ac.in/admissions/brochure/2026/cmi-brochure-2026.pdf",
+   "evidence": "CMI's official 2026 brochure states that it was recognised as a university under Section 3 of the UGC Act in 2006 and directly awards B.S., M.Sc. and Ph.D. degrees.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 134: Chennai Mathematical Institute",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 62,
+   "name": "Amity University (Actuarial Science)",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "state_act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "IAI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu/course-details.aspx?cfn=7HhnKJ6fBhI%3D&fd=FzNymoX3dH0%3D",
+   "evidence": "Amity's official course page identifies the Noida B.Sc. Actuarial Science programme as a programme of Amity University Uttar Pradesh; the record is a programme-specific legacy row whose parent is the UGC-listed state private university.",
+   "notes": [
+    "Parent-institute linking should point this programme row to Amity University Uttar Pradesh."
+   ],
+   "parent_institute_id": 131,
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 468: AMITY University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 72,
+   "name": "Narsee Monjee College of Commerce and Economics",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "trust",
+   "statutory_basis": "Empowered autonomous college affiliated to the University of Mumbai",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Mumbai",
+    "NAAC"
+   ],
+   "confidence": "high",
+   "source_url": "https://nmcollege.in/",
+   "evidence": "The college's official website identifies Narsee Monjee College of Commerce & Economics as an empowered autonomous college affiliated to the University of Mumbai and provides undergraduate admission requirements.",
+   "notes": [
+    "Managed by Shri Vile Parle Kelavani Mandal; funding classification was not stated on the official page, so ownership is recorded as trust."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Shri Vile Parle Kelavani Mandal’s Narsee Monjee College of Commerce & Economics (Mumbai University, Mumbai), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 73,
+   "name": "Christ University",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Deemed to be University under Section 3 of the UGC Act, 1956 (Gazette notification, 22 July 2008)",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Ministry of Education",
+    "NAAC"
+   ],
+   "confidence": "high",
+   "source_url": "https://online.christuniversity.in/disclosures",
+   "evidence": "CHRIST's official disclosures identify it as CHRIST (Deemed to be University), recognised by the Ministry of Education under Section 3 of the UGC Act, with Christ Educational Society as sponsoring body; the university publishes undergraduate and postgraduate programmes.",
+   "notes": [
+    "Private deemed university; the canonical family row is private_deemed."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 76: Christ",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 76,
+   "name": "St. Josephs College of Commerce",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "trust",
+   "statutory_basis": "UGC autonomous college affiliated to Bengaluru City University; managed by Bangalore Jesuit Educational Society",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Bengaluru City University",
+    "NAAC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sjcc.edu.in/institution.php",
+   "evidence": "The official institution page states that St Joseph's College of Commerce is managed by the Bangalore Jesuit Educational Society and received autonomous status from UGC; official admission materials identify current BCom and other programmes affiliated to Bengaluru City University.",
+   "notes": [
+    "Name retained exactly as supplied; official branding uses St. Joseph's College of Commerce."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "St. Joseph's College of Commerce (Bangalore University, Bangalore), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 91,
+   "name": "IIIT Hyderabad",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "state_act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.iiit.ac.in",
+   "evidence": "IIIT Hyderabad is an autonomous university established by the International Institute of Information Technology Hyderabad Act and is outside the MoE-funded IIIT group.",
+   "notes": [
+    "Domain family is computing; the current families table has no dedicated IIIT-H deemed-family slug."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 44: International Institute of Information Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 95,
+   "name": "Manipal Institute of Technology",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "ugc_deemed",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://manipal.edu/mit.html",
+   "evidence": "The official MIT Manipal site identifies it as a constituent institute of Manipal Academy of Higher Education, a deemed-to-be university.",
+   "notes": [
+    "Parent-university linkage should be added when the deemed-university family batch is processed."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 83: Manipal Academy of Higher Education",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 100,
+   "name": "Institute of Financial Management and Research (IFMR)",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Graduate School of Business of Krea University; private university constituent school",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Krea University"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ifmr.ac.in/",
+   "evidence": "IFMR's official website describes IFMR Graduate School of Business as part of Krea University and lists BBA, integrated MBA, MBA, MSc Finance, PhD and executive programmes with admissions. Krea is a private university, so this current IFMR record belongs to the private-university constituent group.",
+   "notes": [
+    "The legacy name predates the Krea integration; keep the institute record but add a parent-institute relationship to Krea University when available."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 997: KREA University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 105,
+   "name": "Srishti Manipal Institute of Art Design and Technology",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Constituent/off-campus branch of Manipal Academy of Higher Education, an institution deemed to be a university under Section 3 of the UGC Act, 1956",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "MAHE"
+   ],
+   "confidence": "high",
+   "source_url": "https://srishtimanipalinstitute.in/",
+   "evidence": "The official Srishti Manipal site states that the institute is part of MAHE's Bengaluru off-campus/branch campus and lists B.Voc, B.Des/BFA, PG Diploma, M.Des and M.A. programmes. MAHE is a deemed-to-be university, so the constituent institute maps to G5.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical MAHE/Srishti family mapping is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 83: Manipal Academy of Higher Education",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 107,
+   "name": "CEPT University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "CEPT University Act, 2005 (Gujarat); UGC Section 2(f) recognition",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Government of Gujarat"
+   ],
+   "confidence": "high",
+   "source_url": "https://cept.ac.in/about-cept-university",
+   "evidence": "CEPT's official About page says it was incorporated as a university by the Government of Gujarat in 2005 and recognized by UGC under Section 2(f) in 2007. Its official home page identifies it as a private university and lists undergraduate, postgraduate and doctoral programmes.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical CEPT family is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 219: CEPT University (Formerly Centre for Environmental Planning and Technology University)",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 111,
+   "name": "Lovely Professional University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Lovely Professional University Act, 2005 (Punjab); UGC-recognized private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Government of Punjab"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.lpu.in/",
+   "evidence": "LPU's official site identifies Lovely Professional University as a private university in Punjab and provides admissions across undergraduate, postgraduate and doctoral programmes.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical LPU family is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 448: Lovely Professional University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 112,
+   "name": "MAEER MIT Institute of Design",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Constituent institute of MIT Art, Design and Technology University, Pune",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "MIT Art, Design and Technology University"
+   ],
+   "confidence": "high",
+   "source_url": "https://mituniversity.ac.in/programs/programs-offered",
+   "evidence": "The official MIT ADT University programmes page lists MIT Institute of Design programmes including B.Des, M.Des and PG Diploma offerings. It is a constituent institute of the private MIT Art, Design and Technology University.",
+   "notes": [
+    "Family row is not present in the current families table; leave family_slug null until the canonical MIT ADT family is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 827: MIT Art Design and Technology University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 131,
+   "name": "Amity University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "Private university established under the Uttar Pradesh state private-university framework and listed by UGC",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu/about-university/recognitions-accreditations",
+   "evidence": "Amity's official recognition and accreditation material identifies Amity University Uttar Pradesh as a private university with degree admissions and UGC recognition.",
+   "notes": [
+    "G7 private university. No canonical Amity family slug is currently present in the families table."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 468: AMITY University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 148,
+   "name": "Symbiosis Institute of Business Management (SIBM)",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Constituent institute of Symbiosis International (Deemed University), offering postgraduate management admissions",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.sibm.edu/about-sibm-pune/",
+   "evidence": "SIBM Pune's official site identifies it as a constituent institute of Symbiosis International (Deemed University) and publishes its MBA admissions.",
+   "notes": [
+    "G6 is used for constituent colleges/departments; the parent Symbiosis university belongs to G5."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 112: Symbiosis International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 154,
+   "name": "Amity School of Fashion Technology",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Constituent school of Amity University offering fashion degree admissions",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu/asft/",
+   "evidence": "The official ASFT site identifies the school as part of Amity University and publishes B.Des/M.Des and related student programmes.",
+   "notes": [
+    "G6 constituent school; parent Amity University is G7."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 468: AMITY University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 166,
+   "name": "Symbiosis Institute of Media and Communication",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Constituent institute of Symbiosis International (Deemed University) under Section 3 of the UGC Act",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Symbiosis International (Deemed University)"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.symbiosis.ac.in/institutions/university",
+   "evidence": "Symbiosis's official institutions page identifies Symbiosis International as a deemed-to-be university, while SIMC's official site lists its media and communication degree admissions. The constituent institute therefore maps to G5.",
+   "notes": [
+    "Use the parent deemed-university relationship when parent_institute_id support is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 112: Symbiosis International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 175,
+   "name": "Symbiosis Law School",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Constituent law school of Symbiosis International (Deemed University) under Section 3 of the UGC Act",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "Bar Council of India"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.symlaw.ac.in/",
+   "evidence": "The official Symbiosis Law School site lists BA/BBA LLB, LLM and doctoral admissions, and Symbiosis International is a UGC deemed-to-be university. The constituent law school therefore maps to G5.",
+   "notes": [
+    "Use the parent deemed-university relationship when parent_institute_id support is added."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 112: Symbiosis International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 296,
+   "name": "Manipal College of Dental Sciences",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "constituent college of MAHE deemed-to-be university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "NDC",
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://mcods.manipal.edu",
+   "evidence": "The official MCODS site identifies it as a constituent dental college of Manipal Academy of Higher Education, a deemed-to-be university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 83: Manipal Academy of Higher Education",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 321,
+   "name": "BITS Pilani (Pharmacy)",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "programme of BITS Pilani deemed-to-be university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.bits-pilani.ac.in",
+   "evidence": "The official BITS site publishes pharmacy programmes under BITS Pilani, an institution deemed to be a university under the UGC Act.",
+   "notes": [
+    "Department/programme row; parent BITS Pilani linking should be handled by the department cleanup pass."
+   ],
+   "parent_institute_id": 3,
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 122: Birla Institute of Technology & Science",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 346,
+   "name": "Christian Medical College Ludhiana",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "minority unaided charitable medical college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "NMC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.cmcludhiana.in/medical-college/",
+   "evidence": "The official Medical College page identifies Christian Medical College Ludhiana as a medical college administered by a minority unaided charitable educational society.",
+   "notes": [
+    "Normal TLS verification failed with the managed proxy self-signed certificate chain; curl --insecure was used only for public GET requests to the official hostname."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Christian Medical College (Baba Farid University of Health Sciences, Faridkot), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 350,
+   "name": "Bharati Vidyapeeth (Optometry)",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "constituent optometry school of Bharati Vidyapeeth (Deemed to be University)",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://bvuniversity.edu.in/optometry/",
+   "evidence": "The official School of Optometry page states that it is a constituent part of Bharati Vidyapeeth (Deemed to be University) and offers optometry programmes.",
+   "notes": [
+    "Department/programme row; parent Bharati Vidyapeeth linking should be handled by the department cleanup pass."
+   ],
+   "parent_institute_id": 1098,
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 95: Bharati Vidyapeeth",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 376,
+   "name": "International Institute of Information Technology Bangalore",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.iiitb.ac.in/right-to-information",
+   "evidence": "IIIT-B's official RTI page identifies it as a deemed university under Section 3 of the University Grants Commission Act; its official profile confirms it offers academic programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 78: International Institute of Information Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 384,
+   "name": "Symbiosis School of Sports Sciences",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "constituent school of Symbiosis International (Deemed University)",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.symbiosis.ac.in/pdf/1151%20-%20Degree%20Prograamme%20of%20AY%202022-23.pdf",
+   "evidence": "The official Symbiosis programme document lists Symbiosis School of Sports Sciences and its MBA and B.Sc. programmes; the Symbiosis university is officially a deemed-to-be university.",
+   "notes": [
+    "Department/school record under Symbiosis International; parent-university linking can be handled by the department cleanup pass."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 112: Symbiosis International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 388,
+   "name": "K.J. Somaiya Institute of Management",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "constituent institute of Somaiya Vidyavihar University, a UGC-recognised private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://kjsim.somaiya.edu/en/governance-structure/",
+   "evidence": "The official institute governance page identifies K.J. Somaiya Institute of Management as a constituent unit of Somaiya Vidyavihar University; the university's official FAQ identifies it as a UGC-listed private university.",
+   "notes": [
+    "Institute-level row under the private-university parent; parent-institute linking can be handled by the department cleanup pass."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1033: Somaiya Vidyavihar University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 419,
+   "name": "Amity Institute of Psychology and Allied Sciences",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "constituent institute of Amity private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu",
+   "evidence": "The official Amity site presents the institute as a constituent academic unit of Amity University, a private university.",
+   "notes": [
+    "Constituent institute; parent linking can be added during cleanup."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 468: AMITY University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 421,
+   "name": "Christ University - Department of Psychology",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "department of a deemed-to-be university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://christuniversity.in",
+   "evidence": "Christ University's official site publishes psychology admissions; Christ is a deemed-to-be university.",
+   "notes": [
+    "Department row; parent linking can be added during cleanup."
+   ],
+   "parent_institute_id": 73,
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 76: Christ",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 426,
+   "name": "MIT Institute of Design",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": null,
+   "ownership": "private",
+   "statutory_basis": "constituent institute of private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.mitid.edu.in",
+   "evidence": "The official MIT Institute of Design site presents degree design education through the private MIT Art Design and Technology university system.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 827: MIT Art Design and Technology University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 450,
+   "name": "Bennett University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "state private university established under Uttar Pradesh law",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.bennett.edu.in",
+   "evidence": "The official Bennett University site presents degree admissions across engineering, media, law and management as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 855: Bennett University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 451,
+   "name": "SRM Institute of Science and Technology",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.srmist.edu.in",
+   "evidence": "The official SRMIST site presents degree admissions across engineering, medicine, law, science and management; SRM Institute of Science and Technology is a private deemed-to-be university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 147: S.R.M Institute of Science and Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 457,
+   "name": "Vel Tech Chennai",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.veltech.edu.in",
+   "evidence": "The official Vel Tech site presents degree admissions in engineering, technology and science; Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology is a private deemed-to-be university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 156: Vel Tech Rangarajan Dr. Sagunthala R & D Institute of Science and Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 459,
+   "name": "Presidency University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "private university established under Karnataka law and listed in the UGC university framework",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://presidencyuniversity.in",
+   "evidence": "The official Presidency University site presents the Bengaluru institution as a private university with undergraduate and postgraduate admissions; it is not a state or central university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 713: Presidency University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 464,
+   "name": "Chandigarh University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Chandigarh University Act, 2012 (Punjab)",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.cuchd.in",
+   "evidence": "The official Chandigarh University site presents it as a private university in Mohali with degree admissions across engineering, management, law, pharmacy and other domains.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 669: Chandigarh University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 467,
+   "name": "TERI School of Advanced Studies",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act, 1956",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.terisas.ac.in",
+   "evidence": "The official TERI SAS site presents the institution as TERI School of Advanced Studies, a deemed-to-be university offering postgraduate and doctoral admissions in energy, environment and sustainability.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 65: TERI School of Advanced studies",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 488,
+   "name": "Amity University Rajasthan, Jaipur",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "private university established under the Amity University Rajasthan Act, 2008",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu/jaipur/",
+   "evidence": "The official Amity Rajasthan campus profile identifies Amity University Rajasthan as a university established under the Amity University Rajasthan Act, 2008, with undergraduate, postgraduate and doctoral programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 449: Amity University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 491,
+   "name": "Arya College of Engg. & Information Technology, Jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "private AICTE-approved engineering college affiliated with Rajasthan Technical University",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.aryacollege.in/",
+   "evidence": "The official Arya College profile identifies the institution as an AICTE-approved technical institution affiliated with Rajasthan Technical University and offering engineering and management programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Arya College of Engineering & Information Technology (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 492,
+   "name": "ARYA COLLEGE OF PHARMACY, JAIPUR",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_pharmacy_college",
+   "ownership": "private",
+   "statutory_basis": "private PCI-approved pharmacy college affiliated with Rajasthan University of Health Sciences",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.aryapharmacyjpr.com/",
+   "evidence": "The official college profile identifies Arya College of Pharmacy as a PCI-approved pharmacy institution affiliated with Rajasthan University of Health Sciences and offering B.Pharm education.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Arya College of Pharmacy (Rajasthan University of Health Sciences, Jaipur), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 499,
+   "name": "Banasthali Vidyapith",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under UGC Act Section 3",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "http://www.banasthali.org/",
+   "evidence": "Banasthali's official site identifies Banasthali Vidyapith as a deemed-to-be university offering degree admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 121: Banasthai Vidyapith",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 501,
+   "name": "Bhartiya Skill Development University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://ruj-bsdu.in/",
+   "evidence": "The official BSDU site presents a private university established under Rajasthan law and offering skill-focused degree programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 904: Bhartiya Skill Development University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 502,
+   "name": "BHUPAL NOBLES' UNIVERSITY",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.bnuniversity.ac.in/home.aspx",
+   "evidence": "The official university site presents Bhupal Nobles' University as a private university in Rajasthan with degree admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 839: Bhupal Nobles University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 506,
+   "name": "Career point University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://cpur.in/",
+   "evidence": "The official CPU site presents Career Point University as a private university in Rajasthan with degree admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 646: Career Point University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 516,
+   "name": "Geetanjali Institute of Technical Studies",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "private technical and engineering college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.gits.ac.in/",
+   "evidence": "The official institute profile presents Geetanjali Institute of Technical Studies as a private technical institute offering B.Tech, M.Tech, MBA and MCA programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Geetanjali Institute of Technical Studies (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 517,
+   "name": "GEETANJALI UNIVERSITY",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university established under state law",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "NMC",
+    "NDC",
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.geetanjaliuniversity.com/",
+   "evidence": "The official university profile presents Geetanjali University as a private university in Rajasthan with admissions across medical, dental, nursing, pharmacy and allied-health programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 662: Geetanjali University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 529,
+   "name": "IIHMR University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://iihmr.edu.in/",
+   "evidence": "The official IIHMR site presents IIHMR University as a university in Jaipur offering postgraduate, doctoral, executive and online programmes; UGC recognition is the applicable university regulator.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 761: IIHMR University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 530,
+   "name": "IIS",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.iisuniv.ac.in/",
+   "evidence": "The official IIS site identifies IIS as a deemed-to-be university in Jaipur offering undergraduate, postgraduate and doctoral programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 124: IIS",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 534,
+   "name": "International School of Informatics & Management",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated higher-education institute",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "medium",
+   "source_url": "https://iisjaipur.org/iiim/index.php",
+   "evidence": "The official institute site presents International School of Informatics & Management as a private management and IT institute offering undergraduate, postgraduate and doctoral programmes through university affiliations.",
+   "notes": [
+    "Retain as a college/institute rather than a university; verify the current affiliating university and approvals before import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "International School of Informatics & Management (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 535,
+   "name": "J. K. Lakshmipat University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://jklu.edu.in/",
+   "evidence": "The official JKLU site presents J. K. Lakshmipat University as a private university in Jaipur offering engineering, design, management and related degree programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 625: JK Lakshmipat University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 536,
+   "name": "Jagannath University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.jagannathuniversity.org/",
+   "evidence": "The official Jagannath University site presents the Jaipur institution as a private university established under Rajasthan legislation with degree programmes across engineering, agriculture, management, law and health sciences.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 451: Jagannath University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 537,
+   "name": "Jaipur Engineering College & Research Center, jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "AICTE-approved private engineering college affiliated with Rajasthan Technical University",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://jecrcfoundation.com/",
+   "evidence": "The official JECRC Foundation site identifies Jaipur Engineering College and Research Centre as an engineering college; the supplied institutional description identifies AICTE approval and RTU affiliation, placing it among private affiliated engineering colleges.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Jaipur Engineering College and Research Centre (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 538,
+   "name": "JECRC University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://jecrcuniversity.edu.in/",
+   "evidence": "The official JECRC University site identifies the institution as JECRC University, established under the JECRC University Act, with degree admissions; it is therefore a Rajasthan state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 663: J.E.C.R.C University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 539,
+   "name": "Kanoria P G Mahila Mahavidyalaya, Jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated women's degree college affiliated with the University of Rajasthan",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://kanoriacollege.in/",
+   "evidence": "The official Kanoria College site presents a women’s degree college in Jaipur offering undergraduate and postgraduate programmes and affiliated with the University of Rajasthan; it is not a university itself.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Kanoria Mahila Mahavidyalaya (Rajasthan University, Jaipur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 541,
+   "name": "The LNM Institute of Information Technology, Jaipur",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "deemed-to-be university under Section 3 of the UGC Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://lnmiit.ac.in/",
+   "evidence": "The official LNMIIT site identifies the institute as a deemed-to-be university with undergraduate and postgraduate admissions; its joint origin with the Government of Rajasthan does not make it a state public university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 127: The LNM Institute of Information Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 542,
+   "name": "Lucky Institute of Professional Studies",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private trust-run affiliated higher-education institute",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://luckyinstitute.org/",
+   "evidence": "The official Lucky Institute site presents a trust-run institute offering degree and professional programmes through affiliation with Jai Narain Vyas University and Bikaner Technical University; it is a private affiliated college, not a university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Lucky Institute of Professional Studies (Jai Narain Vyas University, Jodhpur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 546,
+   "name": "Mahatma Gandhi University of Medical Sciences & Technology, Jaipur",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private medical university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "NMC",
+    "NDC",
+    "INC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.mgumst.org/",
+   "evidence": "The official MGUMST site identifies Mahatma Gandhi University of Medical Sciences and Technology as a private university in Jaipur offering medicine, dentistry, nursing and allied-health degree programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 626: Mahatma Gandhi University of Medical Sciences & Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 548,
+   "name": "Manipal University Jaipur",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.jaipur.manipal.edu/",
+   "evidence": "The official site presents Manipal University Jaipur as a private university in Rajasthan with degree admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 623: Manipal University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 550,
+   "name": "NIIT UNIVERSITY",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://niituniversity.in/",
+   "evidence": "The official NIIT University site presents it as a private university established under Rajasthan law.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 651: NIIT University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 551,
+   "name": "Onkarmal Somani College of Commerce, 1-Pulia, Chopasani Housing Board, Jodhpur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated degree college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "medium",
+   "source_url": "https://somanicollege.co.in/osc/",
+   "evidence": "The official college site presents Onkarmal Somani College as a private commerce degree college.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Onkarmal Somani College of Commerce (Jai Narain Vyas University, Jodhpur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 553,
+   "name": "Parishkar College of Global Excellence, Jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated degree college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "medium",
+   "source_url": "https://pcge.parishkar.org/",
+   "evidence": "The official Parishkar site presents a private higher-education college in Jaipur.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Parishkar College of Global Excellence (Rajasthan University, Jaipur), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 555,
+   "name": "Poornima Institute of Engineering & Technology, Jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "private engineering college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.poornimainstitute.edu.in/",
+   "evidence": "The official PIET site presents a private engineering college with technical admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Poornima Institute of Engineering & Technology (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 556,
+   "name": "Poornima University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://poornima.edu.in/",
+   "evidence": "The official university site presents Poornima University as a private university in Rajasthan.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 648: Poornima University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 561,
+   "name": "RNB Global University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.rnbglobal.edu.in/",
+   "evidence": "The official RNB site presents RNB Global University as a private university in Rajasthan.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 794: R.N.B. Global University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 565,
+   "name": "Sangam University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sangamuniversity.ac.in/",
+   "evidence": "The official Sangam site presents Sangam University as a private university in Rajasthan.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 649: Sangam University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 573,
+   "name": "Sophia Girls College",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "trust",
+   "statutory_basis": "minority/trust-run autonomous college affiliated with Maharshi Dayanand Saraswati University",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sophia.college/page",
+   "evidence": "The official college page identifies Sophia Girls College as an autonomous higher-education college managed by the Mission Sisters of Ajmer and affiliated with MDS University.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Sophia Girls College (Maharishi Dayanand Saraswati University, Ajmer), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 576,
+   "name": "St. Wilfred`s P. G. College",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated postgraduate degree college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://stwilfredscollege.com/",
+   "evidence": "The official college site presents St. Wilfred's P.G. College as a Jaipur college affiliated with the University of Rajasthan and offering undergraduate and postgraduate admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "St. Wilfred’s P.G. College (Rajasthan University, Jaipur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 577,
+   "name": "St. Xavier's College, Jaipur",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "trust",
+   "statutory_basis": "Jesuit Christian minority college affiliated with the University of Rajasthan",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sxcjpr.edu.in/",
+   "evidence": "The official college site identifies St. Xavier's College Jaipur as a Jesuit Christian minority college affiliated with the University of Rajasthan and offering degree programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "St. Xavier's College Jaipur (Rajasthan University, Jaipur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 579,
+   "name": "Swami Keshvanand Institute of Technology, Management & Gramothan",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "trust",
+   "statutory_basis": "private AICTE-approved affiliated engineering and management institute",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE",
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.skit.ac.in/",
+   "evidence": "The official SKIT site describes the Jaipur institution as an AICTE-approved engineering and management institute affiliated with Rajasthan Technical University; it is a private affiliated college rather than a university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Swami Keshvanand Institute of Technology (Rajasthan Technical University, Kota), status 2(f)",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 581,
+   "name": "THE ICFAI UNIVERSITY, JAIPUR",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act, 2011",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.iujaipur.edu.in/",
+   "evidence": "The official ICFAI Jaipur site identifies the institution as a private university established under The ICFAI University, Jaipur Act, 2011.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 619: ICFAI University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 583,
+   "name": "University of Engineering and Management",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://uem.edu.in/uem-jaipur/",
+   "evidence": "The official UEM Jaipur site identifies the Jaipur campus as a private university offering degree, diploma and doctoral programmes across engineering, management, science and related fields.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 645: University of Engineering & Management",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 585,
+   "name": "Vedanta PG Girls' College, Reengus, Sikar",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private affiliated women’s degree college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "NAAC"
+   ],
+   "confidence": "medium",
+   "source_url": "https://vpggc.ac.in/",
+   "evidence": "The official site presents Vedanta PG Girls’ College as a not-for-profit women’s college offering undergraduate and postgraduate Arts, Commerce and Science programmes; it is not a university.",
+   "notes": [
+    "Verify the current affiliating university and NAAC record before import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Vedanta P.G. Girl’s College (Rajasthan University, Jaipur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 589,
+   "name": "Bhagwant University-Ajmer",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act no. 18 of 2008",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE",
+    "PCI",
+    "NMC"
+   ],
+   "confidence": "high",
+   "source_url": "https://bhagwantuniversity.ac.in/",
+   "evidence": "The official Bhagwant University site identifies the Ajmer institution as a private university established under Rajasthan Act No. 18 of 2008 with undergraduate, postgraduate, diploma and doctoral programmes.",
+   "notes": [
+    "Verify programme-specific regulator approvals separately; university classification is established."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 450: Bhagwant University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 601,
+   "name": "Jayoti Vidyapeeth Women's University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.jvwu.ac.in/",
+   "evidence": "The official university site identifies Jayoti Vidyapeeth Women's University as a private women's university established under Rajasthan state legislation and offering degree admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 454: Jayoti Vidyapeet Women's University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 604,
+   "name": "VIVEKANANDA GLOBAL UNIVERSITY",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://vgu.ac.in",
+   "evidence": "The official VGU site identifies Vivekananda Global University as a private multidisciplinary university in Jaipur offering undergraduate, postgraduate and doctoral admissions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 647: Vivekananda Global University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 605,
+   "name": "Dr. K. N. Modi University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.dknmu.org/",
+   "evidence": "The official university site presents Dr. K.N. Modi University as a private university in Rajasthan.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 544: Dr K N Modi University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 612,
+   "name": "Sir Padmapat Singhania University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Rajasthan state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.spsu.ac.in/",
+   "evidence": "The official SPSU site presents Sir Padampat Singhania University as a private university in Rajasthan.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 459: Sir Padmapat Singhania University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 615,
+   "name": "Amity University, Gwalior",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.amity.edu/gwalior/",
+   "evidence": "The official Amity Gwalior site presents Amity University Madhya Pradesh as a private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 580: Amity University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 618,
+   "name": "Avantika University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.avantikauniversity.edu.in/",
+   "evidence": "The official Avantika site presents Avantika University as a private university in Madhya Pradesh.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 882: Avantika University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 661,
+   "name": "Jaypee University of Engineering & Technology",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Madhya Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.juet.ac.in/",
+   "evidence": "The official university site identifies JUET as a private university in Guna.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 440: Jaypee University of Engineering & Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 663,
+   "name": "LNCT University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Madhya Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://lnctu.ac.in/",
+   "evidence": "The official site identifies LNCT University as a private university in Bhopal.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 796: LNCT University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 665,
+   "name": "MANGALAYATAN UNIVERSITY, JABALPUR",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Madhya Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.mangalayatan.ac.in/",
+   "evidence": "The official site identifies Mangalayatan University as a private university.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1036: Mangalayatan University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 666,
+   "name": "Medi-Caps University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Madhya Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.medicaps.ac.in/",
+   "evidence": "The official site identifies Medi-Caps University as a private university in Indore.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 826: Medi-Caps University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 667,
+   "name": "Oriental University - Indore",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://oui.edu.in/",
+   "evidence": "The official Oriental University site identifies the institution as a multidisciplinary private university in Indore, Madhya Pradesh.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 616: Oriental University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 668,
+   "name": "Rabindranath Tagore University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://rntu.ac.in/",
+   "evidence": "The official RNTU site identifies Rabindranath Tagore University as a multidisciplinary private university at Mendua in Raisen district, Madhya Pradesh.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 614: Rabindranath Tagore University (formerly known as AISECT University)",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 669,
+   "name": "RENAISSANCE UNIVERSITY INDORE",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://renaissance.ac.in/",
+   "evidence": "The official Renaissance University site presents the Indore campus as a private multidisciplinary university offering undergraduate, postgraduate and doctoral programmes.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 950: Renaissance University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 670,
+   "name": "RKDF University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university established under state legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.rkdf.ac.in/",
+   "evidence": "The official RKDF site identifies RKDF University as a private university in Bhopal established by the Ayushmati Education and Social Society under a Madhya Pradesh Act.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 617: RKDF University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 671,
+   "name": "SARVEPALLI RADHAKRISHNAN UNIVERSITY",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Madhya Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.srku.edu.in/",
+   "evidence": "The official SRKU site identifies Sarvepalli Radhakrishnan University as a private university campus in Bhopal offering engineering, medicine, law, pharmacy, Ayurveda and allied programmes.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 768: Sarvepalli Radhakrishnan University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 672,
+   "name": "School of Agriculture Science, Technology & Research, Sardar Patel University, Balaghat (M. P.)",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Constituent school of a Madhya Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC",
+    "ICAR"
+   ],
+   "confidence": "medium",
+   "source_url": "https://spubgt.ac.in/",
+   "evidence": "The official Sardar Patel University Balaghat site presents this agriculture school as an academic unit of the university; the parent university is a private university in Madhya Pradesh. The row is retained at the parent institution's G7 level rather than being treated as a separate G6 college.",
+   "notes": [
+    "Constituent-school row; requires parent/UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 976: Sardar Patel University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 683,
+   "name": "Babu Banarasi Das University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Uttar Pradesh state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://bbdu.ac.in",
+   "evidence": "The official BBDU site identifies Babu Banarasi Das University as a university at BBD City, Lucknow; it is a state private university despite the stale state_university source label.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 590: Babu Banarasi Das University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 684,
+   "name": "Bareilly International University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Uttar Pradesh state private university established under UP Government Act No. 26 of 2016",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.biu.edu.in/",
+   "evidence": "The official university site identifies Bareilly International University as a university established under Uttar Pradesh Government Act No. 26 of 2016 and promoted by Rohilkhand Charitable Educational Trust; this is a private university category.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 877: Bareilly International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 691,
+   "name": "DEWAN INSTITUTE OF MANAGEMENT STUDIES, MEERUT",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "private college",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "medium",
+   "source_url": "https://dims.dewaninstitutes.com/",
+   "evidence": "The institute's official site presents Dewan Institute of Management Studies as a management and technology institute offering undergraduate and postgraduate programmes; it is not identified as a government institution.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Dewan Institute of Management Studies (Choudhary Charan Singh University, Meerut), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 702,
+   "name": "IFTM University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "University established under the IFTM University Act, 2010, as a state private university",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.iftmuniversity.ac.in/",
+   "evidence": "The official IFTM University site describes the Moradabad institution as a multidisciplinary university established under the IFTM University Act, 2010. It is a private university rather than a state-government university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 546: IFTM University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 705,
+   "name": "Maharishi University of Information Technology",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Uttar Pradesh state private university established under the Maharishi University of Information Technology Act",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://muit.in/",
+   "evidence": "The official MUIT site presents Maharishi University of Information Technology as a university with undergraduate, postgraduate, diploma and doctoral programmes in Uttar Pradesh. It is a private university, not a state-government university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 762: Maharishi University of Information Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 707,
+   "name": "Sanskriti University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Uttar Pradesh state private university established in 2016",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.sanskriti.edu.in/",
+   "evidence": "The official Sanskriti University site presents the Mathura institution as a private university offering undergraduate, postgraduate, diploma, certificate and doctoral programmes.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 856: Sanskriti University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 709,
+   "name": "Shobhit-University",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Private deemed-to-be university under Section 3 of the UGC Act, 1956",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.shobhituniversity.ac.in/",
+   "evidence": "The official site identifies Shobhit Institute of Engineering & Technology, popularly known as Shobhit University, as a deemed-to-be university at Meerut. Its private deemed status maps to the private deemed-university group.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 166: Shobhit Institute of Engineering & Technology",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 710,
+   "name": "SHOBHIT UNIVERSITY, GANGOH",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Uttar Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://sug.ac.in/",
+   "evidence": "The official site identifies Shobhit University Gangoh as a private university in Uttar Pradesh.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 702: Shobhit University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 711,
+   "name": "Shri Ramswaroop Memorial University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "Private university established under Uttar Pradesh legislation",
+   "admits_students": 1,
+   "is_family_record": 0,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://srmu.ac.in/",
+   "evidence": "The official site identifies Shri Ramswaroop Memorial University as a private university.",
+   "notes": [
+    "Requires UGC verification before database import."
+   ],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 670: Shri Ramswaroop Memorial University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1053,
+   "name": "Banarsidas Chandiwala Institute of Professional Studies",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1054,
+   "name": "Bhagwan Parshuram Institute of Technology",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1055,
+   "name": "Bharati Vidyapeeth's College of Engineering",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1056,
+   "name": "Bharati Vidyapeeth's Institute of Computer Applications & Management",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1059,
+   "name": "Delhi Teachers' Training College",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_bed_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1060,
+   "name": "Don Bosco Institute of Technology",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1063,
+   "name": "Jagannath International Management School",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1064,
+   "name": "Kamal Institute of Higher Education and Advance Technology",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCTE",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1066,
+   "name": "Lakshmi Bai Batra College of Nursing",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_nursing_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "INC"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1067,
+   "name": "Maharaja Agrasen Institute of Technology",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1086,
+   "name": "Trinity Institute of Professional Studies",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "self financing institute affiliated to Guru Gobind Singh Indraprastha University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+   "evidence": "The university's official list of self financing institutes for 2025-2026 names it.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "Affiliated to Guru Gobind Singh Indraprastha University, a UGC-listed state university",
+    "reference_id": "GGSIPU list of self financing institutes 2025-2026",
+    "source_url": "https://ipu.ac.in/Pubinfo2026/listinst1902261200.pdf",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1068,
+   "name": "Shri Shivaji Science College , Morshi Road , Amravati.",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Sant Gadge Baba Amravati University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Shri Shivaji Science College (Sant Gadge Baba Amravati University, Amravati), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1072,
+   "name": "Bharati Vidyapeeth College of Pharmacy",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_pharmacy_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Shivaji University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Bharati Vidyapeeth College of Pharmacy (Shivaji University, Kolhapur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1073,
+   "name": "R. C. Patel Institute of Pharmaceutical Education and Research",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_pharmacy_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Kavayitri Bahinabai Chaudhari North Maharashtra University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "The Shirpur Education Society’s R.C. Patel Institute of Pharmaceutical Education & Research (Kavayitri Bahinabai Chaudhari North Maharashtra University, Jalgaon), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1074,
+   "name": "Army Institute of Technology",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Savitribai Phule Pune University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Army Institute of Technology (AIT) (Savitribai Phule Pune University, Pune), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1076,
+   "name": "Chhatrapati Shahu Institute of Business Education and Research",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_degree_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Shivaji University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Chhatrapati Shahu Institute of Business Education and Research (Shivaji University, Kolhapur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1078,
+   "name": "Mumbai Education Trust`s College of Pharmacy",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_pharmacy_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Savitribai Phule Pune University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "PCI"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Mumbai Education Trust’s Institute of Pharmacy (Savitribai Phule Pune University, Pune), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1080,
+   "name": "Yeshwantrao Chavan College of Engineering",
+   "outcome": "classified",
+   "group_code": "G8",
+   "family_slug": "private_engineering_college",
+   "ownership": "private",
+   "statutory_basis": "non-government college affiliated to Rashtrasant Tukadoji Maharaj Nagpur University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/colleges",
+   "evidence": "The UGC table of 2(f) and 12(B) colleges lists it as non-government.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC colleges under section 2(f) & 12(B)",
+    "reference_id": "Yeshwantrao Chavan College of Engineering (Rashtrasant Tukadoji Maharaj Nagpur University, Nagpur), status 2(f) & 12B",
+    "source_url": "https://www.ugc.gov.in/colleges",
+    "checked_at": "2026-12-24"
+   }
+  },
+  {
+   "database_id": 1090,
+   "name": "JSPM University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1213: JSPM University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1091,
+   "name": "MIT Vishwaprayag University, Solapur",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1278: MIT Vishwaprayag University, Solapur",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1092,
+   "name": "Alard University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1320: Alard University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1093,
+   "name": "Nayanta University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1343: Nayanta University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1094,
+   "name": "G.H. Raisoni Skill Tech University, Nagpur",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 1373: G.H. Raisoni Skill Tech University, Nagpur",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1097,
+   "name": "Dr. Vishwanath Karad MIT World Peace University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 892: Dr. Vishwanath Karad MIT World Peace University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1099,
+   "name": "D Y Patil International University",
+   "outcome": "classified",
+   "group_code": "G7",
+   "family_slug": "private_university",
+   "ownership": "private",
+   "statutory_basis": "State private university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+   "evidence": "UGC lists it as a state private university.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of State Private Universities",
+    "reference_id": "UGC 952: D Y Patil International University",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=0wBmFB1Rb4JGVzq9UP/iOg==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1098,
+   "name": "Bharati Vidyapeeth",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "Institution deemed to be a university under Section 3 of the UGC Act, 1956",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+   "evidence": "UGC lists it as deemed to be a university; it is run by the Bharati Vidyapeeth trust.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 95: Bharati Vidyapeeth",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1075,
+   "name": "Bharati Vidyapeeth's Institute of Management and Entrepreneurship Development",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "constituent unit of Bharati Vidyapeeth (Deemed to be University)",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.bvuniversity.edu.in/imed/",
+   "evidence": "The deemed university's own site lists the institute among its constituent institutions.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 95: Bharati Vidyapeeth",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1082,
+   "name": "Mahatma Gandhi Mission Medical College, Vashi",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "private_deemed",
+   "ownership": "private",
+   "statutory_basis": "campus of MGM Institute of Health Sciences (Deemed to be University)",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "NMC"
+   ],
+   "confidence": "high",
+   "source_url": "https://mgmmcvashi.edu.in/",
+   "evidence": "The official site calls it the Vashi campus of MGM Institute of Health Sciences; NMC lists its management as private.",
+   "notes": [],
+   "ugc": {
+    "verified": true,
+    "list_name": "UGC list of institutions deemed to be universities",
+    "reference_id": "UGC 108: MGM Institute of Health Sciences",
+    "source_url": "https://www.ugc.gov.in/universitydetails/university?type=UCL6fMspL2LJS89kv++N3A==",
+    "checked_at": "2026-10-02"
+   }
+  },
+  {
+   "database_id": 1057,
+   "name": "Bhaskaracharya College of Applied Sciences",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "central_govt",
+   "statutory_basis": "constituent college of the University of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Delhi"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.du.ac.in/?page=colleges-at-du",
+   "evidence": "The University of Delhi's list of colleges names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1058,
+   "name": "Ch. Brahm Prakash Ayurved Charak Sansthan",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_ayush_college",
+   "ownership": "state_govt",
+   "statutory_basis": "autonomous institute under the Government of NCT of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCISM"
+   ],
+   "confidence": "high",
+   "source_url": "https://cbpacs.delhi.gov.in/",
+   "evidence": "The Delhi government site identifies it, and the affiliating university lists it among government institutes.",
+   "notes": []
+  },
+  {
+   "database_id": 1061,
+   "name": "Dyal Singh College",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "central_govt",
+   "statutory_basis": "constituent college of the University of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Delhi"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.du.ac.in/?page=colleges-at-du",
+   "evidence": "The University of Delhi's list of colleges names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1062,
+   "name": "Industrial Training Institute, Tilak Nagar",
+   "outcome": "classified",
+   "group_code": "G9",
+   "family_slug": "iti",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of NCT of Delhi industrial training institute",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCVT"
+   ],
+   "confidence": "high",
+   "source_url": "https://tte.delhi.gov.in/tte/govt-industrial-training-institutes-itis",
+   "evidence": "The Delhi government's list of government ITIs names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1065,
+   "name": "Keshav Mahavidyalaya",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "state_govt",
+   "statutory_basis": "constituent college of the University of Delhi, funded by the Government of NCT of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Delhi"
+   ],
+   "confidence": "high",
+   "source_url": "https://keshav.du.ac.in/",
+   "evidence": "The official site says it is a constituent college fully funded by the Government of NCT of Delhi.",
+   "notes": []
+  },
+  {
+   "database_id": 1081,
+   "name": "Government Medical College, Buldhana",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_medical_college",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Maharashtra medical college",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NMC"
+   ],
+   "confidence": "high",
+   "source_url": "https://nmc.org.in/whats-new/download/1024",
+   "evidence": "The NMC seat list for 2026-27 records its management as Government.",
+   "notes": []
+  },
+  {
+   "database_id": 1084,
+   "name": "Satyawati College",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "state_govt",
+   "statutory_basis": "constituent college of the University of Delhi run by the Government of NCT of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Delhi"
+   ],
+   "confidence": "high",
+   "source_url": "https://satyawati.du.ac.in/aboutcollege.php",
+   "evidence": "The official site says it is a constituent college run by the Government of Delhi.",
+   "notes": []
+  },
+  {
+   "database_id": 1085,
+   "name": "Shaheed Bhagat Singh College (Evening)",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "aided_autonomous_college",
+   "ownership": "central_govt",
+   "statutory_basis": "constituent college of the University of Delhi",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "University of Delhi"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.du.ac.in/?page=colleges-at-du",
+   "evidence": "The University of Delhi's list of colleges names it, and UGC records it as government.",
+   "notes": []
+  },
+  {
+   "database_id": 1087,
+   "name": "Defence Institute of Advanced Technology",
+   "outcome": "classified",
+   "group_code": "G5",
+   "family_slug": "government_deemed",
+   "ownership": "central_govt",
+   "statutory_basis": "deemed to be university under the Ministry of Defence",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://diat.ac.in/about-us/",
+   "evidence": "The official site places it under the Department of Defence Research & Development; UGC lists it as deemed to be a university.",
+   "notes": []
+  },
+  {
+   "database_id": 1089,
+   "name": "COEP Technological University",
+   "outcome": "classified",
+   "group_code": "G4",
+   "family_slug": "state_technical_university",
+   "ownership": "state_govt",
+   "statutory_basis": "unitary public university of the Government of Maharashtra",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC",
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=LZ1FUMk6U2JWGNLvhWfVSA==",
+   "evidence": "UGC lists it as a state university; the official site calls it a unitary public university of the state government.",
+   "notes": []
+  },
+  {
+   "database_id": 1096,
+   "name": "Sant Gadge Baba Amravati University",
+   "outcome": "classified",
+   "group_code": "G4",
+   "family_slug": "state_university",
+   "ownership": "state_govt",
+   "statutory_basis": "Maharashtra state university",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=LZ1FUMk6U2JWGNLvhWfVSA==",
+   "evidence": "UGC lists it as a state university.",
+   "notes": []
+  },
+  {
+   "database_id": 1101,
+   "name": "Government College of Commerce and Business Administration",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_degree_college",
+   "ownership": "state_govt",
+   "statutory_basis": "government college of the Chandigarh Administration",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://chdeducation.gov.in/page/viewpage/72",
+   "evidence": "The Chandigarh education department's list of government colleges names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1102,
+   "name": "Government Home Science College",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_degree_college",
+   "ownership": "state_govt",
+   "statutory_basis": "government college of the Chandigarh Administration",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://chdeducation.gov.in/page/viewpage/72",
+   "evidence": "The Chandigarh education department's list of government colleges names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1104,
+   "name": "Government Polytechnic, Daman",
+   "outcome": "classified",
+   "group_code": "G9",
+   "family_slug": "polytechnic",
+   "ownership": "state_govt",
+   "statutory_basis": "polytechnic of the Union Territory Administration",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://ddd.gov.in/list-of-colleges-institute/",
+   "evidence": "The Union Territory's official list of colleges names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1105,
+   "name": "Government Polytechnic, Diu",
+   "outcome": "classified",
+   "group_code": "G9",
+   "family_slug": "polytechnic",
+   "ownership": "govt_aided",
+   "statutory_basis": "government grant-in-aid polytechnic of the Union Territory",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "AICTE"
+   ],
+   "confidence": "high",
+   "source_url": "https://diu.gov.in/public-utility/government-polytechnic-diu/",
+   "evidence": "The Diu district administration lists it; its own site gives its grant-in-aid status.",
+   "notes": []
+  },
+  {
+   "database_id": 1106,
+   "name": "Institute of Hotel Management",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "state_ihm",
+   "ownership": "state_govt",
+   "statutory_basis": "sponsored by the Ministry of Tourism and the Union Territory Administration",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCHMCT"
+   ],
+   "confidence": "high",
+   "source_url": "https://nchm.gov.in/state-government-affiliated-institutes-of-hotel-management",
+   "evidence": "NCHMCT lists it among state government institutes of hotel management.",
+   "notes": []
+  },
+  {
+   "database_id": 1107,
+   "name": "T D Medical College, Alleppey (Allappuzha)",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_medical_college",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Kerala medical college",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NMC"
+   ],
+   "confidence": "high",
+   "source_url": "https://nmc.org.in/whats-new/download/1024",
+   "evidence": "The NMC seat list for 2026-27 records its management as Government.",
+   "notes": []
+  },
+  {
+   "database_id": 1109,
+   "name": "Government Dental College",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_dental_college",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Kerala dental college",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NDC"
+   ],
+   "confidence": "high",
+   "source_url": "https://dme.kerala.gov.in/seat-matrix/",
+   "evidence": "The state medical education directorate's seat matrix lists its government seats.",
+   "notes": []
+  },
+  {
+   "database_id": 1110,
+   "name": "Government Degree College Kargil",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_degree_college",
+   "ownership": "state_govt",
+   "statutory_basis": "government degree college of the Union Territory of Ladakh",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://highereducation.ladakh.gov.in/list-of-institutes",
+   "evidence": "The Ladakh higher education department's list of institutes names it.",
+   "notes": []
+  },
+  {
+   "database_id": 1112,
+   "name": "Mahatma Gandhi Government Arts College",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_degree_college",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Puducherry college affiliated to Pondicherry University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://dhte.py.gov.in/mahatma-gandhi-government-arts-college-mahe",
+   "evidence": "The Puducherry higher education directorate lists it; UGC records it as government.",
+   "notes": []
+  },
+  {
+   "database_id": 1113,
+   "name": "Pondicherry Institute of Hotel Management",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "state_ihm",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Puducherry institute",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "NCHMCT"
+   ],
+   "confidence": "high",
+   "source_url": "https://nchm.gov.in/state-government-affiliated-institutes-of-hotel-management",
+   "evidence": "NCHMCT lists it among state government institutes of hotel management.",
+   "notes": []
+  },
+  {
+   "database_id": 1114,
+   "name": "Kanchi Mamunivar Govt. Institute for Postgraduate Studies and Research",
+   "outcome": "classified",
+   "group_code": "G6",
+   "family_slug": "govt_degree_college",
+   "ownership": "state_govt",
+   "statutory_basis": "Government of Puducherry institute affiliated to Pondicherry University",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://dhte.py.gov.in/kanchi-mamunivar-center-post-graduate-studies-puducherry",
+   "evidence": "The Puducherry higher education directorate lists it; UGC records it as government.",
+   "notes": []
+  },
+  {
+   "database_id": 1116,
+   "name": "Uttarakhand State Sports University",
+   "outcome": "classified",
+   "group_code": "G4",
+   "family_slug": "state_sports_university",
+   "ownership": "state_govt",
+   "statutory_basis": "Uttarakhand State Sports University Act, 2025",
+   "admits_students": true,
+   "is_family_record": false,
+   "regulators": [
+    "UGC"
+   ],
+   "confidence": "high",
+   "source_url": "https://www.ugc.gov.in/universitydetails/university?type=LZ1FUMk6U2JWGNLvhWfVSA==",
+   "evidence": "UGC lists it as a state university, established by a state Act.",
+   "notes": []
+  }
+ ]
+}
