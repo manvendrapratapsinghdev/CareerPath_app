@@ -248,7 +248,7 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
 institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
-707 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
+744 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
 place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 600.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
@@ -543,6 +543,8 @@ refreshing it changes the ladders, so it was left alone.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
+`tooling/hide_training_centres.py` then hid 37 coaching/training centres (`G10b`, `listed = 0`, ownership NULL) by the owner's decision; ITC
+Sangeet Research Academy, KM Music Conservatory, BSE Institute and INIFD stay visible. The AI Guide can still name the hidden ones.
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
 The app **replaces its on-device copy from the asset on every start** (temporary file, then rename; if that fails it opens the previous copy, and with none
 `openDataOrAskToRetry` in `main.dart` shows a retry screen) → shipping a new `.db` asset is the only way to change data;
