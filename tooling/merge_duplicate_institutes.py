@@ -162,7 +162,7 @@ def _merge_reimported(connection: sqlite3.Connection, merge: Merge) -> str:
     website, district = connection.execute(
         "SELECT website, district FROM institutes WHERE id = ?", (merge.drop_id,)).fetchone()
     merge_into(connection, merge.keep_id, merge.drop_id)
-    connection.execute("UPDATE institutes SET website = ?, district = COALESCE(district, ?) WHERE id = ?",
+    connection.execute("UPDATE institutes SET website = COALESCE(?, website), district = COALESCE(district, ?) WHERE id = ?",
                        (website, district, merge.keep_id))
     return f"{merge.drop_name} ({merge.drop_id}) -> {merge.keep_name} ({merge.keep_id})"
 

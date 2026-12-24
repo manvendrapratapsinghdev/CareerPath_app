@@ -29,15 +29,19 @@ const _seed = [
       "(4, 'officer', 1, 1, 'Army Officer', NULL)",
   "INSERT INTO states VALUES ('IN-MH', 27, 'IN', 'Maharashtra', 'state', 'west'), "
       "('IN-KA', 29, 'IN', 'Karnataka', 'state', 'south'), "
-      "('IN-KL', 32, 'IN', 'Kerala', 'state', 'south')",
+      "('IN-KL', 32, 'IN', 'Kerala', 'state', 'south'), "
+      "('IN-GA', 30, 'IN', 'Goa', 'state', 'west')",
   "INSERT INTO institutes (id, name, city, state) VALUES "
       "(1, 'Alpha University', 'Pune', 'Maharashtra'), "
       "(2, 'Beta College', 'Mysuru', 'Karnataka'), "
       "(3, 'Aaa Academy', 'Mysuru', 'Karnataka'), "
+      "(5, 'Beta College Goa Campus', 'Panaji', 'Goa'), "
       "(9, 'NITs', NULL, NULL)",
   "INSERT INTO institution_groups VALUES ('G1', 'State', NULL, 1)",
   'INSERT INTO institute_classification (institute_id, group_code, '
       "is_family_record, confidence) VALUES (9, 'G1', 1, 'high')",
+  'INSERT INTO institute_classification (institute_id, group_code, '
+      "parent_institute_id, confidence) VALUES (5, 'G1', 2, 'high')",
   'INSERT INTO node_institutes VALUES (1, 1), (1, 2), (2, 1), (2, 2), (2, 3), '
       '(3, 9), (4, 3)',
   'INSERT INTO institute_courses (id, institute_id, name, level) VALUES '
@@ -209,6 +213,16 @@ void main() {
       prefs.getString(instituteLocationPreferenceKey),
       contains('Karnataka'),
     );
+  });
+
+  testWidgets('a department in the chosen state brings in its institute', (
+    tester,
+  ) async {
+    await saveState('IN-GA', 'Goa');
+    await openCareer(tester, 'mca');
+    await openList(tester);
+    expect(find.text('Beta College'), findsOneWidget);
+    expect(find.text('Alpha University'), findsNothing);
   });
 
   testWidgets('a state with none says so and offers all India', (tester) async {

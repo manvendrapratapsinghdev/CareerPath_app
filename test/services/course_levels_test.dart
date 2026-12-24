@@ -26,6 +26,7 @@ void main() {
       }, reason: level);
     }
     expect(CourseLevels.ofCourse('certificate'), {CourseLevels.certificate});
+    expect(CourseLevels.ofCourse('Teachers Training Programmes'), isEmpty);
     expect(CourseLevels.ofCourse('skill-development'), {
       CourseLevels.certificate,
     });

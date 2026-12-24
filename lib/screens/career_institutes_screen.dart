@@ -132,9 +132,11 @@ class _CareerInstitutesScreenState extends State<CareerInstitutesScreen> {
         return false;
       }
       if (!_location.isAllIndia) {
-        final record = widget.catalog.recordById(listing.instituteId);
-        if (record == null ||
-            !widget.locations!.matchesFilter(_location, record)) {
+        // A department counts as its parent, so its own place counts too.
+        final records = widget.catalog.recordsOf(listing.instituteId);
+        if (!records.any(
+          (record) => widget.locations!.matchesFilter(_location, record),
+        )) {
           return false;
         }
       }
@@ -162,7 +164,11 @@ class _CareerInstitutesScreenState extends State<CareerInstitutesScreen> {
           );
         }
         if (snapshot.hasError) {
-          return ErrorState(onRetry: () => setState(() => _items = _load()));
+          return ErrorState(
+            onRetry: () => setState(() {
+              _items = _load();
+            }),
+          );
         }
         return _buildList(context, snapshot.data!);
       },

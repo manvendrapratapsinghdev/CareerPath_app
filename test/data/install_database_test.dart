@@ -31,6 +31,15 @@ void main() {
     expect(await File(path).readAsBytes(), [1, 2, 3]);
   });
 
+  test('a failed swap leaves no partial copy filling the phone', () async {
+    await Directory(p.join(path, 'in_the_way')).create(recursive: true);
+    await expectLater(
+      installDatabase(path, [4]),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(await File('$path.new').exists(), isFalse);
+  });
+
   test('a failed write with no previous copy is reported', () async {
     await blockWrites();
     await expectLater(

@@ -94,7 +94,9 @@ class CourseLevels {
         )
         .split(_separators);
     final levels = {for (final word in words) ?_levelWords[word]};
-    return levels.isEmpty && words.any(_certificateWords.contains)
+    // "Teachers Training" is the B.Ed. family, not a certificate.
+    final teaching = words.contains('teacher') || words.contains('teachers');
+    return levels.isEmpty && !teaching && words.any(_certificateWords.contains)
         ? const {certificate}
         : levels;
   }

@@ -815,11 +815,15 @@ class InstituteCatalogService {
     return classification.parentInstituteId ?? id;
   }
 
+  /// The record of [instituteId] and those of its departments.
+  List<InstituteRecord> recordsOf(int instituteId) => [
+    ?_recordsById[instituteId],
+    ...?_departmentsByParent[instituteId],
+  ];
+
   /// Courses of [instituteId] and of its departments.
   List<InstituteCourse> coursesOf(int instituteId) => [
-    ...?_recordsById[instituteId]?.courses,
-    for (final department in _departmentsByParent[instituteId] ?? const [])
-      ...department.courses,
+    for (final record in recordsOf(instituteId)) ...record.courses,
   ];
 
   /// Cards for a career's [institutes], each with its courses for that career

@@ -101,6 +101,16 @@ void main() {
     expect(find.text('Course 286'), findsOneWidget);
   });
 
+  testWidgets('an institute that cannot be loaded can be tried again', (
+    tester,
+  ) async {
+    await open(tester, 999);
+    await tester.tap(find.text('Try Again'));
+    await pumpLoaded(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Try Again'), findsOneWidget);
+  });
+
   testWidgets('without a career there is no "For" section', (tester) async {
     await open(tester, 1);
     expect(find.textContaining('For '), findsNothing);

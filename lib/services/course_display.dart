@@ -72,7 +72,8 @@ class CourseDisplay {
     (
       RegExp(
         'certificate|skill|vocational|short|value added|add on|'
-        'executive education|training|bridge|career oriented|minor|'
+        // "Teachers Training" is the B.Ed. family: the name decides.
+        r'executive education|(?<!\bteachers? )training|bridge|career oriented|minor|'
         'non degree|preparatory',
       ),
       CourseLevelGroup.certificate,

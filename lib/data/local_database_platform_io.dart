@@ -24,11 +24,17 @@ Future<Database> openBundledDatabase({
 /// Throws only when there is no previous copy.
 @visibleForTesting
 Future<void> installDatabase(String path, List<int> bytes) async {
+  final next = File('$path.new');
   try {
-    final next = File('$path.new');
     await next.writeAsBytes(bytes, flush: true);
     await next.rename(path);
   } on FileSystemException catch (error) {
+    // A partial copy would keep a full phone full.
+    try {
+      await next.delete();
+    } on FileSystemException {
+      // Never created.
+    }
     if (!await File(path).exists()) rethrow;
     debugPrint('Keeping the previous database: $error');
   }

@@ -67,6 +67,16 @@ void main() {
     expect(of('M.Tech in VLSI'), CourseLevelGroup.pg);
     expect(of('Ph.D. in Physics'), CourseLevelGroup.doctoral);
     expect(of('Fine Arts programmes'), CourseLevelGroup.other);
+
+    const teaching = 'Teachers Training Programmes';
+    expect(
+      CourseDisplay.levelGroup(_course('M.Ed. Education', level: teaching)),
+      CourseLevelGroup.pg,
+    );
+    expect(
+      CourseDisplay.levelGroup(_course('B.Ed.', level: teaching)),
+      CourseLevelGroup.ug,
+    );
   });
 
   test('names each study mode and drops placeholders', () {

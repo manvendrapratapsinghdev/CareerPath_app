@@ -88,7 +88,11 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                 child: SkeletonList(itemCount: 4),
               )
             : listing == null
-            ? ErrorState(onRetry: () => setState(() => _listing = _load()))
+            ? ErrorState(
+                onRetry: () => setState(() {
+                  _listing = _load();
+                }),
+              )
             : _buildPage(context, listing),
       );
     },
