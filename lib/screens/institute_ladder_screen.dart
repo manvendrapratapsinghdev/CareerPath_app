@@ -488,7 +488,7 @@ class _LadderFilterPageState extends State<_LadderFilterPage> {
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) =>
-            _StateFilterPage(locations: widget.locations, initial: _location),
+            StateFilterPage(locations: widget.locations, initial: _location),
       ),
     );
     if (next != null && mounted) setState(() => _location = next);
@@ -602,17 +602,23 @@ class _LadderFilterPageState extends State<_LadderFilterPage> {
   }
 }
 
-class _StateFilterPage extends StatefulWidget {
+/// Lets the student pick a state or all India. Returns the choice; the caller
+/// saves it.
+class StateFilterPage extends StatefulWidget {
   final LocationService locations;
   final InstituteLocationFilter initial;
 
-  const _StateFilterPage({required this.locations, required this.initial});
+  const StateFilterPage({
+    super.key,
+    required this.locations,
+    required this.initial,
+  });
 
   @override
-  State<_StateFilterPage> createState() => _StateFilterPageState();
+  State<StateFilterPage> createState() => _StateFilterPageState();
 }
 
-class _StateFilterPageState extends State<_StateFilterPage> {
+class _StateFilterPageState extends State<StateFilterPage> {
   late String? _stateCode;
   late Future<void> _load;
 

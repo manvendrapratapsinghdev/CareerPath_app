@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} പുസ്തകങ്ങൾ",
   "sub_topInstitutes": "മികച്ച സ്ഥാപനങ്ങൾ",
   "sub_noInstitutesAvailable": "സ്ഥാപനങ്ങൾ ലഭ്യമല്ല",
-  "sub_institutesCount": "{count} സ്ഥാപനങ്ങൾ",
+  "sub_institutesCount": "{count, plural, one{{count} സ്ഥാപനം} other{{count} സ്ഥാപനങ്ങൾ}}",
   "sub_jobSectors": "ജോലി മേഖലകൾ",
   "sub_noSectorsAvailable": "മേഖലകൾ ലഭ്യമല്ല",
   "sub_sectorsCount": "{count} മേഖലകൾ",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "പ്രോഗ്രാമുകളുടെ കൂട്ടം",
   "course_checkOfficial": "യോഗ്യത, ഫീസ്, തീയതികൾ എന്നിവ ഔദ്യോഗിക പേജിൽ പരിശോധിക്കുക.",
   "common_linkFailed": "ഈ ലിങ്ക് തുറക്കാനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക.",
-  "institute_coursesForCareer": "{count, plural, one{ഈ കരിയറിന് {count} കോഴ്സ്} other{ഈ കരിയറിന് {count} കോഴ്സുകൾ}}"
+  "institute_coursesForCareer": "{count, plural, one{ഈ കരിയറിന് {count} കോഴ്സ്} other{ഈ കരിയറിന് {count} കോഴ്സുകൾ}}",
+  "sub_institutesAndCourses": "സ്ഥാപനങ്ങളും കോഴ്സുകളും",
+  "institute_searchHint": "സ്ഥാപനമോ കോഴ്സോ തിരയുക",
+  "institute_stateChip": "സംസ്ഥാനം: {state}",
+  "institute_studyLevel": "പഠന തലം",
+  "institute_shownOfTotal": "{total} സ്ഥാപനങ്ങളിൽ {shown}",
+  "institute_withCourses": "കോഴ്സ് വിവരങ്ങളുള്ളവ ({count})",
+  "institute_withoutCourses": "ഈ കരിയറിന് ഇതുവരെ കോഴ്സ് ചേർത്തിട്ടില്ല ({count})",
+  "institute_noneInState": "{state}: സ്ഥാപനങ്ങളൊന്നും പട്ടികയിലില്ല",
+  "institute_noneInStateHint": "ഈ കരിയറിന് മറ്റ് സംസ്ഥാനങ്ങളിൽ {count} സ്ഥാപനങ്ങൾ പട്ടികയിലുണ്ട്.",
+  "institute_showAllIndia": "ഇന്ത്യയിലുടനീളമുള്ളവ കാണിക്കുക",
+  "institute_clearFilters": "ഫിൽട്ടറുകൾ മായ്ക്കുക"
 }

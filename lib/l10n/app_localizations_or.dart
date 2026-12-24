@@ -1126,4 +1126,49 @@ class AppLocalizationsOr extends AppLocalizations {
   String institute_coursesForCareer(int count) {
     return 'ଏହି କ୍ୟାରିୟର ପାଇଁ $countଟି ପାଠ୍ୟକ୍ରମ';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'ସଂସ୍ଥାନ ଓ ପାଠ୍ୟକ୍ରମ';
+
+  @override
+  String get institute_searchHint => 'ସଂସ୍ଥାନ କିମ୍ବା ପାଠ୍ୟକ୍ରମ ଖୋଜନ୍ତୁ';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'ରାଜ୍ୟ: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'ଶିକ୍ଷା ସ୍ତର';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$totalଟି ମଧ୍ୟରୁ $shownଟି ସଂସ୍ଥାନ';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'ପାଠ୍ୟକ୍ରମ ସୂଚନା ସହ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ଏହି କ୍ୟାରିୟର ପାଇଁ ଏପର୍ଯ୍ୟନ୍ତ ପାଠ୍ୟକ୍ରମ ତାଲିକାରେ ନାହିଁ ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$stateରେ କୌଣସି ସଂସ୍ଥାନ ତାଲିକାରେ ନାହିଁ';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ଏହି କ୍ୟାରିୟର ପାଇଁ ଅନ୍ୟ ରାଜ୍ୟରେ $countଟି ସଂସ୍ଥାନ ତାଲିକାରେ ଅଛି।';
+  }
+
+  @override
+  String get institute_showAllIndia => 'ସମଗ୍ର ଭାରତର ଦେଖାନ୍ତୁ';
+
+  @override
+  String get institute_clearFilters => 'ଫିଲ୍ଟର ସଫା କରନ୍ତୁ';
 }

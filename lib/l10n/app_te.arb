@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} పుస్తకాలు",
   "sub_topInstitutes": "టాప్ సంస్థలు",
   "sub_noInstitutesAvailable": "సంస్థలు అందుబాటులో లేవు",
-  "sub_institutesCount": "{count} సంస్థలు",
+  "sub_institutesCount": "{count, plural, one{{count} సంస్థ} other{{count} సంస్థలు}}",
   "sub_jobSectors": "ఉద్యోగ రంగాలు",
   "sub_noSectorsAvailable": "రంగాలు అందుబాటులో లేవు",
   "sub_sectorsCount": "{count} రంగాలు",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "ప్రోగ్రామ్‌ల సమూహం",
   "course_checkOfficial": "అర్హత, ఫీజులు, తేదీలను అధికారిక పేజీలో తనిఖీ చేయండి.",
   "common_linkFailed": "ఈ లింక్ తెరవలేకపోయాం. మీ కనెక్షన్ తనిఖీ చేయండి.",
-  "institute_coursesForCareer": "{count, plural, one{ఈ కెరీర్‌కు {count} కోర్సు} other{ఈ కెరీర్‌కు {count} కోర్సులు}}"
+  "institute_coursesForCareer": "{count, plural, one{ఈ కెరీర్‌కు {count} కోర్సు} other{ఈ కెరీర్‌కు {count} కోర్సులు}}",
+  "sub_institutesAndCourses": "సంస్థలు మరియు కోర్సులు",
+  "institute_searchHint": "సంస్థ లేదా కోర్సు వెతకండి",
+  "institute_stateChip": "రాష్ట్రం: {state}",
+  "institute_studyLevel": "చదువు స్థాయి",
+  "institute_shownOfTotal": "{total} సంస్థల్లో {shown}",
+  "institute_withCourses": "కోర్సు వివరాలతో ({count})",
+  "institute_withoutCourses": "ఈ కెరీర్‌కు ఇంకా కోర్సు జాబితాలో లేదు ({count})",
+  "institute_noneInState": "{state}లో జాబితాలో సంస్థలు లేవు",
+  "institute_noneInStateHint": "ఈ కెరీర్‌కు ఇతర రాష్ట్రాల్లో {count} సంస్థలు జాబితాలో ఉన్నాయి.",
+  "institute_showAllIndia": "భారతదేశమంతటా చూపించు",
+  "institute_clearFilters": "ఫిల్టర్‌లు తొలగించు"
 }

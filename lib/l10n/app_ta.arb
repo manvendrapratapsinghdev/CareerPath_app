@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} புத்தகங்கள்",
   "sub_topInstitutes": "சிறந்த நிறுவனங்கள்",
   "sub_noInstitutesAvailable": "நிறுவனங்கள் எதுவும் இல்லை",
-  "sub_institutesCount": "{count} நிறுவனங்கள்",
+  "sub_institutesCount": "{count, plural, one{{count} நிறுவனம்} other{{count} நிறுவனங்கள்}}",
   "sub_jobSectors": "வேலை துறைகள்",
   "sub_noSectorsAvailable": "துறைகள் எதுவும் இல்லை",
   "sub_sectorsCount": "{count} துறைகள்",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "பாடத்திட்டங்களின் தொகுப்பு",
   "course_checkOfficial": "தகுதி, கட்டணம், தேதிகளை அதிகாரப்பூர்வ பக்கத்தில் சரிபார்க்கவும்.",
   "common_linkFailed": "இந்த இணைப்பைத் திறக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.",
-  "institute_coursesForCareer": "{count, plural, one{இந்தத் தொழிலுக்கு {count} படிப்பு} other{இந்தத் தொழிலுக்கு {count} படிப்புகள்}}"
+  "institute_coursesForCareer": "{count, plural, one{இந்தத் தொழிலுக்கு {count} படிப்பு} other{இந்தத் தொழிலுக்கு {count} படிப்புகள்}}",
+  "sub_institutesAndCourses": "நிறுவனங்களும் படிப்புகளும்",
+  "institute_searchHint": "நிறுவனம் அல்லது படிப்பைத் தேடுங்கள்",
+  "institute_stateChip": "மாநிலம்: {state}",
+  "institute_studyLevel": "கல்வி நிலை",
+  "institute_shownOfTotal": "{total} நிறுவனங்களில் {shown}",
+  "institute_withCourses": "படிப்பு விவரங்களுடன் ({count})",
+  "institute_withoutCourses": "இந்தத் தொழிலுக்கு இன்னும் படிப்பு பட்டியலிடப்படவில்லை ({count})",
+  "institute_noneInState": "{state}: நிறுவனங்கள் எதுவும் பட்டியலில் இல்லை",
+  "institute_noneInStateHint": "இந்தத் தொழிலுக்கு பிற மாநிலங்களில் {count} நிறுவனங்கள் பட்டியலில் உள்ளன.",
+  "institute_showAllIndia": "இந்தியா முழுவதும் காட்டு",
+  "institute_clearFilters": "வடிப்பான்களை அழிக்கவும்"
 }

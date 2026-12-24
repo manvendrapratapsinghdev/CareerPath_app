@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} ਕਿਤਾਬਾਂ",
   "sub_topInstitutes": "ਚੋਟੀ ਦੀਆਂ ਸੰਸਥਾਵਾਂ",
   "sub_noInstitutesAvailable": "ਕੋਈ ਸੰਸਥਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ",
-  "sub_institutesCount": "{count} ਸੰਸਥਾਵਾਂ",
+  "sub_institutesCount": "{count, plural, one{{count} ਸੰਸਥਾ} other{{count} ਸੰਸਥਾਵਾਂ}}",
   "sub_jobSectors": "ਨੌਕਰੀ ਖੇਤਰ",
   "sub_noSectorsAvailable": "ਕੋਈ ਖੇਤਰ ਉਪਲਬਧ ਨਹੀਂ",
   "sub_sectorsCount": "{count} ਖੇਤਰ",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "ਪ੍ਰੋਗਰਾਮਾਂ ਦਾ ਸਮੂਹ",
   "course_checkOfficial": "ਯੋਗਤਾ, ਫੀਸ ਅਤੇ ਤਾਰੀਖਾਂ ਅਧਿਕਾਰਤ ਪੰਨੇ ਤੇ ਜਾਂਚੋ।",
   "common_linkFailed": "ਇਹ ਲਿੰਕ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ।",
-  "institute_coursesForCareer": "ਇਸ ਕਰੀਅਰ ਲਈ {count} ਕੋਰਸ"
+  "institute_coursesForCareer": "ਇਸ ਕਰੀਅਰ ਲਈ {count} ਕੋਰਸ",
+  "sub_institutesAndCourses": "ਸੰਸਥਾਵਾਂ ਅਤੇ ਕੋਰਸ",
+  "institute_searchHint": "ਸੰਸਥਾ ਜਾਂ ਕੋਰਸ ਖੋਜੋ",
+  "institute_stateChip": "ਰਾਜ: {state}",
+  "institute_studyLevel": "ਪੜ੍ਹਾਈ ਦਾ ਪੱਧਰ",
+  "institute_shownOfTotal": "{total} ਵਿੱਚੋਂ {shown} ਸੰਸਥਾਵਾਂ",
+  "institute_withCourses": "ਕੋਰਸ ਦੀ ਜਾਣਕਾਰੀ ਨਾਲ ({count})",
+  "institute_withoutCourses": "ਇਸ ਕਰੀਅਰ ਲਈ ਅਜੇ ਕੋਈ ਕੋਰਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ({count})",
+  "institute_noneInState": "{state} ਵਿੱਚ ਕੋਈ ਸੰਸਥਾ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ",
+  "institute_noneInStateHint": "ਇਸ ਕਰੀਅਰ ਲਈ ਹੋਰ ਰਾਜਾਂ ਵਿੱਚ {count} ਸੰਸਥਾਵਾਂ ਸੂਚੀ ਵਿੱਚ ਹਨ।",
+  "institute_showAllIndia": "ਪੂਰੇ ਭਾਰਤ ਦੇ ਦਿਖਾਓ",
+  "institute_clearFilters": "ਫਿਲਟਰ ਹਟਾਓ"
 }

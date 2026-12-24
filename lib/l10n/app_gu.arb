@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} પુસ્તકો",
   "sub_topInstitutes": "ટોચની સંસ્થાઓ",
   "sub_noInstitutesAvailable": "કોઈ સંસ્થાઓ ઉપલબ્ધ નથી",
-  "sub_institutesCount": "{count} સંસ્થાઓ",
+  "sub_institutesCount": "{count, plural, one{{count} સંસ્થા} other{{count} સંસ્થાઓ}}",
   "sub_jobSectors": "નોકરી ક્ષેત્રો",
   "sub_noSectorsAvailable": "કોઈ ક્ષેત્રો ઉપલબ્ધ નથી",
   "sub_sectorsCount": "{count} ક્ષેત્રો",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "કાર્યક્રમોનો સમૂહ",
   "course_checkOfficial": "લાયકાત, ફી અને તારીખો સત્તાવાર પેજ પર તપાસો.",
   "common_linkFailed": "આ લિંક ખૂલી શકી નહીં. તમારું ઇન્ટરનેટ કનેક્શન તપાસો.",
-  "institute_coursesForCareer": "આ કારકિર્દી માટે {count} કોર્સ"
+  "institute_coursesForCareer": "આ કારકિર્દી માટે {count} કોર્સ",
+  "sub_institutesAndCourses": "સંસ્થાઓ અને કોર્સ",
+  "institute_searchHint": "સંસ્થા અથવા કોર્સ શોધો",
+  "institute_stateChip": "રાજ્ય: {state}",
+  "institute_studyLevel": "અભ્યાસનું સ્તર",
+  "institute_shownOfTotal": "{total} માંથી {shown} સંસ્થાઓ",
+  "institute_withCourses": "કોર્સની માહિતી સાથે ({count})",
+  "institute_withoutCourses": "આ કારકિર્દી માટે હજી કોઈ કોર્સ સૂચિમાં નથી ({count})",
+  "institute_noneInState": "{state} માં કોઈ સંસ્થા સૂચિમાં નથી",
+  "institute_noneInStateHint": "આ કારકિર્દી માટે અન્ય રાજ્યોમાં {count} સંસ્થાઓ સૂચિમાં છે.",
+  "institute_showAllIndia": "સમગ્ર ભારતના બતાવો",
+  "institute_clearFilters": "ફિલ્ટર સાફ કરો"
 }

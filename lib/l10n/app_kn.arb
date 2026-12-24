@@ -158,7 +158,7 @@
   "sub_booksCount": "{count} ಪುಸ್ತಕಗಳು",
   "sub_topInstitutes": "ಉನ್ನತ ಸಂಸ್ಥೆಗಳು",
   "sub_noInstitutesAvailable": "ಯಾವ ಸಂಸ್ಥೆಗಳೂ ಲಭ್ಯವಿಲ್ಲ",
-  "sub_institutesCount": "{count} ಸಂಸ್ಥೆಗಳು",
+  "sub_institutesCount": "{count, plural, one{{count} ಸಂಸ್ಥೆ} other{{count} ಸಂಸ್ಥೆಗಳು}}",
   "sub_jobSectors": "ಉದ್ಯೋಗ ಕ್ಷೇತ್ರಗಳು",
   "sub_noSectorsAvailable": "ಯಾವ ಕ್ಷೇತ್ರಗಳೂ ಲಭ್ಯವಿಲ್ಲ",
   "sub_sectorsCount": "{count} ಕ್ಷೇತ್ರಗಳು",
@@ -307,5 +307,16 @@
   "course_programmeFamily": "ಕಾರ್ಯಕ್ರಮಗಳ ಗುಂಪು",
   "course_checkOfficial": "ಅರ್ಹತೆ, ಶುಲ್ಕ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಅಧಿಕೃತ ಪುಟದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
   "common_linkFailed": "ಈ ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.",
-  "institute_coursesForCareer": "{count, plural, one{ಈ ವೃತ್ತಿಗೆ {count} ಕೋರ್ಸ್} other{ಈ ವೃತ್ತಿಗೆ {count} ಕೋರ್ಸ್‌ಗಳು}}"
+  "institute_coursesForCareer": "{count, plural, one{ಈ ವೃತ್ತಿಗೆ {count} ಕೋರ್ಸ್} other{ಈ ವೃತ್ತಿಗೆ {count} ಕೋರ್ಸ್‌ಗಳು}}",
+  "sub_institutesAndCourses": "ಸಂಸ್ಥೆಗಳು ಮತ್ತು ಕೋರ್ಸ್‌ಗಳು",
+  "institute_searchHint": "ಸಂಸ್ಥೆ ಅಥವಾ ಕೋರ್ಸ್ ಹುಡುಕಿ",
+  "institute_stateChip": "ರಾಜ್ಯ: {state}",
+  "institute_studyLevel": "ಅಧ್ಯಯನ ಹಂತ",
+  "institute_shownOfTotal": "{total} ರಲ್ಲಿ {shown} ಸಂಸ್ಥೆಗಳು",
+  "institute_withCourses": "ಕೋರ್ಸ್ ವಿವರಗಳೊಂದಿಗೆ ({count})",
+  "institute_withoutCourses": "ಈ ವೃತ್ತಿಗೆ ಇನ್ನೂ ಯಾವುದೇ ಕೋರ್ಸ್ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ ({count})",
+  "institute_noneInState": "{state} ನಲ್ಲಿ ಯಾವುದೇ ಸಂಸ್ಥೆ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ",
+  "institute_noneInStateHint": "ಈ ವೃತ್ತಿಗೆ ಇತರ ರಾಜ್ಯಗಳಲ್ಲಿ {count} ಸಂಸ್ಥೆಗಳು ಪಟ್ಟಿಯಲ್ಲಿವೆ.",
+  "institute_showAllIndia": "ಭಾರತದಾದ್ಯಂತ ತೋರಿಸಿ",
+  "institute_clearFilters": "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
 }

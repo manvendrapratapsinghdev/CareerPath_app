@@ -1247,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @sub_institutesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} institutes'**
+  /// **'{count, plural, one{1 institute} other{{count} institutes}}'**
   String sub_institutesCount(int count);
 
   /// No description provided for @sub_jobSectors.
@@ -2131,6 +2131,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 course for this career} other{{count} courses for this career}}'**
   String institute_coursesForCareer(int count);
+
+  /// No description provided for @sub_institutesAndCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutes and courses'**
+  String get sub_institutesAndCourses;
+
+  /// No description provided for @institute_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search institutes or courses'**
+  String get institute_searchHint;
+
+  /// No description provided for @institute_stateChip.
+  ///
+  /// In en, this message translates to:
+  /// **'State: {state}'**
+  String institute_stateChip(String state);
+
+  /// No description provided for @institute_studyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Study level'**
+  String get institute_studyLevel;
+
+  /// No description provided for @institute_shownOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} institutes'**
+  String institute_shownOfTotal(int shown, int total);
+
+  /// No description provided for @institute_withCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'With course details ({count})'**
+  String institute_withCourses(int count);
+
+  /// No description provided for @institute_withoutCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No course listed for this career yet ({count})'**
+  String institute_withoutCourses(int count);
+
+  /// No description provided for @institute_noneInState.
+  ///
+  /// In en, this message translates to:
+  /// **'No institutes listed in {state}'**
+  String institute_noneInState(String state);
+
+  /// No description provided for @institute_noneInStateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 institute for this career is listed in another state.} other{{count} institutes for this career are listed in other states.}}'**
+  String institute_noneInStateHint(int count);
+
+  /// No description provided for @institute_showAllIndia.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all India'**
+  String get institute_showAllIndia;
+
+  /// No description provided for @institute_clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get institute_clearFilters;
 }
 
 class _AppLocalizationsDelegate

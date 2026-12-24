@@ -1123,4 +1123,49 @@ class AppLocalizationsBn extends AppLocalizations {
   String institute_coursesForCareer(int count) {
     return 'এই ক্যারিয়ারের জন্য $countটি কোর্স';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'প্রতিষ্ঠান ও কোর্স';
+
+  @override
+  String get institute_searchHint => 'প্রতিষ্ঠান বা কোর্স খুঁজুন';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'রাজ্য: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'পড়ার স্তর';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$totalটির মধ্যে $shownটি প্রতিষ্ঠান';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'কোর্সের তথ্য সহ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'এই ক্যারিয়ারের কোনো কোর্স এখনও তালিকায় নেই ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state-এ কোনো প্রতিষ্ঠান তালিকায় নেই';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'এই ক্যারিয়ারের জন্য অন্য রাজ্যে $countটি প্রতিষ্ঠান তালিকায় আছে।';
+  }
+
+  @override
+  String get institute_showAllIndia => 'সারা ভারতের দেখান';
+
+  @override
+  String get institute_clearFilters => 'ফিল্টার মুছুন';
 }

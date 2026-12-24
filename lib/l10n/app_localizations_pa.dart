@@ -625,7 +625,13 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String sub_institutesCount(int count) {
-    return '$count ਸੰਸਥਾਵਾਂ';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ਸੰਸਥਾਵਾਂ',
+      one: '$count ਸੰਸਥਾ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1130,4 +1136,49 @@ class AppLocalizationsPa extends AppLocalizations {
   String institute_coursesForCareer(int count) {
     return 'ਇਸ ਕਰੀਅਰ ਲਈ $count ਕੋਰਸ';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'ਸੰਸਥਾਵਾਂ ਅਤੇ ਕੋਰਸ';
+
+  @override
+  String get institute_searchHint => 'ਸੰਸਥਾ ਜਾਂ ਕੋਰਸ ਖੋਜੋ';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'ਰਾਜ: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'ਪੜ੍ਹਾਈ ਦਾ ਪੱਧਰ';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total ਵਿੱਚੋਂ $shown ਸੰਸਥਾਵਾਂ';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'ਕੋਰਸ ਦੀ ਜਾਣਕਾਰੀ ਨਾਲ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ਇਸ ਕਰੀਅਰ ਲਈ ਅਜੇ ਕੋਈ ਕੋਰਸ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state ਵਿੱਚ ਕੋਈ ਸੰਸਥਾ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ਇਸ ਕਰੀਅਰ ਲਈ ਹੋਰ ਰਾਜਾਂ ਵਿੱਚ $count ਸੰਸਥਾਵਾਂ ਸੂਚੀ ਵਿੱਚ ਹਨ।';
+  }
+
+  @override
+  String get institute_showAllIndia => 'ਪੂਰੇ ਭਾਰਤ ਦੇ ਦਿਖਾਓ';
+
+  @override
+  String get institute_clearFilters => 'ਫਿਲਟਰ ਹਟਾਓ';
 }

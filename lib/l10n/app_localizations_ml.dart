@@ -638,7 +638,13 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String sub_institutesCount(int count) {
-    return '$count സ്ഥാപനങ്ങൾ';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count സ്ഥാപനങ്ങൾ',
+      one: '$count സ്ഥാപനം',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1151,4 +1157,49 @@ class AppLocalizationsMl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'സ്ഥാപനങ്ങളും കോഴ്സുകളും';
+
+  @override
+  String get institute_searchHint => 'സ്ഥാപനമോ കോഴ്സോ തിരയുക';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'സംസ്ഥാനം: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'പഠന തലം';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total സ്ഥാപനങ്ങളിൽ $shown';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'കോഴ്സ് വിവരങ്ങളുള്ളവ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ഈ കരിയറിന് ഇതുവരെ കോഴ്സ് ചേർത്തിട്ടില്ല ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state: സ്ഥാപനങ്ങളൊന്നും പട്ടികയിലില്ല';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ഈ കരിയറിന് മറ്റ് സംസ്ഥാനങ്ങളിൽ $count സ്ഥാപനങ്ങൾ പട്ടികയിലുണ്ട്.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'ഇന്ത്യയിലുടനീളമുള്ളവ കാണിക്കുക';
+
+  @override
+  String get institute_clearFilters => 'ഫിൽട്ടറുകൾ മായ്ക്കുക';
 }

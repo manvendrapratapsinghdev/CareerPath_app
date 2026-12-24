@@ -630,7 +630,13 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String sub_institutesCount(int count) {
-    return '$count సంస్థలు';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count సంస్థలు',
+      one: '$count సంస్థ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1154,4 +1160,49 @@ class AppLocalizationsTe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'సంస్థలు మరియు కోర్సులు';
+
+  @override
+  String get institute_searchHint => 'సంస్థ లేదా కోర్సు వెతకండి';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'రాష్ట్రం: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'చదువు స్థాయి';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total సంస్థల్లో $shown';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'కోర్సు వివరాలతో ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ఈ కెరీర్‌కు ఇంకా కోర్సు జాబితాలో లేదు ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$stateలో జాబితాలో సంస్థలు లేవు';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ఈ కెరీర్‌కు ఇతర రాష్ట్రాల్లో $count సంస్థలు జాబితాలో ఉన్నాయి.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'భారతదేశమంతటా చూపించు';
+
+  @override
+  String get institute_clearFilters => 'ఫిల్టర్‌లు తొలగించు';
 }

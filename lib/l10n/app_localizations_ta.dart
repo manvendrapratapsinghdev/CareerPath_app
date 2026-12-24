@@ -636,7 +636,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String sub_institutesCount(int count) {
-    return '$count நிறுவனங்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நிறுவனங்கள்',
+      one: '$count நிறுவனம்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1165,4 +1171,49 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sub_institutesAndCourses => 'நிறுவனங்களும் படிப்புகளும்';
+
+  @override
+  String get institute_searchHint => 'நிறுவனம் அல்லது படிப்பைத் தேடுங்கள்';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'மாநிலம்: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'கல்வி நிலை';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total நிறுவனங்களில் $shown';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'படிப்பு விவரங்களுடன் ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'இந்தத் தொழிலுக்கு இன்னும் படிப்பு பட்டியலிடப்படவில்லை ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state: நிறுவனங்கள் எதுவும் பட்டியலில் இல்லை';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'இந்தத் தொழிலுக்கு பிற மாநிலங்களில் $count நிறுவனங்கள் பட்டியலில் உள்ளன.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'இந்தியா முழுவதும் காட்டு';
+
+  @override
+  String get institute_clearFilters => 'வடிப்பான்களை அழிக்கவும்';
 }
