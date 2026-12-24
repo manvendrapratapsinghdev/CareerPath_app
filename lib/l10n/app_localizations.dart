@@ -1928,6 +1928,12 @@ abstract class AppLocalizations {
   /// **'All courses ({count})'**
   String institute_allCourses(int count);
 
+  /// No description provided for @institute_partialCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of its courses ({count}). There may be more.'**
+  String institute_partialCourses(int count);
+
   /// No description provided for @institute_showMore.
   ///
   /// In en, this message translates to:

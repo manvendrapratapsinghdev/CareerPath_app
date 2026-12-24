@@ -492,6 +492,9 @@ class InstituteCatalogService {
                   // "All colleges in Goa"; elsewhere it is part of a name
                   // (All India Institute of Medical Sciences).
                   word == 'all' ||
+                  // "Delhi north colleges": a side of Delhi, not a subject.
+                  (resolvedPlace.state?.code == 'IN-DL' &&
+                      LocationService.onlyDirections.hasMatch(word)) ||
                   _stateAliases.containsKey(word) ||
                   _multiWordStates.any(
                     (state) => state.$1 == word || state.$2 == word,
@@ -1200,7 +1203,7 @@ class InstituteCatalogService {
     final lines = <String>[
       'Title: ${institute.name}',
       if (record.campuses.isNotEmpty)
-        'Mapped campus locations: ${record.campuses.map((campus) => '${campus.placeName}, ${campus.stateName}').toSet().join('; ')}',
+        'Mapped campus locations: ${record.campuses.map((campus) => campus.placeLabel).toSet().join('; ')}',
       if (record.campuses.any(_hasUnverifiedLocation))
         'Location provenance: mapped from existing institute records; not independently verified',
       if (record.campuses.isEmpty && institute.city?.trim().isNotEmpty == true)
@@ -1220,6 +1223,8 @@ class InstituteCatalogService {
       else if (others.isNotEmpty)
         'Courses: ${others.take(10).map(_courseLabel).join('; ')}'
             '${others.length > 10 ? ' (+${others.length - 10} more)' : ''}',
+      if (record.courses.any((course) => course.isFromPartialList))
+        _partialListNote,
       if (record.rankings.isNotEmpty)
         'Rankings: ${record.rankings.map((r) => '${r.label}: ${r.rankLabel}${r.score == null ? '' : ' (score ${r.score})'}').join('; ')}',
     ];
@@ -1227,13 +1232,17 @@ class InstituteCatalogService {
   }
 
   /// False only when the institute's known courses are all at other levels;
-  /// most institutes have no course data, so none known is no answer.
+  /// none known, or an incomplete list, is no answer.
   bool mayOfferLevel(int instituteId, Set<String> levels) {
     final courses = coursesOf(instituteId);
     return levels.isEmpty ||
         courses.isEmpty ||
+        courses.any((c) => c.isFromPartialList) ||
         courses.any((c) => CourseLevels.ofCourse(c.level).any(levels.contains));
   }
+
+  static const _partialListNote =
+      'Course list: incomplete; the institute may offer more courses';
 
   static String _matchingCourses(List<InstituteCourse> matched) =>
       'Matching courses (${matched.length}): '
@@ -1251,7 +1260,7 @@ class InstituteCatalogService {
     final rank = listing.ranking;
     final badge = listing.ugcBadge;
     final campusLocations = listing.campuses
-        .map((campus) => '${campus.placeName}, ${campus.stateName}'.trim())
+        .map((campus) => campus.placeLabel.trim())
         .toSet();
     return [
       'Title: ${listing.name}',
@@ -1286,6 +1295,7 @@ class InstituteCatalogService {
       if (record?.institute.website?.isNotEmpty == true)
         'Website: ${record!.institute.website}',
       if (matched.isNotEmpty) _matchingCourses(matched),
+      if (matched.any((course) => course.isFromPartialList)) _partialListNote,
     ].join('\n');
   }
 
@@ -1325,6 +1335,7 @@ class InstituteCatalogService {
             if (_haystack(value).trim() case final place
                 when place.isNotEmpty &&
                     !_notPlaces.contains(place) &&
+                    !LocationService.onlyDirections.hasMatch(place) &&
                     seen.add(place))
               (place.split(' ').toSet(), ' $place'),
     ];

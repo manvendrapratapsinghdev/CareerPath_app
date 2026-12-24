@@ -249,10 +249,10 @@ links; each row carries `course_ids` for that career. Also `getAllNodes()`, priv
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
 Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
-institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
+institute_courses 10 335 · node_books 2 751 · node_institutes 7 125 · node_job_sectors 1 375 · course_career_nodes 11 394
 · institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
-744 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
-place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 1 164.
+892 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 139 ·
+place_aliases 3 · campuses 301 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 2 151.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -391,9 +391,12 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
 - **Tree depth:** L1 = 17 roots, L2 = 84, L3 = 241, L4 = 38 → **275 leaves**, 17 root nodes.
   Books/institutes/sectors hang off nodes (mostly leaves) via junction tables.
 - **institutes.state:** filled for 983 of 1,008 institute rows. This is not the same as having a resolved campus:
-  only 252 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
-  an explicit district and 9 district labels do not match LGD. No districts are inferred. Campus citations are NULL because
-  the legacy records have no location-specific source URLs.
+  only 301 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Maharashtra 31, Delhi 18, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 618 physical institute rows need location review (`research/location_review.csv`); 658 lack
+  an explicit district and 9 district labels do not match LGD. No districts are inferred. 230 older campuses have no citation because
+  the legacy records have no location-specific source URLs; the 71 added since 2026-11 have one. The 49 Delhi and Maharashtra campuses come
+  from `tooling/import_campus_locations.py`, which also stores the LGD district name ("West", not "West Delhi"). Delhi's direction-only
+  districts (North, South West, Central …) are read as places only together with "Delhi" (`LocationService.onlyDirections`).
+  A city also covers the district named after it, so "Nashik" finds Chandwad (`ResolvedPlace.namesakeDistrictLgds`).
 - **institutes.institution_type:** ~119 NULL. Values include government_college, specialized, state_university, central_institute,
   iit, iim, nit, iiit, medical, law, agriculture, central_university, deemed_university, private_university, other, …
 - **institute_courses.level / mode / relation:** free-text with **inconsistent casing & spelling**
@@ -451,7 +454,7 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
   department/centre rows ("IIT Bombay (Civil)", "IIM Lucknow - PGP-SM" which stays in Noida, "AIIMS Nursing College") have
   `parent_institute_id`; "IITs", "IITs (Data Science programs)", "IITs (Statistics Dept)", "IIM (MBA Marketing)",
   "IIM A/B/C (MBA Finance)", "AIIMS (All Campuses)", "NIFT (all campuses)", the RIE and SAI rows are `is_family_record` rows. Cities follow NIRF ("Bengaluru", Bodh Gaya → "Gaya",
-  Ropar → "Rupnagar"). All other institutes are not classified yet. IIT/IIM/medical short forms (iitkgp, iima, pgimer, nimhans …) are
+  Ropar → "Rupnagar"). 116 institutes are not classified, see §8.6. IIT/IIM/medical short forms (iitkgp, iima, pgimer, nimhans …) are
   hand-written in `tooling/search_aliases.txt`, because official renames drop the "(IIMA)"-style names they were
   derived from.
   Tiers are never a quality score (only group + family); they inherit any noise in `node_institutes` (e.g. IISc is
@@ -546,6 +549,18 @@ matches move over, its node links and campus are dropped. The two rows had mappe
 the three Community Science courses 674 had left unmapped on purpose are now mapped to "Common Paths" (low). Re-running the UP NIRF import for
 674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` was rebuilt on 2026-12-24 (600 → 1 164 rows, 391 → 553 institutes on a ladder); every importer that writes
 links or groups now calls `assign_tiers`, and audit T13 fails when the stored rows are stale.
+Also on 2026-12-24, `import_verified_legacy_classifications.py --source research/release_c_classifications.json` added 148 groups: 125 private or
+trust institutes with positive UGC evidence (state private and deemed university lists, the 2(f)/12(B) college table, or GGSIPU's list of
+self financing institutes) and 23 government ones. On ladders then: 691 institutes, 2 038 rows. The other 116 have **no** row on purpose: without
+UGC evidence they stay "Approval status not checked"; never store `ugc_verified = 0` just because a name was not found.
+`import_reviewed_courses.py` then added 350 researched courses at 53 institutes that had none (`research/release_c_courses.json`, taken from the full
+archive). Each was approved only if its official page, opened on 2026-12-24, still named the subject beside the qualification; the other 140 stay out with
+the reason (81: page not reachable). Their `verification_status` ends in **`_partial_list`**: the institute page says "Some of its courses", the AI Guide
+gets "Course list: incomplete", and `mayOfferLevel` treats missing levels as unknown (`InstituteCourse.isFromPartialList`).
+`link_course_careers.py` then linked 290 courses that no one had matched to a career (`research/release_c_course_careers.json`: 103 from the November
+import, the new ones, and two at ids 1062 and 1110) and gave 30 others a reason. The five institutes with courses but no career (1062, 1110, 1112, 1113,
+1116) now have one. On ladders now: 713 institutes, 2 151 rows. To correct a researched course, edit
+`research/release_c_courses.json` and run `import_reviewed_courses.py --apply` again: it updates courses it added earlier.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
 (`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
@@ -604,7 +619,7 @@ Tables the app never queries (build-time/taxonomy work, found by `tooling/audit_
 `v_institute_taxonomy`, `v_institute_profiles`) · `nirf_2025_source_records` 1 866 · `nirf_2025_institute_matches` 514 ·
 `countries` 1. `institute_accreditations` is empty, so NAAC grades never show.
 For a full integrity/coverage/quality pass run `python3 tooling/audit_database.py` (read-only; writes `research/audit/`).
-Audit rules worth knowing: T13 lists `institute_domain_tiers` rows a rebuild would change (0 today; fix with `assign_tiers`); T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
+Audit rules worth knowing: T13 lists `institute_domain_tiers` rows a rebuild would change (0 today; fix with `assign_tiers`); T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 312 courses left unmapped
 on purpose, each with its reason (35 library science, 25 generic Ph.D./M.Phil., 16 home science, 12 generic B.A./B.Sc./M.Sc., 11 yoga, 8 public
 health, 8 geography/GIS, 7 astrology, 4 beauty and wellness, 67 one-offs). C8 skips institutes whose city is a placeholder ("Various", "Online"), which Q8 lists.
 **Fees, NGOs, scholarships (plan: `docs/plans/DATA_EXPANSION_PLAN.md`) — code is in, tables are NOT in the shipped asset yet.**

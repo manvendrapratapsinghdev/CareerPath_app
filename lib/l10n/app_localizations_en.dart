@@ -1020,6 +1020,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'Some of its courses ($count). There may be more.';
+  }
+
+  @override
   String get institute_showMore => 'Show more';
 
   @override

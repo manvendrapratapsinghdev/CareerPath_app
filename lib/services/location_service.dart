@@ -35,6 +35,10 @@ class ResolvedPlace {
   final Set<String> cityKeys;
   final Set<int> placeIds;
 
+  /// Districts with the same name as [city]: "colleges in Nashik" also means
+  /// the colleges in the rest of Nashik district.
+  final Set<int> namesakeDistrictLgds;
+
   final PlaceMatch via;
 
   const ResolvedPlace({
@@ -47,6 +51,7 @@ class ResolvedPlace {
     this.city,
     this.cityKeys = const {},
     this.placeIds = const {},
+    this.namesakeDistrictLgds = const {},
   });
 
   /// What to show: the city, else the district, else the state name.
@@ -118,7 +123,8 @@ class ResolvedPlace {
           LocationService.compact(district);
     }
     if (placeIds.isNotEmpty && campus.placeId != 0) {
-      return placeIds.contains(campus.placeId);
+      return placeIds.contains(campus.placeId) ||
+          namesakeDistrictLgds.contains(campus.districtLgd);
     }
     return matches(
       city: campus.placeName,
@@ -220,6 +226,12 @@ class LocationService {
 
   /// Placeholder city values that are not places.
   static const _notPlaces = {'various', 'online', 'multiple', 'panindia'};
+
+  /// Delhi's district names such as "North" and "South West".
+  static final onlyDirections = RegExp(
+    r'^((north|south|east|west|central|outer)\s*)+$',
+    caseSensitive: false,
+  );
 
   /// Longest phrase tried when scanning a sentence ("andaman and nicobar
   /// islands" is four words).
@@ -524,6 +536,10 @@ class LocationService {
         city: placeMatches.first.name,
         cityKeys: aliases,
         placeIds: {for (final place in placeMatches) place.id},
+        namesakeDistrictLgds: {
+          for (final district in districtMatches ?? const <DistrictRegion>[])
+            if (districtLgds.contains(district.lgdCode)) district.lgdCode,
+        },
         via: placeMatches.any((place) => key == compact(place.name))
             ? PlaceMatch.name
             : PlaceMatch.alias,
@@ -582,7 +598,15 @@ class LocationService {
     );
     for (final district in districts) {
       _districtByLgd[district.lgdCode] = district;
-      _addDistrictKey(compact(district.name), district);
+      // Delhi's "North" or "Central" is a place only when said with Delhi;
+      // alone it is part of a name (North Eastern Hill University).
+      final state = _stateByCode[district.stateCode.toUpperCase()];
+      _addDistrictKey(
+        onlyDirections.hasMatch(district.name)
+            ? compact('${district.name} ${state?.name ?? ''}')
+            : compact(district.name),
+        district,
+      );
       _districtAliasKeys[district.lgdCode] = {compact(district.name)};
     }
     for (final place in places) {

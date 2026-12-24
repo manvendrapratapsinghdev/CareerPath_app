@@ -15,8 +15,13 @@ class InstituteCourse {
   final String? eligibility;
   final String? officialUrl;
 
-  /// `verified`, or `verified_programme_family` for a group of programmes.
+  /// `verified`, or `verified_programme_family` for a group of programmes;
+  /// each ends in `_partial_list` when the institute's list is not complete.
   final String? verificationStatus;
+  bool get isProgrammeFamily =>
+      verificationStatus?.startsWith('verified_programme_family') ?? false;
+  bool get isFromPartialList =>
+      verificationStatus?.endsWith('_partial_list') ?? false;
 
   /// Career path slugs this course leads to (from `course_career_nodes`).
   final List<String> careerSlugs;

@@ -38,6 +38,19 @@ Source ids: a ranked institute is cited as `institute:<id>:<nirf year>`; the har
 The question set and every score are deterministic for a given database. After any data release, re-run all of it and
 keep the database SHA-256 (printed in the question set's `meta`) next to the numbers.
 
+When only the answers are out of date, keep the questions and refresh them into a new file. Earlier scores keep the
+question file and database they were measured with:
+
+```bash
+python3 tooling/refresh_eval_gold.py research/eval/questions.json --out research/eval/questions_<date>_db<sha>.json
+```
+
+**2026-12-24, database `3f374ace`** (keyword grounding, full pipeline): hit rate 0.987 on the main set (158 questions with
+an answer) and 0.926 on the held-out set (162). Every place question cites only institutes in that place. Six of the 13
+"no matching course here" questions cite a related institute in the right state, together with the coverage note; none
+did on database `4dfe91db`. The search code changed after the held-out set was frozen, so its score is now a
+regression check, not a held-out result.
+
 ## Gold rules
 
 * `gold.any`: a hit when at least one listed source id is retrieved (`career_node:<slug>`, `institute:<id>`, `book:<id>`).

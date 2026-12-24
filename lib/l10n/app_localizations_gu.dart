@@ -1017,6 +1017,11 @@ class AppLocalizationsGu extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'કેટલાક કોર્સ ($count). બીજા પણ હોઈ શકે છે.';
+  }
+
+  @override
   String get institute_showMore => 'વધુ બતાવો';
 
   @override

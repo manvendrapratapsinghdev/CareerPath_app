@@ -1,6 +1,6 @@
 # Course and institute flow fix: plan and technical document
 
-> **Status:** proposed 2026-12-24. Nothing implemented. Needs the decisions in §9; Q1 comes first.
+> **Status:** Releases A, B and C built on 2026-12-24. The text below is the plan as proposed.
 > **Companion to:** `INSTITUTION_HIERARCHY_PLAN.md` (groups, tiers, UGC rules) and `DATA_EXPANSION_PLAN.md`.
 > **Measured on:** commit `b4e3faf`, `assets/data/career_path.db` (30.2 MB, `user_version` 9).
 > **Mockups:** `course-flow/mockups.html`. Task numbers here are F0 to F18, so they do not clash with the other plans.

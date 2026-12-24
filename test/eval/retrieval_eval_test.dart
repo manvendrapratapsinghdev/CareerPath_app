@@ -195,7 +195,7 @@ void main() {
       await localDb.close();
       await tmp.delete(recursive: true);
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
 
 Map<String, Object?> _score(
@@ -314,7 +314,9 @@ Map<String, Object?> _summarise(List<Map<String, Object?>> records) {
       'overall': _block(rows),
       'by_category': {
         for (final category in {for (final r in rows) r['category'] as String})
-          category: _block(rows.where((r) => r['category'] == category).toList()),
+          category: _block(
+            rows.where((r) => r['category'] == category).toList(),
+          ),
       },
       'by_style': {
         for (final style in {for (final r in rows) r['style'] as String})

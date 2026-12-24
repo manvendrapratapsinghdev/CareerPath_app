@@ -1015,6 +1015,11 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
+  String institute_partialCourses(int count) {
+    return 'କିଛି ପାଠ୍ୟକ୍ରମ ($count)। ଆହୁରି ଥାଇପାରେ।';
+  }
+
+  @override
   String get institute_showMore => 'ଅଧିକ ଦେଖାନ୍ତୁ';
 
   @override

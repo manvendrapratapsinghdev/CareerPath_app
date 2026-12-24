@@ -77,7 +77,7 @@ class VerifiedInstitutionImportTest(unittest.TestCase):
             unverified_courses = connection.execute(
                 """
                 SELECT COUNT(*) FROM institute_courses
-                WHERE verification_status NOT IN (
+                WHERE replace(verification_status, '_partial_list', '') NOT IN (
                     'verified', 'verified_programme_family'
                 )
                 """
