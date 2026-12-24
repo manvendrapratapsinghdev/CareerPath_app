@@ -550,14 +550,14 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'தொழில் பாதைகளைத் தேடுங்கள்...';
+  String get search_hint => 'தொழில் அல்லது நிறுவனத்தைத் தேடுங்கள்…';
 
   @override
   String get search_emptyTitle => 'தொழில்களைத் தேடுங்கள்';
 
   @override
   String get search_emptySubtitle =>
-      'ஏற்றப்பட்ட அனைத்து தொழில் பாதைகளிலும்\nதேட தட்டச்சு செய்யுங்கள்';
+      'அனைத்து தொழில்கள் மற்றும் நிறுவனங்களில்\nதேட தட்டச்சு செய்யுங்கள்';
 
   @override
   String get search_noResultsTitle => 'முடிவுகள் இல்லை';
@@ -1039,6 +1039,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'அனைத்து படிப்புகள் ($count)';
   }
+
+  @override
+  String get institute_showMore => 'மேலும் காட்டு';
 
   @override
   String institute_showAll(int count) {

@@ -28,7 +28,8 @@ class EmptyState extends StatelessWidget {
     final effectiveColor = iconColor ?? colorScheme.primary;
 
     return Center(
-      child: Padding(
+      // Scrolls when large text or an open keyboard leaves too little room.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,

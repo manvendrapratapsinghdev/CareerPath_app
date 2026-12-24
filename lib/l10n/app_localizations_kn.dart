@@ -545,14 +545,14 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'ವೃತ್ತಿ ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ...';
+  String get search_hint => 'ವೃತ್ತಿ ಅಥವಾ ಸಂಸ್ಥೆ ಹುಡುಕಿ…';
 
   @override
   String get search_emptyTitle => 'ವೃತ್ತಿಗಳನ್ನು ಹುಡುಕಿ';
 
   @override
   String get search_emptySubtitle =>
-      'ಎಲ್ಲಾ ಲೋಡ್ ಆದ ವೃತ್ತಿ\nಮಾರ್ಗಗಳಲ್ಲಿ ಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ';
+      'ಎಲ್ಲಾ ವೃತ್ತಿ ಮತ್ತು ಸಂಸ್ಥೆಗಳಲ್ಲಿ\nಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ';
 
   @override
   String get search_noResultsTitle => 'ಯಾವ ಫಲಿತಾಂಶಗಳೂ ಇಲ್ಲ';
@@ -1032,6 +1032,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'ಎಲ್ಲಾ ಕೋರ್ಸ್‌ಗಳು ($count)';
   }
+
+  @override
+  String get institute_showMore => 'ಇನ್ನಷ್ಟು ತೋರಿಸಿ';
 
   @override
   String institute_showAll(int count) {

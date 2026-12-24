@@ -544,14 +544,14 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'కెరీర్ మార్గాలను వెతకండి...';
+  String get search_hint => 'కెరీర్ లేదా సంస్థను వెతకండి…';
 
   @override
   String get search_emptyTitle => 'కెరీర్‌లను వెతకండి';
 
   @override
   String get search_emptySubtitle =>
-      'అన్ని లోడ్ అయిన కెరీర్ మార్గాల్లో\nవెతకడానికి టైప్ చేయండి';
+      'అన్ని కెరీర్‌లు మరియు సంస్థలలో\nవెతకడానికి టైప్ చేయండి';
 
   @override
   String get search_noResultsTitle => 'ఫలితాలు లేవు';
@@ -1030,6 +1030,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'అన్ని కోర్సులు ($count)';
   }
+
+  @override
+  String get institute_showMore => 'మరిన్ని చూపించు';
 
   @override
   String institute_showAll(int count) {

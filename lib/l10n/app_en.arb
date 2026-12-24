@@ -209,9 +209,9 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
-  "search_hint": "Search career paths...",
+  "search_hint": "Search careers or institutes…",
   "search_emptyTitle": "Search careers",
-  "search_emptySubtitle": "Type to search across all\nloaded career paths",
+  "search_emptySubtitle": "Type to search all careers\nand institutes",
   "search_noResultsTitle": "No results",
   "search_noResultsSubtitle": "Try a different search term\nor explore more paths first",
   "search_careerEndpoint": "Career endpoint",
@@ -413,6 +413,7 @@
   "@institute_forCareer": {"placeholders": {"career": {"type": "String"}, "count": {"type": "int"}}},
   "institute_allCourses": "All courses ({count})",
   "@institute_allCourses": {"placeholders": {"count": {"type": "int"}}},
+  "institute_showMore": "Show more",
   "institute_showAll": "Show all {count}",
   "@institute_showAll": {"placeholders": {"count": {"type": "int"}}},
   "institute_noCourseDetails": "Course details not available yet",

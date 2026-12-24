@@ -552,14 +552,14 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'കരിയർ പാതകൾ തിരയുക...';
+  String get search_hint => 'കരിയർ അല്ലെങ്കിൽ സ്ഥാപനം തിരയുക…';
 
   @override
   String get search_emptyTitle => 'കരിയറുകൾ തിരയുക';
 
   @override
   String get search_emptySubtitle =>
-      'ലോഡ് ചെയ്ത എല്ലാ കരിയർ\nപാതകളിലും തിരയാൻ ടൈപ്പ് ചെയ്യുക';
+      'എല്ലാ കരിയറുകളിലും സ്ഥാപനങ്ങളിലും\nതിരയാൻ ടൈപ്പ് ചെയ്യുക';
 
   @override
   String get search_noResultsTitle => 'ഫലങ്ങളില്ല';
@@ -1038,6 +1038,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'എല്ലാ കോഴ്സുകളും ($count)';
   }
+
+  @override
+  String get institute_showMore => 'കൂടുതൽ കാണിക്കുക';
 
   @override
   String institute_showAll(int count) {

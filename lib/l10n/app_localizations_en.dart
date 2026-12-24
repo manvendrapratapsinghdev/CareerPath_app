@@ -535,14 +535,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'Search career paths...';
+  String get search_hint => 'Search careers or institutes…';
 
   @override
   String get search_emptyTitle => 'Search careers';
 
   @override
   String get search_emptySubtitle =>
-      'Type to search across all\nloaded career paths';
+      'Type to search all careers\nand institutes';
 
   @override
   String get search_noResultsTitle => 'No results';
@@ -1018,6 +1018,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'All courses ($count)';
   }
+
+  @override
+  String get institute_showMore => 'Show more';
 
   @override
   String institute_showAll(int count) {

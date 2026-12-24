@@ -1097,7 +1097,7 @@ abstract class AppLocalizations {
   /// No description provided for @search_hint.
   ///
   /// In en, this message translates to:
-  /// **'Search career paths...'**
+  /// **'Search careers or institutes…'**
   String get search_hint;
 
   /// No description provided for @search_emptyTitle.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @search_emptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Type to search across all\nloaded career paths'**
+  /// **'Type to search all careers\nand institutes'**
   String get search_emptySubtitle;
 
   /// No description provided for @search_noResultsTitle.
@@ -1927,6 +1927,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All courses ({count})'**
   String institute_allCourses(int count);
+
+  /// No description provided for @institute_showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get institute_showMore;
 
   /// No description provided for @institute_showAll.
   ///

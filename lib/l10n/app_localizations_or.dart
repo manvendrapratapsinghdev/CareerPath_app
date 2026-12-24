@@ -541,14 +541,14 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'କ୍ୟାରିୟର ପଥ ଖୋଜନ୍ତୁ...';
+  String get search_hint => 'କ୍ୟାରିୟର କିମ୍ବା ସଂସ୍ଥାନ ଖୋଜନ୍ତୁ…';
 
   @override
   String get search_emptyTitle => 'କ୍ୟାରିୟର ଖୋଜନ୍ତୁ';
 
   @override
   String get search_emptySubtitle =>
-      'ସମସ୍ତ ଲୋଡ୍ ହୋଇଥିବା କ୍ୟାରିୟର\nପଥରେ ଖୋଜିବାକୁ ଟାଇପ୍ କରନ୍ତୁ';
+      'ସମସ୍ତ କ୍ୟାରିୟର ଓ ସଂସ୍ଥାନରେ\nଖୋଜିବାକୁ ଟାଇପ୍ କରନ୍ତୁ';
 
   @override
   String get search_noResultsTitle => 'କୌଣସି ଫଳାଫଳ ନାହିଁ';
@@ -1013,6 +1013,9 @@ class AppLocalizationsOr extends AppLocalizations {
   String institute_allCourses(int count) {
     return 'ସମସ୍ତ ପାଠ୍ୟକ୍ରମ ($count)';
   }
+
+  @override
+  String get institute_showMore => 'ଅଧିକ ଦେଖାନ୍ତୁ';
 
   @override
   String institute_showAll(int count) {
