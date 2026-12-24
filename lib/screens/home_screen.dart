@@ -27,6 +27,7 @@ import '../widgets/page_transitions.dart';
 import 'ai_chat_tab.dart';
 import 'bookmarks_tab.dart';
 import 'explore_tab.dart';
+import 'institute_detail_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
@@ -192,6 +193,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openAiSource(AiChatSource? source) async {
+    final catalog = widget.instituteCatalog;
+    final sourceInstitute = source?.instituteId;
+    if (catalog != null && sourceInstitute != null) {
+      await catalog.ensureLoaded();
+      if (!mounted) return;
+      final instituteId = catalog.publicInstituteId(sourceInstitute);
+      if (instituteId != null) {
+        Navigator.push(
+          context,
+          SmoothPageRoute(
+            page: InstituteDetailScreen(
+              instituteId: instituteId,
+              catalog: catalog,
+            ),
+          ),
+        );
+        return;
+      }
+    }
     final nodeId = source?.exploreNodeId;
     if (nodeId == null || nodeId.isEmpty) {
       _onTabChanged(1);
@@ -380,6 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
               analyticsService: widget.analyticsService,
               streamId: _profile?.stream,
               onOpenExplore: _openAiSource,
+              instituteCatalog: widget.instituteCatalog,
             ),
           ),
           BookmarksTab(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:career_path/data/local_database.dart';
@@ -5,6 +6,7 @@ import 'package:career_path/models/institute_catalog.dart';
 import 'package:career_path/models/institute_classification.dart';
 import 'package:career_path/services/institute_catalog_service.dart';
 import 'package:career_path/services/location_service.dart';
+import 'package:career_path/services/search_aliases.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -375,6 +377,13 @@ void main() {
       final service = InstituteCatalogService(
         real.getInstituteCatalog,
         taxonomy: real,
+        locations: LocationService(
+          loadStates: real.getStates,
+          loadCities: real.getInstituteCities,
+          loadDistricts: real.getDistricts,
+          loadPlaces: real.getPlaces,
+          loadPlaceAliases: real.getPlaceAliases,
+        ),
       );
       final ladder = await service.ladderFor('engineering');
       final top = ladder.first.institutes;
@@ -388,6 +397,34 @@ void main() {
       expect(bombay.familyName, isNotNull);
       expect(bombay.highlight, RankHighlight.top10);
       expect(bombay.ugcBadge, UgcBadge.notApplicable);
+
+      // Delhi institutes have no mapped campus; the stored city places them.
+      const delhiQuery = 'engineering colleges in Delhi';
+      await service.ensureLocationsLoaded();
+      final delhi = service.find(delhiQuery).hits;
+      expect(delhi, isNotEmpty);
+      expect(delhi.every((h) => h.record.institute.state == 'Delhi'), isTrue);
+      final ranked = await service.ladderSearch(delhiQuery);
+      expect(ranked!.first.name, endsWith('Technology Delhi'));
+
+      // Words said around a question do not empty a place's list.
+      for (final query in const [
+        'all colleges in Goa',
+        'any good college near Kota',
+        'which colleges in Jaipur can I join after 12th',
+        'top colleges in Mumbai please',
+        'admission and fees of colleges in Jaipur',
+      ]) {
+        expect(service.find(query).hits, isNotEmpty, reason: query);
+      }
+      // Nor does a short name that stands for a place or its university.
+      final aliasJson = File(SearchAliases.asset).readAsStringSync();
+      final aliases = SearchAliases.parse(aliasJson);
+      for (final key in (jsonDecode(aliasJson) as Map).keys) {
+        final found = service.find(aliases.expand('$key colleges'));
+        if (found.inPlace == 0) continue;
+        expect(found.hits, isNotEmpty, reason: '$key');
+      }
     } finally {
       await real.close();
       await tmp.delete(recursive: true);

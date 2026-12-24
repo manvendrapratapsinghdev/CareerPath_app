@@ -48,6 +48,7 @@ import 'services/semantic_index_service.dart';
 import 'services/voice_preview_service.dart';
 import 'services/voice_settings_service.dart';
 import 'services/local_ai_grounding_service.dart';
+import 'widgets/empty_state.dart';
 import 'widgets/network_aware_wrapper.dart';
 
 void main() async {
@@ -74,7 +75,13 @@ void main() async {
   await ratePromptService.recordSession();
 
   final localDb = LocalDatabase();
-  await localDb.init();
+  final themeService = ThemeService(prefs);
+  final localeService = LocaleService(prefs);
+  await openDataOrAskToRetry(
+    localDb.init,
+    themeMode: themeService.themeMode,
+    locale: localeService.locale,
+  );
   final careerDataService = CareerDataService(LocalDataSource(localDb));
   final geminiKeyService = GeminiKeyService(
     client: await AiHttpClientFactory.create(),
@@ -151,8 +158,6 @@ void main() async {
   final networkService = NetworkService();
   final analyticsService = AnalyticsService();
   final feedbackService = FeedbackService();
-  final themeService = ThemeService(prefs);
-  final localeService = LocaleService(prefs);
 
   // Check profile and onboarding from local storage — no network call here.
   final hasProfile = await profileService.isProfileComplete();
@@ -182,6 +187,50 @@ void main() async {
       onboardingSeen: onboardingSeen,
     ),
   );
+}
+
+/// Runs [open]; each time it fails, shows a screen whose button tries again.
+Future<void> openDataOrAskToRetry(
+  Future<void> Function() open, {
+  ThemeMode themeMode = ThemeMode.system,
+  Locale? locale,
+}) async {
+  while (true) {
+    try {
+      return await open();
+    } catch (error) {
+      debugPrint('Could not open the data: $error');
+      final retry = Completer<void>();
+      runApp(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeMode,
+          locale: locale,
+          supportedLocales: LocaleService.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Builder(
+                    builder: (context) => ErrorState(
+                      message: AppLocalizations.of(context)!.app_dataOpenFailed,
+                      onRetry: () {
+                        if (!retry.isCompleted) retry.complete();
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await retry.future;
+    }
+  }
 }
 
 class CareerPathApp extends StatelessWidget {

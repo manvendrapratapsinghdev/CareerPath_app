@@ -68,6 +68,7 @@ class LeafDetails {
               'state': i.state,
               'website': i.website,
               'description': i.description,
+              'course_ids': i.courseIds,
             },
           )
           .toList(),

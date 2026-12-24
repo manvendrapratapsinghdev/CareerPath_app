@@ -1,6 +1,9 @@
 import 'package:career_path/data/local_database.dart';
 import 'package:career_path/l10n/app_localizations.dart';
+import 'package:career_path/models/institute_location_filter.dart';
+import 'package:career_path/screens/institute_detail_screen.dart';
 import 'package:career_path/screens/institute_ladder_screen.dart';
+import 'package:career_path/screens/institute_location_filter_sheet.dart';
 import 'package:career_path/services/institute_catalog_service.dart';
 import 'package:career_path/services/location_service.dart';
 import 'package:career_path/services/route_service.dart';
@@ -9,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/app_wrapper.dart';
 import '../support/taxonomy_db.dart';
 
 const _seed = [
@@ -140,6 +144,50 @@ void main() {
     await tester.tap(find.byKey(const Key('ladder-group-G1')));
     await tester.pump();
     expect(find.byKey(const Key('institute-card-1')), findsOneWidget);
+  });
+
+  testWidgets('a card opens the institute page', (tester) async {
+    await pumpApp(
+      tester,
+      InstituteLadderScreen(
+        domainSlug: 'engineering',
+        catalog: catalog,
+        locations: locations,
+        routes: routes,
+        prefs: prefs,
+      ),
+    );
+    await pumpUntilFound(tester, find.byKey(const Key('ladder-group-G1')));
+    await tester.tap(find.byKey(const Key('ladder-group-G1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('institute-card-1')));
+    await pumpLoaded(tester);
+    expect(find.byType(InstituteDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('a state with no college offers all India', (tester) async {
+    await prefs.setString(
+      instituteLocationPreferenceKey,
+      const InstituteLocationFilter(
+        stateCode: 'IN-GA',
+        stateName: 'Goa',
+      ).encode(),
+    );
+    await pumpApp(
+      tester,
+      InstituteLadderScreen(
+        domainSlug: 'engineering',
+        catalog: catalog,
+        locations: locations,
+        routes: routes,
+        prefs: prefs,
+      ),
+    );
+    await pumpUntilFound(tester, find.text('No institutes listed in Goa'));
+    expect(find.text('1 college is listed in another state.'), findsOneWidget);
+    await tester.tap(find.text('Show all India'));
+    await pumpUntilFound(tester, find.byKey(const Key('ladder-group-G1')));
+    expect(find.byKey(const Key('ladder-group-G1')), findsOneWidget);
   });
 
   testWidgets(

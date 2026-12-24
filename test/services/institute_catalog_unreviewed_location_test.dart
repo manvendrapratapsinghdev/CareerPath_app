@@ -1,5 +1,6 @@
 import 'package:career_path/data/local_database.dart';
 import 'package:career_path/models/career_node.dart';
+import 'package:career_path/models/institute_catalog.dart';
 import 'package:career_path/models/stream_model.dart';
 import 'package:career_path/services/api_client.dart';
 import 'package:career_path/services/career_data_service.dart';
@@ -51,19 +52,21 @@ void main() {
   late LocalDatabase local;
   late InstituteCatalogService catalog;
   late LocalAiGroundingService grounding;
+  late LocationService locations;
 
   setUp(() async {
     local = await openTaxonomyDb(_seed);
+    locations = LocationService(
+      loadStates: local.getStates,
+      loadCities: local.getInstituteCities,
+      loadDistricts: local.getDistricts,
+      loadPlaces: local.getPlaces,
+      loadPlaceAliases: local.getPlaceAliases,
+    );
     catalog = InstituteCatalogService(
       local.getInstituteCatalog,
       taxonomy: local,
-      locations: LocationService(
-        loadStates: local.getStates,
-        loadCities: local.getInstituteCities,
-        loadDistricts: local.getDistricts,
-        loadPlaces: local.getPlaces,
-        loadPlaceAliases: local.getPlaceAliases,
-      ),
+      locations: locations,
     );
     await catalog.ensureLoaded();
     await catalog.ensureLocationsLoaded();
@@ -114,9 +117,10 @@ void main() {
     expect(found.unreviewedLocation, isTrue);
   });
 
-  test('mapped campuses win: legacy rows are not mixed in', () {
+  test('a few mapped campuses do not hide the other colleges there', () {
     final found = catalog.find('colleges in Mumbai');
-    expect(found.hits.map((hit) => hit.record.institute.id), [1]);
+    expect(found.hits.map((hit) => hit.record.institute.id).toSet(), {1, 6});
+    expect(found.inPlace, 2);
     expect(found.unreviewedLocation, isFalse);
   });
 
@@ -177,7 +181,7 @@ void main() {
     () async {
       final result = await grounding.retrieve(query: 'B.Tech colleges in Goa');
       expect(result.sources.where((s) => s.sourceType == 'institute'), isEmpty);
-      expect(result.text, contains('none offer what was asked'));
+      expect(result.text, contains('no course data there for what was asked'));
     },
   );
 
@@ -220,11 +224,58 @@ void main() {
     expect(found.hits.first.record.institute.id, 6);
   });
 
-  test(
-    'a place-only question in a mapped place still lists mapped ones only',
-    () {
-      final found = catalog.find('colleges in Mumbai');
-      expect(found.hits.map((hit) => hit.record.institute.id), [1]);
-    },
-  );
+  test('a subject nobody matched lists nothing in a mapped place either', () {
+    final found = catalog.find('B.Tech colleges in Mumbai');
+    expect(found.inPlace, 2);
+    expect(found.hits, isEmpty);
+  });
+
+  test('a mapped campus decides over the stored city', () {
+    // Stored in Mumbai, mapped to a campus in Pune.
+    final record = InstituteRecord.fromJson({
+      'id': 9,
+      'name': 'Moved College',
+      'city': 'Mumbai',
+      'state': 'Maharashtra',
+      'campuses': const [
+        {
+          'id': 9,
+          'institute_id': 9,
+          'place_id': 50,
+          'place_name': 'Pune',
+          'district_lgd': 5,
+          'district_name': 'Pune',
+          'state_code': 'IN-MH',
+          'state_name': 'Maharashtra',
+          'is_main': 1,
+        },
+      ],
+    });
+    final moved = InstituteCatalogService.withRecords([
+      record,
+    ], locations: locations);
+    expect(moved.find('colleges in Mumbai').hits, isEmpty);
+    expect(moved.find('colleges in Maharashtra').hits, hasLength(1));
+  });
+
+  test('the institution type is a subject, not a place', () {
+    final typed = InstituteCatalogService.withRecords([
+      InstituteRecord.fromJson(const {
+        'id': 1,
+        'name': 'Indian Institute of Technology Madras',
+        'city': 'Chennai',
+        'institution_type': 'iit',
+      }),
+      InstituteRecord.fromJson(const {
+        'id': 2,
+        'name': 'IIT Drone School',
+        'city': 'Ropar',
+        'institution_type': 'other',
+      }),
+    ]);
+    expect(
+      typed.find('iit').hits.map((hit) => hit.record.institute.id).toSet(),
+      {1, 2},
+    );
+  });
 }

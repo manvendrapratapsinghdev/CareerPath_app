@@ -33,6 +33,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from domain_tiers import tier_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_ROWS = 8        # rows shown per finding in the markdown report
 CSV_ROW_CAP = 300      # rows written per finding to findings.csv
@@ -339,6 +341,8 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
     names = {i: n for i, n in db.execute("select id, name from career_nodes")}
     domain_of = {n: d for n, d in db.execute("select node_id, domain_slug from domain_nodes")}
     has_children = {p for p in parent.values() if p is not None}
+    stored_tiers = set(db.execute("select institute_id, domain_slug, tier from institute_domain_tiers"))
+    current_tiers = set(tier_rows(db)[0])
     no_domain: Rows = [
         (str(node), names[node]) for node in sorted(parent)
         if node not in has_children and not any(a in domain_of for a in ancestors(parent, node))
@@ -386,6 +390,10 @@ def check_taxonomy(db: sqlite3.Connection) -> list[Finding]:
                              left join institute_classification p on p.institute_id = c.parent_institute_id
                              where c.parent_institute_id is not null
                                and (p.institute_id is null or p.parent_institute_id is not null)""")),
+        Finding("T13", "Taxonomy", "high", "institute_domain_tiers rows that a rebuild would change",
+                "The college ladders miss or misplace these institutes. Fix: domain_tiers.assign_tiers.",
+                [(str(i), f"{domain} tier {tier}: {'missing' if (i, domain, tier) in current_tiers else 'stale'}")
+                 for i, domain, tier in sorted(stored_tiers ^ current_tiers)]),
         Finding("T6", "Taxonomy", "low", "domain_tiers referencing an unknown group code",
                 "A tier that can never contain an institute.", bad_groups),
         Finding("T7", "Taxonomy", "low", "domain_tiers referencing an unknown family slug",
@@ -471,6 +479,30 @@ def find_personal_contacts(db: sqlite3.Connection) -> Rows:
                 if kind:
                     found.append((f"{table}.{column}#{key}", kind))
     return found
+
+
+def check_shipped_file(db: sqlite3.Connection) -> list[Finding]:
+    """Research material that must stay in the full archive. Contact values are never returned."""
+    contacts: Rows = []
+    for table in tables(db):
+        # NGO text is F2's job; review tables are reported whole by S1.
+        if table.startswith(("state_institute_", "ngo")):
+            continue
+        for column in (row[1] for row in db.execute(f"pragma table_info({table})")):
+            # Long numbers here are document ids, not telephones.
+            if column.endswith(("url", "website")) or (table, column) == ("institute_courses", "source_id"):
+                continue
+            for key, value in db.execute(f"select rowid, {column} from {table} where typeof({column}) = 'text'"):
+                kind = personal_contact_kind(value)
+                if kind:
+                    contacts.append((f"{table}.{column}#{key}", kind))
+    return [
+        Finding("S1", "Shipped file", "high", "Research review tables in the app's database",
+                "They make every install about 19 MB larger and hold internal links.",
+                [(t, f"{row_count(db, t)} rows") for t in tables(db) if t.startswith("state_institute_")]),
+        Finding("S2", "Shipped file", "high", "Text that looks like a phone number or e-mail",
+                "A person's contact details may be shown to students.", contacts),
+    ]
 
 
 MAX_PLAUSIBLE_TUITION = 5_000_000        # INR per year; above this is a parse error until proven otherwise
@@ -627,7 +659,7 @@ def md_table(headers: list[str], rows: list[list]) -> str:
 def run_checks(db: sqlite3.Connection, lib: Path) -> list[Finding]:
     return (check_integrity(db) + check_structure(db) + check_coverage(db)
             + check_quality(db) + check_taxonomy(db) + check_fees_ngos(db)
-            + check_app_impact(db, lib))
+            + check_shipped_file(db) + check_app_impact(db, lib))
 
 
 def sorted_findings(findings: list[Finding]) -> list[Finding]:

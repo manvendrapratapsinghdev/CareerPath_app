@@ -10,6 +10,10 @@ import '../models/institution_family.dart';
 import '../services/institute_catalog_service.dart';
 import '../services/location_service.dart';
 import '../services/route_service.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/institute_listing_card.dart';
+import '../widgets/page_transitions.dart';
+import 'institute_detail_screen.dart';
 import 'institute_location_filter_sheet.dart';
 
 class InstituteLadderScreen extends StatefulWidget {
@@ -85,11 +89,33 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
       locationFilter: _locationFilter,
       groupCode: _groupCode,
     );
+    // Only the empty message needs the count for all India.
+    final listedInIndia = availableListings.isNotEmpty
+        ? availableListings.length
+        : (await widget.catalog.ladderFor(
+            widget.domainSlug,
+          )).fold(0, (total, rung) => total + rung.institutes.length);
     return _LadderData(
       route: route,
       families: families,
       groups: groups,
       ladder: ladder,
+      listedInIndia: listedInIndia,
+    );
+  }
+
+  void _openInstitute(InstituteListing listing) {
+    final id = widget.catalog.publicInstituteId(listing.instituteId);
+    if (id == null) return;
+    Navigator.push(
+      context,
+      SmoothPageRoute(
+        page: InstituteDetailScreen(
+          instituteId: id,
+          catalog: widget.catalog,
+          domainSlug: widget.domainSlug,
+        ),
+      ),
     );
   }
 
@@ -267,11 +293,25 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
         if ((counts[group.code] ?? 0) > 0) group,
     ];
     if (groups.isEmpty) {
+      final stateName = _locationFilter.stateName;
       return [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: Center(child: Text(l10n.institute_noListedInTier)),
-        ),
+        if (stateName != null && _groupCode == null && data.listedInIndia > 0)
+          EmptyState(
+            icon: Icons.location_off_outlined,
+            title: l10n.institute_noneInState(stateName),
+            subtitle: l10n.institute_noneInStateLadderHint(data.listedInIndia),
+            actionLabel: l10n.institute_showAllIndia,
+            onAction: _clearFilters,
+          )
+        else
+          EmptyState(
+            icon: Icons.search_off_rounded,
+            title: l10n.institute_noListedInTier,
+            actionLabel: l10n.institute_clearFilters,
+            onAction: _locationFilter.isAllIndia && _groupCode == null
+                ? null
+                : _clearFilters,
+          ),
       ];
     }
     return [
@@ -296,6 +336,7 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
                 ),
           ],
           familiesBySlug: familiesBySlug,
+          onOpen: _openInstitute,
         ),
     ];
   }
@@ -418,6 +459,7 @@ class _GroupCard extends StatelessWidget {
   final int listedCount;
   final List<LadderTier> tiers;
   final Map<String, InstitutionFamily> familiesBySlug;
+  final ValueChanged<InstituteListing> onOpen;
 
   const _GroupCard({
     super.key,
@@ -425,6 +467,7 @@ class _GroupCard extends StatelessWidget {
     required this.listedCount,
     required this.tiers,
     required this.familiesBySlug,
+    required this.onOpen,
   });
 
   @override
@@ -447,6 +490,7 @@ class _GroupCard extends StatelessWidget {
               tier: rung.tier,
               institutes: rung.institutes,
               familiesBySlug: familiesBySlug,
+              onOpen: onOpen,
             ),
         ],
       ),
@@ -487,7 +531,7 @@ class _LadderFilterPageState extends State<_LadderFilterPage> {
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) =>
-            _StateFilterPage(locations: widget.locations, initial: _location),
+            StateFilterPage(locations: widget.locations, initial: _location),
       ),
     );
     if (next != null && mounted) setState(() => _location = next);
@@ -601,17 +645,23 @@ class _LadderFilterPageState extends State<_LadderFilterPage> {
   }
 }
 
-class _StateFilterPage extends StatefulWidget {
+/// Lets the student pick a state or all India. Returns the choice; the caller
+/// saves it.
+class StateFilterPage extends StatefulWidget {
   final LocationService locations;
   final InstituteLocationFilter initial;
 
-  const _StateFilterPage({required this.locations, required this.initial});
+  const StateFilterPage({
+    super.key,
+    required this.locations,
+    required this.initial,
+  });
 
   @override
-  State<_StateFilterPage> createState() => _StateFilterPageState();
+  State<StateFilterPage> createState() => _StateFilterPageState();
 }
 
-class _StateFilterPageState extends State<_StateFilterPage> {
+class _StateFilterPageState extends State<StateFilterPage> {
   late String? _stateCode;
   late Future<void> _load;
 
@@ -792,11 +842,13 @@ class _TierCard extends StatelessWidget {
   final DomainTier tier;
   final List<InstituteListing> institutes;
   final Map<String, InstitutionFamily> familiesBySlug;
+  final ValueChanged<InstituteListing> onOpen;
 
   const _TierCard({
     required this.tier,
     required this.institutes,
     required this.familiesBySlug,
+    required this.onOpen,
   });
 
   String _coverageLabel(AppLocalizations l10n) {
@@ -847,150 +899,12 @@ class _TierCard extends StatelessWidget {
                   AppSpacing.sm,
                   AppSpacing.sm,
                 ),
-                child: InstituteListingCard(listing: listing),
+                child: InstituteListingCard(
+                  listing: listing,
+                  onTap: () => onOpen(listing),
+                ),
               ),
         ],
-      ),
-    );
-  }
-}
-
-class InstituteListingCard extends StatelessWidget {
-  final InstituteListing listing;
-
-  const InstituteListingCard({super.key, required this.listing});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final rank = listing.ranking;
-    final private = listing.classification?.isPrivate ?? false;
-    final location = listing.campuses.isNotEmpty
-        ? listing.campuses
-              .map((campus) => '${campus.placeName}, ${campus.stateName}')
-              .toSet()
-              .join(' · ')
-        : [listing.city, listing.state]
-              .whereType<String>()
-              .where((part) => part.trim().isNotEmpty)
-              .toSet()
-              .join(', ');
-    final hasUnverifiedLocation = listing.campuses.isEmpty
-        ? location.isNotEmpty
-        : listing.campuses.any(
-            (campus) =>
-                campus.sourceUrl?.trim().isNotEmpty != true ||
-                campus.verifiedAt?.trim().isNotEmpty != true,
-          );
-    final accreditationLines = listing.accreditations
-        .where((entry) => entry.body == 'NBA')
-        .map(
-          (entry) => [
-            'NBA',
-            if (entry.programme.isNotEmpty) entry.programme,
-            if (entry.grade?.isNotEmpty == true) entry.grade,
-            if (entry.status?.isNotEmpty == true) entry.status,
-          ].join(' · '),
-        )
-        .toSet();
-    return Card(
-      key: Key('institute-card-${listing.instituteId}'),
-      color: theme.colorScheme.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(listing.name, style: theme.textTheme.titleMedium),
-            if (location.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(location, style: theme.textTheme.bodySmall),
-              if (hasUnverifiedLocation) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.institute_mappedLocationDisclaimer,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ] else ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.institute_locationUnavailable,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (listing.groupName != null || listing.familyName != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                [
-                  listing.familyName,
-                  listing.groupName,
-                ].whereType<String>().join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                _InfoBadge(
-                  key: Key('ranking-${listing.instituteId}'),
-                  label: rank != null
-                      ? '${rank.label} #${rank.rankLabel}'
-                      : listing.naacGrade != null
-                      ? 'NAAC ${listing.naacGrade}'
-                      : l10n.institute_notRanked,
-                  emphasis: listing.highlight != RankHighlight.none,
-                ),
-                if (listing.highlight == RankHighlight.top10 && rank != null)
-                  _InfoBadge(
-                    label: l10n.institute_top10(rank.label),
-                    emphasis: true,
-                  ),
-                if (listing.highlight == RankHighlight.top100 && rank != null)
-                  _InfoBadge(
-                    label: l10n.institute_nirfTop100(rank.year),
-                    emphasis: true,
-                  ),
-                ...accreditationLines.map((line) => _InfoBadge(label: line)),
-                if (private && listing.ugcBadge == UgcBadge.verified)
-                  _InfoBadge(label: l10n.institute_ugcVerified, emphasis: true),
-                if (private && listing.ugcBadge == UgcBadge.notVerified)
-                  _InfoBadge(label: l10n.institute_ugcNotVerified),
-                if (private && listing.ugcBadge == UgcBadge.pending)
-                  _InfoBadge(label: l10n.institute_ugcPending),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoBadge extends StatelessWidget {
-  final String label;
-  final bool emphasis;
-
-  const _InfoBadge({super.key, required this.label, this.emphasis = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: emphasis ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(40),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(label, style: Theme.of(context).textTheme.labelSmall),
       ),
     );
   }
@@ -1054,10 +968,14 @@ class _LadderData {
   final List<InstitutionGroup> groups;
   final List<LadderTier> ladder;
 
+  /// For the empty message; correct for all India only when a state has none.
+  final int listedInIndia;
+
   const _LadderData({
     required this.route,
     required this.families,
     required this.groups,
     required this.ladder,
+    required this.listedInIndia,
   });
 }

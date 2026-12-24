@@ -32,6 +32,7 @@ Usage: python3 tooling/load_family_batch.py research/batches/A1_iit_iisc.json \
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sqlite3
@@ -132,6 +133,45 @@ def merge_into(connection: sqlite3.Connection, keep: int, drop: int) -> None:
         "website = COALESCE(website, ?), description = COALESCE(description, ?) WHERE id = ?",
         (source_id, website, description, keep),
     )
+
+
+def near_matches(connection: sqlite3.Connection, institute_id: int) -> list[int]:
+    """Other institutes in the same city whose name is almost the same.
+
+    Brackets, the city and small words are ignored, so "Law School (ABC)" and
+    "Law School, Pune" match. Family summaries and departments are left out."""
+    def key(name: str, city: str | None) -> str:
+        words = normalize(re.sub(r"\([^)]*\)", " ", name)).split()
+        ignored = {"the", "of", "and", "in", *normalize(city or "").split()}
+        return " ".join(word for word in words if word not in ignored)
+
+    name, city = connection.execute(
+        "SELECT name, city FROM institutes WHERE id = ?", (institute_id,)
+    ).fetchone()
+    wanted = key(name, city)
+    return [
+        row_id
+        for row_id, other, other_city in connection.execute(
+            "SELECT i.id, i.name, i.city FROM institutes i "
+            "LEFT JOIN institute_classification k ON k.institute_id = i.id "
+            "WHERE i.id <> ? AND lower(ifnull(i.city, '')) = lower(ifnull(?, '')) "
+            "AND ifnull(k.is_family_record, 0) = 0 AND k.parent_institute_id IS NULL "
+            "ORDER BY i.id",
+            (institute_id, city),
+        )
+        if difflib.SequenceMatcher(None, wanted, key(other, other_city), autojunk=False).ratio() >= 0.93
+    ]
+
+
+def warn_near_matches(connection: sqlite3.Connection, institute_id: int) -> None:
+    """Tell the person running an import that a new row may be a duplicate."""
+    matches = near_matches(connection, institute_id)
+    if matches:
+        print(
+            f"WARNING: new institute {institute_id} may be the same as {matches}; "
+            "check, then add the pair to merge_duplicate_institutes.py",
+            file=sys.stderr,
+        )
 
 
 def link_count(connection: sqlite3.Connection, institute_id: int) -> int:

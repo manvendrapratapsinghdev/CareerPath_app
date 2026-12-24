@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATABASE = REPO_ROOT / "assets/data/career_path.db"
+SHIPPED_DATABASE = REPO_ROOT / "assets/data/career_path.db"
 RUN_ID = "website-url-check-2026-11-09"
 SPREADSHEET_URL = (
     "https://docs.google.com/spreadsheets/d/"
@@ -81,8 +81,12 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results_csv", type=Path)
-    parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
-    return parser.parse_args()
+    parser.add_argument("--database", type=Path, required=True,
+                        help="a working copy of the full archive, never the shipped file")
+    args = parser.parse_args()
+    if args.database.resolve() == SHIPPED_DATABASE.resolve():
+        parser.error("the shipped database no longer holds the review tables; use a copy of the full archive")
+    return args
 
 
 def main() -> None:

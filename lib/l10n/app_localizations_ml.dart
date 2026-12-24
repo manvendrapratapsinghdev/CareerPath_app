@@ -391,7 +391,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'സെർവർ ഡൗൺ ആണ്.\nദയവായി സെർവർ ആരംഭിക്കാൻ അഡ്മിനെ (9807942950) ബന്ധപ്പെടുക.';
+      'സെർവർ പ്രവർത്തിക്കുന്നില്ല.\nദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
 
   @override
   String get explore_failedToLoadCategories => 'വിഭാഗങ്ങൾ ലോഡ് ചെയ്യാനായില്ല';
@@ -552,14 +552,14 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'കരിയർ പാതകൾ തിരയുക...';
+  String get search_hint => 'കരിയർ അല്ലെങ്കിൽ സ്ഥാപനം തിരയുക…';
 
   @override
   String get search_emptyTitle => 'കരിയറുകൾ തിരയുക';
 
   @override
   String get search_emptySubtitle =>
-      'ലോഡ് ചെയ്ത എല്ലാ കരിയർ\nപാതകളിലും തിരയാൻ ടൈപ്പ് ചെയ്യുക';
+      'എല്ലാ കരിയറുകളിലും സ്ഥാപനങ്ങളിലും\nതിരയാൻ ടൈപ്പ് ചെയ്യുക';
 
   @override
   String get search_noResultsTitle => 'ഫലങ്ങളില്ല';
@@ -577,26 +577,26 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ഫിൽട്ടർ';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'സ്ഥലം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുക';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'സ്ഥലങ്ങൾ തിരയുക...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'മായ്ക്കുക';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ഫിൽട്ടറുകൾ പ്രയോഗിക്കുക';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'എല്ലാ സ്ഥലങ്ങളും';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count തിരഞ്ഞെടുത്തു';
   }
 
   @override
@@ -631,14 +631,14 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'മികച്ച സ്ഥാപനങ്ങൾ';
-
-  @override
-  String get sub_noInstitutesAvailable => 'സ്ഥാപനങ്ങൾ ലഭ്യമല്ല';
-
-  @override
   String sub_institutesCount(int count) {
-    return '$count സ്ഥാപനങ്ങൾ';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count സ്ഥാപനങ്ങൾ',
+      one: '$count സ്ഥാപനം',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -661,7 +661,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'സെർവർ ഡൗൺ ആണ്.\nദയവായി സെർവർ ആരംഭിക്കാൻ അഡ്മിനെ (9807942950) ബന്ധപ്പെടുക.';
+      'സെർവർ പ്രവർത്തിക്കുന്നില്ല.\nദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.';
 
   @override
   String get sub_loadError =>
@@ -676,9 +676,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'കരിയർ പാത';
-
-  @override
-  String get compare_topInstitutes => 'മികച്ച സ്ഥാപനങ്ങൾ';
 
   @override
   String get compare_jobSectors => 'ജോലി മേഖലകൾ';
@@ -1020,4 +1017,203 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'പ്രവേശന മാർഗങ്ങൾ';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count കോഴ്സുകൾ',
+      one: '$count കോഴ്സ്',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career - ഇതിനായി ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'എല്ലാ കോഴ്സുകളും ($count)';
+  }
+
+  @override
+  String get institute_showMore => 'കൂടുതൽ കാണിക്കുക';
+
+  @override
+  String institute_showAll(int count) {
+    return 'എല്ലാ $count എണ്ണവും കാണിക്കുക';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'കോഴ്സ് വിവരങ്ങൾ ഇതുവരെ ലഭ്യമല്ല';
+
+  @override
+  String get institute_approvalNotChecked => 'അംഗീകാര നില പരിശോധിച്ചിട്ടില്ല';
+
+  @override
+  String get course_level => 'തലം';
+
+  @override
+  String get course_duration => 'ദൈർഘ്യം';
+
+  @override
+  String get course_mode => 'പഠന രീതി';
+
+  @override
+  String get course_eligibility => 'യോഗ്യത';
+
+  @override
+  String get course_levelUg => 'ബിരുദം';
+
+  @override
+  String get course_levelIntegrated => 'സംയോജിതം';
+
+  @override
+  String get course_levelPg => 'ബിരുദാനന്തര ബിരുദം';
+
+  @override
+  String get course_levelPgDiploma => 'ബിരുദാനന്തര ഡിപ്ലോമ';
+
+  @override
+  String get course_levelFellowship =>
+      'ഫെലോഷിപ്പ് അല്ലെങ്കിൽ സൂപ്പർ-സ്പെഷ്യാലിറ്റി';
+
+  @override
+  String get course_levelDoctoral => 'ഡോക്ടറേറ്റ്';
+
+  @override
+  String get course_levelDiploma => 'ഡിപ്ലോമ';
+
+  @override
+  String get course_levelCertificate => 'സർട്ടിഫിക്കറ്റ്';
+
+  @override
+  String get course_levelOther => 'മറ്റ് കോഴ്സുകൾ';
+
+  @override
+  String get course_modeOnline => 'ഓൺലൈൻ';
+
+  @override
+  String get course_modeDistance => 'വിദൂര പഠനം';
+
+  @override
+  String get course_modeBlended => 'ഓൺലൈനും ക്യാമ്പസും';
+
+  @override
+  String get course_modePartTime => 'പാർട്ട് ടൈം';
+
+  @override
+  String get course_modeFullTime => 'ഫുൾ ടൈം';
+
+  @override
+  String get course_modeEvening => 'സായാഹ്ന ക്ലാസുകൾ';
+
+  @override
+  String get course_modeOnCampus => 'ക്യാമ്പസിൽ';
+
+  @override
+  String course_years(int count) {
+    return '$count വർഷം';
+  }
+
+  @override
+  String course_months(int count) {
+    return '$count മാസം';
+  }
+
+  @override
+  String get course_officialSource => 'ഔദ്യോഗിക ഉറവിടം';
+
+  @override
+  String get course_officialSourcePdf => 'ഔദ്യോഗിക ഉറവിടം (PDF)';
+
+  @override
+  String get course_programmeFamily => 'പ്രോഗ്രാമുകളുടെ കൂട്ടം';
+
+  @override
+  String get course_checkOfficial =>
+      'യോഗ്യത, ഫീസ്, തീയതികൾ എന്നിവ ഔദ്യോഗിക പേജിൽ പരിശോധിക്കുക.';
+
+  @override
+  String get common_linkFailed =>
+      'ഈ ലിങ്ക് തുറക്കാനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ഈ കരിയറിന് $count കോഴ്സുകൾ',
+      one: 'ഈ കരിയറിന് $count കോഴ്സ്',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sub_institutesAndCourses => 'സ്ഥാപനങ്ങളും കോഴ്സുകളും';
+
+  @override
+  String get institute_searchHint => 'സ്ഥാപനമോ കോഴ്സോ തിരയുക';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'സംസ്ഥാനം: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'പഠന തലം';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total സ്ഥാപനങ്ങളിൽ $shown';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'കോഴ്സ് വിവരങ്ങളുള്ളവ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ഈ കരിയറിന് ഇതുവരെ കോഴ്സ് ചേർത്തിട്ടില്ല ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state: സ്ഥാപനങ്ങളൊന്നും പട്ടികയിലില്ല';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ഈ കരിയറിന് മറ്റ് സംസ്ഥാനങ്ങളിൽ $count സ്ഥാപനങ്ങൾ പട്ടികയിലുണ്ട്.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'ഇന്ത്യയിലുടനീളമുള്ളവ കാണിക്കുക';
+
+  @override
+  String get institute_clearFilters => 'ഫിൽട്ടറുകൾ മായ്ക്കുക';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain കോളേജുകൾ, വിഭാഗവും റാങ്കും അനുസരിച്ച്';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'മറ്റ് സംസ്ഥാനങ്ങളിൽ $count കോളേജുകൾ പട്ടികയിലുണ്ട്.';
+  }
+
+  @override
+  String get institute_heading => 'സ്ഥാപനങ്ങൾ';
+
+  @override
+  String get ai_openInstitute => 'സ്ഥാപനത്തിന്റെ പേജ് തുറക്കുക';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath-ന് ഡാറ്റ തുറക്കാനായില്ല. കുറച്ച് സ്റ്റോറേജ് ഒഴിവാക്കി വീണ്ടും ശ്രമിക്കുക.';
 }

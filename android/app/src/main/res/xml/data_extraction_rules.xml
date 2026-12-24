@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The database is copied from the app at every start, so saving it would only
+     use up the 25 MB backup limit that profiles and bookmarks need. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="career_path.db"/>
+        <exclude domain="database" path="career_path.db.new"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="career_path.db"/>
+        <exclude domain="database" path="career_path.db.new"/>
+    </device-transfer>
+</data-extraction-rules>

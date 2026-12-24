@@ -4,6 +4,7 @@ import 'package:career_path/services/career_data_service.dart';
 import 'package:career_path/services/institute_catalog_service.dart';
 import 'package:career_path/services/local_ai_grounding_service.dart';
 import 'package:career_path/services/location_service.dart';
+import 'package:career_path/models/ai_chat.dart';
 import 'package:career_path/models/career_node.dart';
 import 'package:career_path/models/stream_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,16 @@ const _seed = [
   "INSERT INTO place_aliases VALUES ('bombay', 10, NULL, NULL)",
   "INSERT INTO institutes (id, name, city, district, state) VALUES "
       "(1, 'IIT Bombay', 'Mumbai', 'Mumbai Suburban', 'Maharashtra'), "
-      "(2, 'NIT Jaipur', 'Jaipur', 'Jaipur', 'Rajasthan')",
+      "(2, 'NIT Jaipur', 'Jaipur', 'Jaipur', 'Rajasthan'), "
+      "(3, 'Pink City College', 'Jaipur', NULL, 'Rajasthan'), "
+      "(4, 'NIT Jaipur Engineering School', 'Jaipur', NULL, 'Rajasthan'), "
+      "(5, 'Engineering Colleges (All)', 'Jaipur', NULL, 'Rajasthan'), "
+      "(6, 'Hidden Engineering Academy', 'Jaipur', NULL, 'Rajasthan')",
+  "INSERT INTO institute_courses (id, institute_id, name, level) VALUES "
+      "(1, 2, 'B.Tech Civil Engineering', 'UG'), "
+      "(2, 3, 'B.Tech Engineering Physics', 'UG'), "
+      "(3, 3, 'Diploma in Engineering', 'Diploma'), "
+      "(4, 4, 'B.Tech Engineering Design', 'UG')",
   "INSERT INTO institution_groups VALUES ('G1', 'National flagship', NULL, 1), "
       "('G2', 'National technical institutes', NULL, 2)",
   "INSERT INTO families VALUES ('iit', 'Indian Institutes of Technology', 'G1', 'MoE', NULL, 23, NULL), "
@@ -31,6 +41,11 @@ const _seed = [
       'ownership, confidence) VALUES '
       "(1, 'G1', 'iit', 'central_govt', 'high'), "
       "(2, 'G2', 'nit', 'central_govt', 'high')",
+  // A department of 2, a family summary and a hidden row.
+  'INSERT INTO institute_classification (institute_id, group_code, '
+      'parent_institute_id, is_family_record, listed, confidence) VALUES '
+      "(4, 'G2', 2, 0, 1, 'high'), (5, 'G2', NULL, 1, 1, 'high'), "
+      "(6, 'G2', NULL, 0, 0, 'high')",
   "INSERT INTO domains VALUES ('engineering', 'Engineering', 'degree', 'AICTE', 'JEE Main', 1)",
   "INSERT INTO domain_tiers VALUES ('engineering', 1, 'Institutes of National Importance', 'G1,G2', 'iit,nit', 'JEE Advanced')",
   "INSERT INTO institute_domain_tiers VALUES (1, 'engineering', 1), (2, 'engineering', 1)",
@@ -94,6 +109,59 @@ void main() {
       );
     },
   );
+
+  test(
+    'ranked colleges come first, then others that offer the course',
+    () async {
+      final result = await grounding.retrieve(
+        query: 'engineering colleges in Jaipur',
+      );
+      // The tiered NIT first, once, with its course; then the untiered college.
+      expect(result.sources.map((source) => source.sourceId), [
+        'institute:2',
+        'institute:3',
+      ]);
+      expect(result.text, contains('B.Tech Civil Engineering'));
+      expect(result.text, contains('B.Tech Engineering Physics'));
+      // Its department's course counts for the NIT, which is not repeated.
+      expect(result.text, contains('B.Tech Engineering Design'));
+      expect(result.text, contains('2 institutes in Jaipur match'));
+      expect(result.text, contains('showing 2.'));
+    },
+  );
+
+  test('no total is given for a ranking across India', () async {
+    final result = await grounding.retrieve(query: 'top engineering colleges');
+    expect(result.text, contains('SOURCE institute:1'));
+    expect(result.text, isNot(contains('MATCH SUMMARY')));
+  });
+
+  test('a ranked college known not to have the level is left out', () async {
+    final result = await grounding.retrieve(
+      query: 'diploma engineering colleges in Jaipur',
+    );
+    expect(result.sources.map((source) => source.sourceId), ['institute:3']);
+  });
+
+  test('semantic results do not cut the ranked colleges out', () async {
+    final keyword = await grounding.retrieve(
+      query: 'engineering colleges in Jaipur',
+    );
+    final merged = AiGroundingContext.merge(
+      keyword,
+      const AiGroundingContext(
+        text: 'SOURCE career_node:x\nTitle: Engineer',
+        sources: [
+          AiChatSource(
+            sourceId: 'career_node:x',
+            sourceType: 'career_node',
+            title: 'Engineer',
+          ),
+        ],
+      ),
+    );
+    expect(merged.text, contains('SOURCE institute:2\nTitle: NIT Jaipur'));
+  });
 
   test(
     'an empty local ladder reports incomplete coverage, no wrong-place results',

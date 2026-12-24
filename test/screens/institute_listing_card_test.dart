@@ -4,7 +4,7 @@ import 'package:career_path/models/institute_campus.dart';
 import 'package:career_path/models/institute_classification.dart';
 import 'package:career_path/models/institute_catalog.dart';
 import 'package:career_path/services/institute_catalog_service.dart';
-import 'package:career_path/screens/institute_ladder_screen.dart';
+import 'package:career_path/widgets/institute_listing_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:sqflite/sqflite.dart';
 import 'package:flutter/foundation.dart';
 
@@ -28,6 +26,37 @@ class LocalDatabase {
 
   /// Table names present in the open DB, read once (see [_hasTables]).
   Set<String>? _tables;
+
+  static const _linkedInstitutesSql =
+      'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
+      'i.institution_type, i.website, i.description '
+      'FROM institutes i JOIN node_institutes ni ON ni.institute_id = i.id '
+      'WHERE ni.node_id = ? ORDER BY i.name';
+
+  /// The one rule for "institutes of this career": family summaries and
+  /// unlisted bodies are left out, a department counts as its parent, and an
+  /// institute whose only courses here are low-confidence links is left out
+  /// rather than claim a course that is a guess. `course_ids` are its courses
+  /// for this career; institutes that have some come first.
+  static const _careerInstitutesSql =
+      'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
+      'i.institution_type, i.website, i.description, '
+      "GROUP_CONCAT(DISTINCT CASE WHEN x.confidence <> 'low' "
+      'THEN x.course_id END) AS course_ids '
+      'FROM node_institutes ni '
+      'LEFT JOIN institute_classification k '
+      'ON k.institute_id = ni.institute_id '
+      'JOIN institutes i '
+      'ON i.id = COALESCE(k.parent_institute_id, ni.institute_id) '
+      'LEFT JOIN institute_courses c ON c.institute_id = ni.institute_id '
+      'LEFT JOIN course_career_nodes x '
+      'ON x.course_id = c.id AND x.node_id = ni.node_id '
+      'WHERE ni.node_id = ? '
+      'AND COALESCE(k.is_family_record, 0) = 0 '
+      'AND COALESCE(k.listed, 1) = 1 '
+      'GROUP BY i.id '
+      'HAVING course_ids IS NOT NULL OR COUNT(x.course_id) = 0 '
+      'ORDER BY course_ids IS NULL, i.name';
 
   static const _assetPath = 'assets/data/career_path.db';
   static const _dbFileName = 'career_path.db';
@@ -142,6 +171,11 @@ class LocalDatabase {
     );
     if (nodes.isEmpty) throw Exception('Node $nodeId not found');
     final node = nodes.first;
+    final hasCourseLinks = await _hasTables(const [
+      'institute_classification',
+      'institute_courses',
+      'course_career_nodes',
+    ]);
 
     // Run all 3 resource queries in parallel
     final results = await Future.wait([
@@ -152,10 +186,7 @@ class LocalDatabase {
         [nodeId],
       ),
       db.rawQuery(
-        'SELECT i.id, i.source_id, i.name, i.city, i.district, i.state, '
-        'i.institution_type, i.website, i.description '
-        'FROM institutes i JOIN node_institutes ni ON ni.institute_id = i.id '
-        'WHERE ni.node_id = ? ORDER BY i.name',
+        hasCourseLinks ? _careerInstitutesSql : _linkedInstitutesSql,
         [nodeId],
       ),
       db.rawQuery(
@@ -173,7 +204,15 @@ class LocalDatabase {
       'intro': node['intro'],
       'books': results[0].map((b) => Map<String, dynamic>.from(b)).toList(),
       'institutes': results[1]
-          .map((i) => Map<String, dynamic>.from(i))
+          .map(
+            (i) => {
+              ...i,
+              'course_ids': [
+                for (final id in '${i['course_ids'] ?? ''}'.split(','))
+                  ?int.tryParse(id),
+              ],
+            },
+          )
           .toList(),
       'job_sectors': results[2]
           .map((j) => Map<String, dynamic>.from(j))
@@ -225,7 +264,8 @@ class LocalDatabase {
       ),
       db.rawQuery(
         'SELECT id, institute_id, name, level, credential, specialization, '
-        'duration, mode, eligibility, official_course_url '
+        'duration, mode, eligibility, official_course_url, '
+        'verification_status '
         'FROM institute_courses ORDER BY institute_id, name',
       ),
       db.rawQuery(
@@ -291,107 +331,6 @@ class LocalDatabase {
         'accreditations': accreditations[id] ?? const [],
       };
     }).toList();
-  }
-
-  /// State-research records before promotion into the public institute
-  /// catalog. Each row includes its verification state, locations, source
-  /// evidence, saved website status and any sourced course rows. Callers
-  /// should filter `record_status == 'verified'` for a public listing.
-  Future<List<Map<String, dynamic>>>
-  getStateInstituteResearchCandidates() async {
-    if (!await _hasTables(const [
-      'state_institute_research_candidates',
-      'state_institute_research_courses',
-      'state_institute_research_sources',
-      'state_institute_website_checks',
-    ])) {
-      return const [];
-    }
-    final results = await Future.wait([
-      db.rawQuery(
-        'SELECT c.candidate_id, c.name, c.city, c.district, c.state, '
-        'c.source_state, c.institution_type, c.website, c.description, '
-        'c.record_status, c.website_verification_status, '
-        'c.district_verification_status, c.description_verification_status, '
-        'c.course_catalogue_status, c.source_run_id, c.source_generated_on, '
-        'c.review_notes_json, w.website_url AS audited_website_url, '
-        'w.saved_website_verification_status, w.http_response_code, '
-        'w.http_check_result, w.site_responded, w.page_reachable, '
-        'w.content_type, w.response_bytes, w.checked_at_utc AS http_checked_at_utc, '
-        'w.error AS http_error '
-        'FROM state_institute_research_candidates c '
-        'LEFT JOIN state_institute_website_checks w '
-        'ON w.candidate_id = c.candidate_id '
-        'ORDER BY c.state, c.district, c.city, c.name',
-      ),
-      db.rawQuery(
-        'SELECT course_id, candidate_id, name, level, credential, '
-        'specialization, duration, mode, eligibility, official_course_url, '
-        'verification_status, mapping_gap, career_path_mappings_json '
-        'FROM state_institute_research_courses '
-        'ORDER BY candidate_id, level, name',
-      ),
-      db.rawQuery(
-        'SELECT candidate_id, source_type, source_url, supports '
-        'FROM state_institute_research_sources '
-        'ORDER BY candidate_id, source_type, source_url',
-      ),
-    ]);
-
-    final coursesByCandidate = <String, List<Map<String, dynamic>>>{};
-    for (final row in results[1]) {
-      final course = Map<String, dynamic>.from(row);
-      final encodedMappings = course.remove('career_path_mappings_json');
-      final decodedMappings = jsonDecode(encodedMappings as String? ?? '[]');
-      course['career_path_mappings'] = decodedMappings is List
-          ? decodedMappings
-          : const [];
-      (coursesByCandidate[row['candidate_id'] as String] ??= []).add(course);
-    }
-    final sourcesByCandidate = <String, List<Map<String, dynamic>>>{};
-    for (final row in results[2]) {
-      (sourcesByCandidate[row['candidate_id'] as String] ??= []).add(
-        Map<String, dynamic>.from(row),
-      );
-    }
-
-    return results[0]
-        .map((row) {
-          final candidate = Map<String, dynamic>.from(row);
-          final candidateId = candidate['candidate_id'] as String;
-          final encodedNotes = candidate.remove('review_notes_json');
-          final decodedNotes = jsonDecode(encodedNotes as String? ?? '[]');
-          candidate['review_notes'] = decodedNotes is List
-              ? decodedNotes
-              : const [];
-          candidate['courses'] = coursesByCandidate[candidateId] ?? const [];
-          candidate['source_evidence'] =
-              sourcesByCandidate[candidateId] ?? const [];
-          return candidate;
-        })
-        .toList(growable: false);
-  }
-
-  /// Aggregate outcome counts from the completed Google Apps Script website
-  /// check. Per-institute HTTP results are included with each research record.
-  Future<Map<String, dynamic>?> getStateInstituteWebsiteCheckSummary() async {
-    if (!await _hasTables(const ['state_institute_website_check_batches'])) {
-      return null;
-    }
-    final rows = await db.rawQuery(
-      'SELECT run_id, spreadsheet_url, checked_at_utc, total_rows, '
-      'result_counts_json, changed_count, same_count, source_note '
-      'FROM state_institute_website_check_batches '
-      'ORDER BY checked_at_utc DESC LIMIT 1',
-    );
-    if (rows.isEmpty) return null;
-    final summary = Map<String, dynamic>.from(rows.first);
-    final decodedCounts = jsonDecode(summary['result_counts_json'] as String);
-    summary['result_counts'] = decodedCounts is Map
-        ? Map<String, dynamic>.from(decodedCounts)
-        : const <String, dynamic>{};
-    summary.remove('result_counts_json');
-    return summary;
   }
 
   // ── Book catalog (every book with its career paths) — 2 queries ────────

@@ -374,8 +374,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get explore_serverDown =>
-      'Server is down.\nPlease contact admin (9807942950) to start the server.';
+  String get explore_serverDown => 'Server is down.\nPlease try again later.';
 
   @override
   String get explore_failedToLoadCategories => 'Failed to load categories';
@@ -536,14 +535,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'Search career paths...';
+  String get search_hint => 'Search careers or institutes…';
 
   @override
   String get search_emptyTitle => 'Search careers';
 
   @override
   String get search_emptySubtitle =>
-      'Type to search across all\nloaded career paths';
+      'Type to search all careers\nand institutes';
 
   @override
   String get search_noResultsTitle => 'No results';
@@ -615,14 +614,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'Top Institutes';
-
-  @override
-  String get sub_noInstitutesAvailable => 'No institutes available';
-
-  @override
   String sub_institutesCount(int count) {
-    return '$count institutes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count institutes',
+      one: '1 institute',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -644,8 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resources for this career path\nare being curated';
 
   @override
-  String get sub_serverDownError =>
-      'Server is down.\nPlease contact admin (9807942950) to start the server.';
+  String get sub_serverDownError => 'Server is down.\nPlease try again later.';
 
   @override
   String get sub_loadError =>
@@ -659,9 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'Career Path';
-
-  @override
-  String get compare_topInstitutes => 'Top Institutes';
 
   @override
   String get compare_jobSectors => 'Job Sectors';
@@ -1002,4 +997,226 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'Entry routes';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return 'For $career ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'All courses ($count)';
+  }
+
+  @override
+  String get institute_showMore => 'Show more';
+
+  @override
+  String institute_showAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'Course details not available yet';
+
+  @override
+  String get institute_approvalNotChecked => 'Approval status not checked';
+
+  @override
+  String get course_level => 'Level';
+
+  @override
+  String get course_duration => 'Duration';
+
+  @override
+  String get course_mode => 'Study mode';
+
+  @override
+  String get course_eligibility => 'Eligibility';
+
+  @override
+  String get course_levelUg => 'Undergraduate';
+
+  @override
+  String get course_levelIntegrated => 'Integrated';
+
+  @override
+  String get course_levelPg => 'Postgraduate';
+
+  @override
+  String get course_levelPgDiploma => 'Postgraduate diploma';
+
+  @override
+  String get course_levelFellowship => 'Fellowship or super-speciality';
+
+  @override
+  String get course_levelDoctoral => 'Doctoral';
+
+  @override
+  String get course_levelDiploma => 'Diploma';
+
+  @override
+  String get course_levelCertificate => 'Certificate';
+
+  @override
+  String get course_levelOther => 'Other courses';
+
+  @override
+  String get course_modeOnline => 'Online';
+
+  @override
+  String get course_modeDistance => 'Distance';
+
+  @override
+  String get course_modeBlended => 'Blended';
+
+  @override
+  String get course_modePartTime => 'Part-time';
+
+  @override
+  String get course_modeFullTime => 'Full-time';
+
+  @override
+  String get course_modeEvening => 'Evening';
+
+  @override
+  String get course_modeOnCampus => 'On campus';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'Official source';
+
+  @override
+  String get course_officialSourcePdf => 'Official source (PDF)';
+
+  @override
+  String get course_programmeFamily => 'Group of programmes';
+
+  @override
+  String get course_checkOfficial =>
+      'Check eligibility, fees and dates on the official page.';
+
+  @override
+  String get common_linkFailed =>
+      'This link could not be opened. Check your connection.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses for this career',
+      one: '1 course for this career',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sub_institutesAndCourses => 'Institutes and courses';
+
+  @override
+  String get institute_searchHint => 'Search institutes or courses';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'State: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'Study level';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$shown of $total institutes';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'With course details ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'No course listed for this career yet ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return 'No institutes listed in $state';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count institutes for this career are listed in other states.',
+      one: '1 institute for this career is listed in another state.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get institute_showAllIndia => 'Show all India';
+
+  @override
+  String get institute_clearFilters => 'Clear filters';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain colleges by group and rank';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colleges are listed in other states.',
+      one: '1 college is listed in another state.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get institute_heading => 'Institutes';
+
+  @override
+  String get ai_openInstitute => 'Open institute page';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath could not open its data. Free some storage and try again.';
 }

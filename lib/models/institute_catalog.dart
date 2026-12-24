@@ -15,6 +15,9 @@ class InstituteCourse {
   final String? eligibility;
   final String? officialUrl;
 
+  /// `verified`, or `verified_programme_family` for a group of programmes.
+  final String? verificationStatus;
+
   /// Career path slugs this course leads to (from `course_career_nodes`).
   final List<String> careerSlugs;
 
@@ -28,6 +31,7 @@ class InstituteCourse {
     this.mode,
     this.eligibility,
     this.officialUrl,
+    this.verificationStatus,
     this.careerSlugs = const [],
   });
 
@@ -42,6 +46,7 @@ class InstituteCourse {
         mode: json['mode'] as String?,
         eligibility: json['eligibility'] as String?,
         officialUrl: json['official_course_url'] as String?,
+        verificationStatus: json['verification_status'] as String?,
         careerSlugs: (json['career_slugs'] as List? ?? const [])
             .map((slug) => slug.toString())
             .toList(growable: false),
@@ -57,6 +62,7 @@ class InstituteCourse {
     'mode': mode,
     'eligibility': eligibility,
     'official_course_url': officialUrl,
+    'verification_status': verificationStatus,
     'career_slugs': careerSlugs,
   };
 }

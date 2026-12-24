@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:career_path/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,4 +39,26 @@ void main() {
       }
     },
   );
+
+  test('institute, course and filter texts exist in every language', () {
+    Map<String, dynamic> read(String language) =>
+        jsonDecode(File('lib/l10n/app_$language.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    final keys = read('en').keys.where(
+      RegExp(r'^(institute_|course_|resource_filter|sub_institutes)').hasMatch,
+    );
+    expect(keys, isNotEmpty);
+    for (final locale in AppLocalizations.supportedLocales) {
+      expect(read(locale.languageCode).keys, containsAll(keys));
+    }
+  });
+
+  test('no phone number is written into the texts', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      expect(
+        File('lib/l10n/app_${locale.languageCode}.arb').readAsStringSync(),
+        isNot(matches(RegExp(r'\d[\d \-]{7,}\d'))),
+      );
+    }
+  });
 }

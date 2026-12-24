@@ -21,6 +21,14 @@ The dropped row's own data is handled like this:
 
 Re-running the research import for the dropped row's source id would recreate it.
 
+REIMPORTED lists the pairs where the older row has no research source_id and the
+2026-11 import added the institute again. Nothing is lost: load_family_batch.merge_into
+moves the courses and links to the older row, which also takes the source id, so a
+re-import finds it, plus the newer checked website and the district.
+
+CLEANED corrects two imported names. One also held a phone number in its source id,
+so a re-import of that record would add it again (the importer then warns).
+
 A fix is refused when a name differs, when the rows share no campus place, or
 when a course of the dropped row has no counterpart in the kept row. A table that
 references institutes and is not listed below stops the run, so a new table never
@@ -42,7 +50,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from load_family_batch import DEFAULT_DATABASE, BatchError, institute_references
+from load_family_batch import DEFAULT_DATABASE, BatchError, institute_references, merge_into
 
 
 @dataclass(frozen=True)
@@ -58,6 +66,27 @@ class Merge:
 MERGES: tuple[Merge, ...] = (
     Merge(714, "Acharya Narendra Deva University of Agriculture and Technology",
           674, "Acharya Narendra Deva University of Agriculture & Technology, Kumarganj, Ayodhya"),
+)
+
+REIMPORTED: tuple[Merge, ...] = (
+    Merge(175, "Symbiosis Law School", 1069, "Symbiosis Law School, Pune"),
+    Merge(148, "Symbiosis Institute of Business Management (SIBM)",
+          1070, "Symbiosis Institute of Business Management"),
+    Merge(768, "Indian Institute of Science Education and Research Pune",
+          1071, "Indian Institute of Science Education & Research Pune"),
+    Merge(209, "Tata Institute of Fundamental Research (TIFR)",
+          1088, "Tata Institute of Fundamental Research"),
+    Merge(1033, "Dr. Panjabrao Deshmukh Krishi Vidyapeeth",
+          1095, "Dr. Punjabrao Deshmukh Krishi Vidyapeeth"),
+    Merge(987, "National Law University of Meghalaya",
+          1111, "The National Law University of Meghalaya"),
+)
+
+# (id, city, corrected name, corrected source id)
+CLEANED = (
+    (685, "Muzaffarnagar", "C.C.R.D. College, Muzaffarnagar", "c-c-r-d-college-muzaffarnagar"),
+    (673, "Indore", "School of Computer and Electronics, IPS Academy, Indore",
+     "school-of-computer-and-electronics-ips-academy-rajendra-nagar-a-b-road-indore-452012"),
 )
 
 # (table, column) pairs that point at institutes(id). Every pair must be listed.
@@ -129,10 +158,30 @@ def _merge(connection: sqlite3.Connection, merge: Merge, verified_at: str) -> st
     return f"{merge.drop_name} ({drop}) -> {merge.keep_name} ({keep}), {filled} specializations copied"
 
 
+def _merge_reimported(connection: sqlite3.Connection, merge: Merge) -> str:
+    website, district = connection.execute(
+        "SELECT website, district FROM institutes WHERE id = ?", (merge.drop_id,)).fetchone()
+    merge_into(connection, merge.keep_id, merge.drop_id)
+    connection.execute("UPDATE institutes SET website = COALESCE(?, website), district = COALESCE(district, ?) WHERE id = ?",
+                       (website, district, merge.keep_id))
+    return f"{merge.drop_name} ({merge.drop_id}) -> {merge.keep_name} ({merge.keep_id})"
+
+
+def _clean_names(connection: sqlite3.Connection) -> list[int]:
+    """Ids of the rows corrected. The old text is not printed: it can hold contact details."""
+    return [
+        institute_id for institute_id, city, name, source_id in CLEANED
+        if connection.execute(
+            "UPDATE institutes SET name = ?, source_id = ? WHERE id = ? AND lower(city) = lower(?) "
+            "AND (name <> ? OR source_id <> ?)",
+            (name, source_id, institute_id, city, name, source_id)).rowcount
+    ]
+
+
 def apply(connection: sqlite3.Connection, verified_at: str) -> dict[str, list[str]]:
     """Apply every merge that is still needed. Refused merges are listed, nothing else changes."""
     report: dict[str, list[str]] = {"merged": [], "already_applied": [], "refused": []}
-    for merge in MERGES:
+    for merge in MERGES + REIMPORTED:
         label = f"{merge.drop_id} -> {merge.keep_id}"
         if _name(connection, merge.keep_id) != merge.keep_name:
             report["refused"].append(f"{label}: the row to keep has no institute with this id and name")
@@ -142,6 +191,9 @@ def apply(connection: sqlite3.Connection, verified_at: str) -> dict[str, list[st
             continue
         if _name(connection, merge.drop_id) != merge.drop_name:
             report["refused"].append(f"{label}: the duplicate is now named '{_name(connection, merge.drop_id)}'")
+            continue
+        if merge in REIMPORTED:
+            report["merged"].append(_merge_reimported(connection, merge))
             continue
         if connection.execute(
                 "SELECT 1 FROM campuses a JOIN campuses b ON a.place_id = b.place_id "
@@ -154,6 +206,7 @@ def apply(connection: sqlite3.Connection, verified_at: str) -> dict[str, list[st
                                      f"first '{unmatched[0]}'")
             continue
         report["merged"].append(_merge(connection, merge, verified_at))
+    report["cleaned"] = [str(institute_id) for institute_id in _clean_names(connection)]
 
     problems = connection.execute("PRAGMA foreign_key_check").fetchall()
     if problems:

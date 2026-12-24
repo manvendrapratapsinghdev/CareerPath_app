@@ -388,7 +388,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'சேவையகம் செயலிழந்துள்ளது.\nசேவையகத்தைத் தொடங்க நிர்வாகி (9807942950) ஐ தொடர்பு கொள்ளுங்கள்.';
+      'சேவையகம் செயலிழந்துள்ளது.\nசிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get explore_failedToLoadCategories => 'வகைகளை ஏற்ற இயலவில்லை';
@@ -550,14 +550,14 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'தொழில் பாதைகளைத் தேடுங்கள்...';
+  String get search_hint => 'தொழில் அல்லது நிறுவனத்தைத் தேடுங்கள்…';
 
   @override
   String get search_emptyTitle => 'தொழில்களைத் தேடுங்கள்';
 
   @override
   String get search_emptySubtitle =>
-      'ஏற்றப்பட்ட அனைத்து தொழில் பாதைகளிலும்\nதேட தட்டச்சு செய்யுங்கள்';
+      'அனைத்து தொழில்கள் மற்றும் நிறுவனங்களில்\nதேட தட்டச்சு செய்யுங்கள்';
 
   @override
   String get search_noResultsTitle => 'முடிவுகள் இல்லை';
@@ -575,26 +575,26 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'வடிகட்டி';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'இடத்தின்படி வடிகட்டவும்';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'இடங்களைத் தேடுங்கள்...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'அழிக்கவும்';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'வடிப்பான்களைப் பயன்படுத்து';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'அனைத்து இடங்கள்';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count தேர்ந்தெடுக்கப்பட்டது';
   }
 
   @override
@@ -629,14 +629,14 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'சிறந்த நிறுவனங்கள்';
-
-  @override
-  String get sub_noInstitutesAvailable => 'நிறுவனங்கள் எதுவும் இல்லை';
-
-  @override
   String sub_institutesCount(int count) {
-    return '$count நிறுவனங்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நிறுவனங்கள்',
+      one: '$count நிறுவனம்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -659,7 +659,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'சேவையகம் செயலிழந்துள்ளது.\nசேவையகத்தைத் தொடங்க நிர்வாகி (9807942950) ஐ தொடர்பு கொள்ளுங்கள்.';
+      'சேவையகம் செயலிழந்துள்ளது.\nசிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get sub_loadError =>
@@ -673,9 +673,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'தொழில் பாதை';
-
-  @override
-  String get compare_topInstitutes => 'சிறந்த நிறுவனங்கள்';
 
   @override
   String get compare_jobSectors => 'வேலை துறைகள்';
@@ -1021,4 +1018,216 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'சேர்க்கை வழிகள்';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count படிப்புகள்',
+      one: '$count படிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career - இதற்கானவை ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'அனைத்து படிப்புகள் ($count)';
+  }
+
+  @override
+  String get institute_showMore => 'மேலும் காட்டு';
+
+  @override
+  String institute_showAll(int count) {
+    return 'அனைத்து $count-ஐயும் காட்டு';
+  }
+
+  @override
+  String get institute_noCourseDetails =>
+      'படிப்பு விவரங்கள் இன்னும் கிடைக்கவில்லை';
+
+  @override
+  String get institute_approvalNotChecked =>
+      'அங்கீகார நிலை சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get course_level => 'நிலை';
+
+  @override
+  String get course_duration => 'காலம்';
+
+  @override
+  String get course_mode => 'படிக்கும் முறை';
+
+  @override
+  String get course_eligibility => 'தகுதி';
+
+  @override
+  String get course_levelUg => 'இளநிலை';
+
+  @override
+  String get course_levelIntegrated => 'ஒருங்கிணைந்த';
+
+  @override
+  String get course_levelPg => 'முதுநிலை';
+
+  @override
+  String get course_levelPgDiploma => 'முதுநிலை டிப்ளமோ';
+
+  @override
+  String get course_levelFellowship => 'ஃபெலோஷிப் அல்லது உயர் சிறப்பு';
+
+  @override
+  String get course_levelDoctoral => 'முனைவர்';
+
+  @override
+  String get course_levelDiploma => 'டிப்ளமோ';
+
+  @override
+  String get course_levelCertificate => 'சான்றிதழ்';
+
+  @override
+  String get course_levelOther => 'பிற படிப்புகள்';
+
+  @override
+  String get course_modeOnline => 'ஆன்லைன்';
+
+  @override
+  String get course_modeDistance => 'தொலைதூரக் கல்வி';
+
+  @override
+  String get course_modeBlended => 'ஆன்லைன் மற்றும் வளாகம்';
+
+  @override
+  String get course_modePartTime => 'பகுதிநேரம்';
+
+  @override
+  String get course_modeFullTime => 'முழுநேரம்';
+
+  @override
+  String get course_modeEvening => 'மாலை வகுப்புகள்';
+
+  @override
+  String get course_modeOnCampus => 'வளாகத்தில்';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ஆண்டுகள்',
+      one: '$count ஆண்டு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள்',
+      one: '$count மாதம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'அதிகாரப்பூர்வ ஆதாரம்';
+
+  @override
+  String get course_officialSourcePdf => 'அதிகாரப்பூர்வ ஆதாரம் (PDF)';
+
+  @override
+  String get course_programmeFamily => 'பாடத்திட்டங்களின் தொகுப்பு';
+
+  @override
+  String get course_checkOfficial =>
+      'தகுதி, கட்டணம், தேதிகளை அதிகாரப்பூர்வ பக்கத்தில் சரிபார்க்கவும்.';
+
+  @override
+  String get common_linkFailed =>
+      'இந்த இணைப்பைத் திறக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்தத் தொழிலுக்கு $count படிப்புகள்',
+      one: 'இந்தத் தொழிலுக்கு $count படிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sub_institutesAndCourses => 'நிறுவனங்களும் படிப்புகளும்';
+
+  @override
+  String get institute_searchHint => 'நிறுவனம் அல்லது படிப்பைத் தேடுங்கள்';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'மாநிலம்: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'கல்வி நிலை';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total நிறுவனங்களில் $shown';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'படிப்பு விவரங்களுடன் ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'இந்தத் தொழிலுக்கு இன்னும் படிப்பு பட்டியலிடப்படவில்லை ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state: நிறுவனங்கள் எதுவும் பட்டியலில் இல்லை';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'இந்தத் தொழிலுக்கு பிற மாநிலங்களில் $count நிறுவனங்கள் பட்டியலில் உள்ளன.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'இந்தியா முழுவதும் காட்டு';
+
+  @override
+  String get institute_clearFilters => 'வடிப்பான்களை அழிக்கவும்';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain கல்லூரிகள், குழு மற்றும் தரவரிசைப்படி';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'பிற மாநிலங்களில் $count கல்லூரிகள் பட்டியலில் உள்ளன.';
+  }
+
+  @override
+  String get institute_heading => 'நிறுவனங்கள்';
+
+  @override
+  String get ai_openInstitute => 'நிறுவனப் பக்கத்தைத் திறக்கவும்';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath தனது தரவைத் திறக்க முடியவில்லை. சிறிது சேமிப்பிடத்தை காலி செய்து மீண்டும் முயற்சிக்கவும்.';
 }

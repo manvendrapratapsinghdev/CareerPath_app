@@ -815,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @explore_serverDown.
   ///
   /// In en, this message translates to:
-  /// **'Server is down.\nPlease contact admin (9807942950) to start the server.'**
+  /// **'Server is down.\nPlease try again later.'**
   String get explore_serverDown;
 
   /// No description provided for @explore_failedToLoadCategories.
@@ -1097,7 +1097,7 @@ abstract class AppLocalizations {
   /// No description provided for @search_hint.
   ///
   /// In en, this message translates to:
-  /// **'Search career paths...'**
+  /// **'Search careers or institutes…'**
   String get search_hint;
 
   /// No description provided for @search_emptyTitle.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @search_emptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Type to search across all\nloaded career paths'**
+  /// **'Type to search all careers\nand institutes'**
   String get search_emptySubtitle;
 
   /// No description provided for @search_noResultsTitle.
@@ -1232,22 +1232,10 @@ abstract class AppLocalizations {
   /// **'{count} books'**
   String sub_booksCount(int count);
 
-  /// No description provided for @sub_topInstitutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Institutes'**
-  String get sub_topInstitutes;
-
-  /// No description provided for @sub_noInstitutesAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No institutes available'**
-  String get sub_noInstitutesAvailable;
-
   /// No description provided for @sub_institutesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} institutes'**
+  /// **'{count, plural, one{1 institute} other{{count} institutes}}'**
   String sub_institutesCount(int count);
 
   /// No description provided for @sub_jobSectors.
@@ -1283,7 +1271,7 @@ abstract class AppLocalizations {
   /// No description provided for @sub_serverDownError.
   ///
   /// In en, this message translates to:
-  /// **'Server is down.\nPlease contact admin (9807942950) to start the server.'**
+  /// **'Server is down.\nPlease try again later.'**
   String get sub_serverDownError;
 
   /// No description provided for @sub_loadError.
@@ -1309,12 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Career Path'**
   String get compare_careerPath;
-
-  /// No description provided for @compare_topInstitutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Institutes'**
-  String get compare_topInstitutes;
 
   /// No description provided for @compare_jobSectors.
   ///
@@ -1927,6 +1909,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry routes'**
   String get institute_entryRoutesSummary;
+
+  /// No description provided for @institute_courseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 course} other{{count} courses}}'**
+  String institute_courseCount(int count);
+
+  /// No description provided for @institute_forCareer.
+  ///
+  /// In en, this message translates to:
+  /// **'For {career} ({count})'**
+  String institute_forCareer(String career, int count);
+
+  /// No description provided for @institute_allCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'All courses ({count})'**
+  String institute_allCourses(int count);
+
+  /// No description provided for @institute_showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get institute_showMore;
+
+  /// No description provided for @institute_showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String institute_showAll(int count);
+
+  /// No description provided for @institute_noCourseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details not available yet'**
+  String get institute_noCourseDetails;
+
+  /// No description provided for @institute_approvalNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval status not checked'**
+  String get institute_approvalNotChecked;
+
+  /// No description provided for @course_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get course_level;
+
+  /// No description provided for @course_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get course_duration;
+
+  /// No description provided for @course_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Study mode'**
+  String get course_mode;
+
+  /// No description provided for @course_eligibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligibility'**
+  String get course_eligibility;
+
+  /// No description provided for @course_levelUg.
+  ///
+  /// In en, this message translates to:
+  /// **'Undergraduate'**
+  String get course_levelUg;
+
+  /// No description provided for @course_levelIntegrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated'**
+  String get course_levelIntegrated;
+
+  /// No description provided for @course_levelPg.
+  ///
+  /// In en, this message translates to:
+  /// **'Postgraduate'**
+  String get course_levelPg;
+
+  /// No description provided for @course_levelPgDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Postgraduate diploma'**
+  String get course_levelPgDiploma;
+
+  /// No description provided for @course_levelFellowship.
+  ///
+  /// In en, this message translates to:
+  /// **'Fellowship or super-speciality'**
+  String get course_levelFellowship;
+
+  /// No description provided for @course_levelDoctoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctoral'**
+  String get course_levelDoctoral;
+
+  /// No description provided for @course_levelDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Diploma'**
+  String get course_levelDiploma;
+
+  /// No description provided for @course_levelCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get course_levelCertificate;
+
+  /// No description provided for @course_levelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other courses'**
+  String get course_levelOther;
+
+  /// No description provided for @course_modeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get course_modeOnline;
+
+  /// No description provided for @course_modeDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get course_modeDistance;
+
+  /// No description provided for @course_modeBlended.
+  ///
+  /// In en, this message translates to:
+  /// **'Blended'**
+  String get course_modeBlended;
+
+  /// No description provided for @course_modePartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-time'**
+  String get course_modePartTime;
+
+  /// No description provided for @course_modeFullTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-time'**
+  String get course_modeFullTime;
+
+  /// No description provided for @course_modeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get course_modeEvening;
+
+  /// No description provided for @course_modeOnCampus.
+  ///
+  /// In en, this message translates to:
+  /// **'On campus'**
+  String get course_modeOnCampus;
+
+  /// No description provided for @course_years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 year} other{{count} years}}'**
+  String course_years(int count);
+
+  /// No description provided for @course_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 month} other{{count} months}}'**
+  String course_months(int count);
+
+  /// No description provided for @course_officialSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Official source'**
+  String get course_officialSource;
+
+  /// No description provided for @course_officialSourcePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Official source (PDF)'**
+  String get course_officialSourcePdf;
+
+  /// No description provided for @course_programmeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Group of programmes'**
+  String get course_programmeFamily;
+
+  /// No description provided for @course_checkOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Check eligibility, fees and dates on the official page.'**
+  String get course_checkOfficial;
+
+  /// No description provided for @common_linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This link could not be opened. Check your connection.'**
+  String get common_linkFailed;
+
+  /// No description provided for @institute_coursesForCareer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 course for this career} other{{count} courses for this career}}'**
+  String institute_coursesForCareer(int count);
+
+  /// No description provided for @sub_institutesAndCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutes and courses'**
+  String get sub_institutesAndCourses;
+
+  /// No description provided for @institute_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search institutes or courses'**
+  String get institute_searchHint;
+
+  /// No description provided for @institute_stateChip.
+  ///
+  /// In en, this message translates to:
+  /// **'State: {state}'**
+  String institute_stateChip(String state);
+
+  /// No description provided for @institute_studyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Study level'**
+  String get institute_studyLevel;
+
+  /// No description provided for @institute_shownOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} institutes'**
+  String institute_shownOfTotal(int shown, int total);
+
+  /// No description provided for @institute_withCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'With course details ({count})'**
+  String institute_withCourses(int count);
+
+  /// No description provided for @institute_withoutCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No course listed for this career yet ({count})'**
+  String institute_withoutCourses(int count);
+
+  /// No description provided for @institute_noneInState.
+  ///
+  /// In en, this message translates to:
+  /// **'No institutes listed in {state}'**
+  String institute_noneInState(String state);
+
+  /// No description provided for @institute_noneInStateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 institute for this career is listed in another state.} other{{count} institutes for this career are listed in other states.}}'**
+  String institute_noneInStateHint(int count);
+
+  /// No description provided for @institute_showAllIndia.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all India'**
+  String get institute_showAllIndia;
+
+  /// No description provided for @institute_clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get institute_clearFilters;
+
+  /// No description provided for @institute_ladderForDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} colleges by group and rank'**
+  String institute_ladderForDomain(String domain);
+
+  /// No description provided for @institute_noneInStateLadderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 college is listed in another state.} other{{count} colleges are listed in other states.}}'**
+  String institute_noneInStateLadderHint(int count);
+
+  /// No description provided for @institute_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutes'**
+  String get institute_heading;
+
+  /// No description provided for @ai_openInstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Open institute page'**
+  String get ai_openInstitute;
+
+  /// No description provided for @app_dataOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'CareerPath could not open its data. Free some storage and try again.'**
+  String get app_dataOpenFailed;
 }
 
 class _AppLocalizationsDelegate

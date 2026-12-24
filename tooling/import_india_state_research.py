@@ -19,8 +19,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from domain_tiers import assign_tiers
+from load_family_batch import warn_near_matches
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATABASE = REPO_ROOT / "assets/data/career_path.db"
+SHIPPED_DATABASE = REPO_ROOT / "assets/data/career_path.db"
 DEFAULT_RESEARCH_DIR = (
     REPO_ROOT / "research/state_data/india-coverage-20261108"
 )
@@ -456,6 +459,7 @@ def insert_or_update_core_institute(
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             values,
         )
+        warn_near_matches(connection, int(cursor.lastrowid))
         return int(cursor.lastrowid), True
 
     connection.execute(
@@ -1118,6 +1122,8 @@ def import_research(
             campus_count,
             ranking_count,
         ) = import_verified_core(connection, records)
+        # New career links move institutes onto (or up) the college ladders.
+        assign_tiers(connection)
         foreign_key_errors = {
             tuple(row) for row in connection.execute("PRAGMA foreign_key_check")
         }
@@ -1184,14 +1190,18 @@ def import_research(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--database", type=Path, required=True,
+                        help="a working copy of the full archive, never the shipped file")
     parser.add_argument("--research-dir", type=Path, default=DEFAULT_RESEARCH_DIR)
     parser.add_argument(
         "--apply",
         action="store_true",
         help="Write the state research data into SQLite; default is dry-run.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.database.resolve() == SHIPPED_DATABASE.resolve():
+        parser.error("the shipped database no longer holds the review tables; use a copy of the full archive")
+    return args
 
 
 def main() -> None:

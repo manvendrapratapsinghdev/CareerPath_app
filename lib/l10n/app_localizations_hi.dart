@@ -375,7 +375,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'सर्वर बंद है।\nकृपया सर्वर शुरू करने के लिए एडमिन (9807942950) से संपर्क करें।';
+      'सर्वर बंद है।\nकृपया थोड़ी देर बाद फिर से प्रयास करें।';
 
   @override
   String get explore_failedToLoadCategories => 'श्रेणियाँ लोड करने में विफल';
@@ -534,14 +534,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'करियर पथ खोजें...';
+  String get search_hint => 'करियर या संस्थान खोजें…';
 
   @override
   String get search_emptyTitle => 'करियर खोजें';
 
   @override
   String get search_emptySubtitle =>
-      'सभी लोड किए गए करियर पथों में\nखोजने के लिए टाइप करें';
+      'सभी करियर और संस्थानों में\nखोजने के लिए टाइप करें';
 
   @override
   String get search_noResultsTitle => 'कोई परिणाम नहीं';
@@ -559,26 +559,26 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'फ़िल्टर';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'स्थान के अनुसार फ़िल्टर करें';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'स्थान खोजें...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'साफ़ करें';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'फ़िल्टर लागू करें';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'सभी स्थान';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count चुने गए';
   }
 
   @override
@@ -613,12 +613,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'शीर्ष संस्थान';
-
-  @override
-  String get sub_noInstitutesAvailable => 'कोई संस्थान उपलब्ध नहीं';
-
-  @override
   String sub_institutesCount(int count) {
     return '$count संस्थान';
   }
@@ -643,7 +637,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'सर्वर बंद है।\nकृपया सर्वर शुरू करने के लिए एडमिन (9807942950) से संपर्क करें।';
+      'सर्वर बंद है।\nकृपया थोड़ी देर बाद फिर से प्रयास करें।';
 
   @override
   String get sub_loadError =>
@@ -657,9 +651,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'करियर पथ';
-
-  @override
-  String get compare_topInstitutes => 'शीर्ष संस्थान';
 
   @override
   String get compare_jobSectors => 'नौकरी क्षेत्र';
@@ -997,4 +988,196 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'प्रवेश के रास्ते';
+
+  @override
+  String institute_courseCount(int count) {
+    return '$count कोर्स';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career के लिए ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'सभी कोर्स ($count)';
+  }
+
+  @override
+  String get institute_showMore => 'और दिखाएं';
+
+  @override
+  String institute_showAll(int count) {
+    return 'सभी $count दिखाएं';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'कोर्स की जानकारी अभी उपलब्ध नहीं है';
+
+  @override
+  String get institute_approvalNotChecked => 'मान्यता की जाँच नहीं हुई है';
+
+  @override
+  String get course_level => 'स्तर';
+
+  @override
+  String get course_duration => 'अवधि';
+
+  @override
+  String get course_mode => 'पढ़ाई का तरीका';
+
+  @override
+  String get course_eligibility => 'योग्यता';
+
+  @override
+  String get course_levelUg => 'स्नातक';
+
+  @override
+  String get course_levelIntegrated => 'एकीकृत';
+
+  @override
+  String get course_levelPg => 'स्नातकोत्तर';
+
+  @override
+  String get course_levelPgDiploma => 'स्नातकोत्तर डिप्लोमा';
+
+  @override
+  String get course_levelFellowship => 'फेलोशिप या सुपर-स्पेशियलिटी';
+
+  @override
+  String get course_levelDoctoral => 'डॉक्टरेट';
+
+  @override
+  String get course_levelDiploma => 'डिप्लोमा';
+
+  @override
+  String get course_levelCertificate => 'सर्टिफिकेट';
+
+  @override
+  String get course_levelOther => 'अन्य कोर्स';
+
+  @override
+  String get course_modeOnline => 'ऑनलाइन';
+
+  @override
+  String get course_modeDistance => 'दूरस्थ शिक्षा';
+
+  @override
+  String get course_modeBlended => 'ऑनलाइन और कैंपस दोनों';
+
+  @override
+  String get course_modePartTime => 'अंशकालिक';
+
+  @override
+  String get course_modeFullTime => 'पूर्णकालिक';
+
+  @override
+  String get course_modeEvening => 'शाम की कक्षाएं';
+
+  @override
+  String get course_modeOnCampus => 'कैंपस में';
+
+  @override
+  String course_years(int count) {
+    return '$count वर्ष';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महीने',
+      one: '$count महीना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'आधिकारिक स्रोत';
+
+  @override
+  String get course_officialSourcePdf => 'आधिकारिक स्रोत (PDF)';
+
+  @override
+  String get course_programmeFamily => 'कई कार्यक्रमों का समूह';
+
+  @override
+  String get course_checkOfficial =>
+      'योग्यता, फीस और तारीखें आधिकारिक पेज पर जाँचें।';
+
+  @override
+  String get common_linkFailed =>
+      'यह लिंक नहीं खुल सका। अपना इंटरनेट कनेक्शन जाँचें।';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    return 'इस करियर के लिए $count कोर्स';
+  }
+
+  @override
+  String get sub_institutesAndCourses => 'संस्थान और कोर्स';
+
+  @override
+  String get institute_searchHint => 'संस्थान या कोर्स खोजें';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'राज्य: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'पढ़ाई का स्तर';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total में से $shown संस्थान';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'कोर्स की जानकारी के साथ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'इस करियर के लिए अभी कोई कोर्स सूचीबद्ध नहीं ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state में कोई संस्थान सूचीबद्ध नहीं है';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'इस करियर के लिए अन्य राज्यों में $count संस्थान सूचीबद्ध हैं।';
+  }
+
+  @override
+  String get institute_showAllIndia => 'पूरे भारत के दिखाएं';
+
+  @override
+  String get institute_clearFilters => 'फ़िल्टर हटाएं';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain के कॉलेज, समूह और रैंक के अनुसार';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'अन्य राज्यों में $count कॉलेज सूचीबद्ध हैं।';
+  }
+
+  @override
+  String get institute_heading => 'संस्थान';
+
+  @override
+  String get ai_openInstitute => 'संस्थान का पेज खोलें';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath अपना डेटा नहीं खोल सका। फ़ोन में कुछ जगह खाली करें और फिर प्रयास करें।';
 }

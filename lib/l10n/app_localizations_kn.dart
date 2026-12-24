@@ -383,7 +383,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get explore_serverDown =>
-      'ಸರ್ವರ್ ಕೆಳಗಿದೆ.\nದಯವಿಟ್ಟು ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಲು ನಿರ್ವಾಹಕರನ್ನು (9807942950) ಸಂಪರ್ಕಿಸಿ.';
+      'ಸರ್ವರ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ.\nದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get explore_failedToLoadCategories =>
@@ -545,14 +545,14 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get search_hint => 'ವೃತ್ತಿ ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ...';
+  String get search_hint => 'ವೃತ್ತಿ ಅಥವಾ ಸಂಸ್ಥೆ ಹುಡುಕಿ…';
 
   @override
   String get search_emptyTitle => 'ವೃತ್ತಿಗಳನ್ನು ಹುಡುಕಿ';
 
   @override
   String get search_emptySubtitle =>
-      'ಎಲ್ಲಾ ಲೋಡ್ ಆದ ವೃತ್ತಿ\nಮಾರ್ಗಗಳಲ್ಲಿ ಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ';
+      'ಎಲ್ಲಾ ವೃತ್ತಿ ಮತ್ತು ಸಂಸ್ಥೆಗಳಲ್ಲಿ\nಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ';
 
   @override
   String get search_noResultsTitle => 'ಯಾವ ಫಲಿತಾಂಶಗಳೂ ಇಲ್ಲ';
@@ -570,26 +570,26 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get resource_filterTooltip => 'Filter';
+  String get resource_filterTooltip => 'ಫಿಲ್ಟರ್';
 
   @override
-  String get resource_filterLocationTitle => 'Filter by location';
+  String get resource_filterLocationTitle => 'ಸ್ಥಳದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ';
 
   @override
-  String get resource_filterSearchHint => 'Search locations...';
+  String get resource_filterSearchHint => 'ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಿ...';
 
   @override
-  String get resource_filterClear => 'Clear';
+  String get resource_filterClear => 'ತೆರವುಗೊಳಿಸಿ';
 
   @override
-  String get resource_filterApply => 'Apply filters';
+  String get resource_filterApply => 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ';
 
   @override
-  String get resource_filterAllLocations => 'All locations';
+  String get resource_filterAllLocations => 'ಎಲ್ಲಾ ಸ್ಥಳಗಳು';
 
   @override
   String resource_filterSelectedCount(int count) {
-    return '$count selected';
+    return '$count ಆಯ್ಕೆಯಾಗಿದೆ';
   }
 
   @override
@@ -624,14 +624,14 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get sub_topInstitutes => 'ಉನ್ನತ ಸಂಸ್ಥೆಗಳು';
-
-  @override
-  String get sub_noInstitutesAvailable => 'ಯಾವ ಸಂಸ್ಥೆಗಳೂ ಲಭ್ಯವಿಲ್ಲ';
-
-  @override
   String sub_institutesCount(int count) {
-    return '$count ಸಂಸ್ಥೆಗಳು';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಸಂಸ್ಥೆಗಳು',
+      one: '$count ಸಂಸ್ಥೆ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -654,7 +654,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get sub_serverDownError =>
-      'ಸರ್ವರ್ ಕೆಳಗಿದೆ.\nದಯವಿಟ್ಟು ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಲು ನಿರ್ವಾಹಕರನ್ನು (9807942950) ಸಂಪರ್ಕಿಸಿ.';
+      'ಸರ್ವರ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ.\nದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get sub_loadError =>
@@ -669,9 +669,6 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get compare_careerPath => 'ವೃತ್ತಿ ಮಾರ್ಗ';
-
-  @override
-  String get compare_topInstitutes => 'ಉನ್ನತ ಸಂಸ್ಥೆಗಳು';
 
   @override
   String get compare_jobSectors => 'ಉದ್ಯೋಗ ಕ್ಷೇತ್ರಗಳು';
@@ -1014,4 +1011,214 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get institute_entryRoutesSummary => 'ಪ್ರವೇಶದ ಮಾರ್ಗಗಳು';
+
+  @override
+  String institute_courseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಕೋರ್ಸ್‌ಗಳು',
+      one: '$count ಕೋರ್ಸ್',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String institute_forCareer(String career, int count) {
+    return '$career ಗಾಗಿ ($count)';
+  }
+
+  @override
+  String institute_allCourses(int count) {
+    return 'ಎಲ್ಲಾ ಕೋರ್ಸ್‌ಗಳು ($count)';
+  }
+
+  @override
+  String get institute_showMore => 'ಇನ್ನಷ್ಟು ತೋರಿಸಿ';
+
+  @override
+  String institute_showAll(int count) {
+    return 'ಎಲ್ಲಾ $count ತೋರಿಸಿ';
+  }
+
+  @override
+  String get institute_noCourseDetails => 'ಕೋರ್ಸ್ ವಿವರಗಳು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get institute_approvalNotChecked => 'ಮಾನ್ಯತೆಯ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿಲ್ಲ';
+
+  @override
+  String get course_level => 'ಹಂತ';
+
+  @override
+  String get course_duration => 'ಅವಧಿ';
+
+  @override
+  String get course_mode => 'ಅಧ್ಯಯನ ವಿಧಾನ';
+
+  @override
+  String get course_eligibility => 'ಅರ್ಹತೆ';
+
+  @override
+  String get course_levelUg => 'ಪದವಿ';
+
+  @override
+  String get course_levelIntegrated => 'ಸಂಯೋಜಿತ';
+
+  @override
+  String get course_levelPg => 'ಸ್ನಾತಕೋತ್ತರ';
+
+  @override
+  String get course_levelPgDiploma => 'ಸ್ನಾತಕೋತ್ತರ ಡಿಪ್ಲೊಮಾ';
+
+  @override
+  String get course_levelFellowship => 'ಫೆಲೋಶಿಪ್ ಅಥವಾ ಸೂಪರ್-ಸ್ಪೆಷಾಲಿಟಿ';
+
+  @override
+  String get course_levelDoctoral => 'ಡಾಕ್ಟರೇಟ್';
+
+  @override
+  String get course_levelDiploma => 'ಡಿಪ್ಲೊಮಾ';
+
+  @override
+  String get course_levelCertificate => 'ಪ್ರಮಾಣಪತ್ರ';
+
+  @override
+  String get course_levelOther => 'ಇತರ ಕೋರ್ಸ್‌ಗಳು';
+
+  @override
+  String get course_modeOnline => 'ಆನ್‌ಲೈನ್';
+
+  @override
+  String get course_modeDistance => 'ದೂರ ಶಿಕ್ಷಣ';
+
+  @override
+  String get course_modeBlended => 'ಆನ್‌ಲೈನ್ ಮತ್ತು ಕ್ಯಾಂಪಸ್ ಎರಡೂ';
+
+  @override
+  String get course_modePartTime => 'ಅರೆಕಾಲಿಕ';
+
+  @override
+  String get course_modeFullTime => 'ಪೂರ್ಣಕಾಲಿಕ';
+
+  @override
+  String get course_modeEvening => 'ಸಂಜೆ ತರಗತಿಗಳು';
+
+  @override
+  String get course_modeOnCampus => 'ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ';
+
+  @override
+  String course_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ವರ್ಷಗಳು',
+      one: '$count ವರ್ಷ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String course_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ತಿಂಗಳುಗಳು',
+      one: '$count ತಿಂಗಳು',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get course_officialSource => 'ಅಧಿಕೃತ ಮೂಲ';
+
+  @override
+  String get course_officialSourcePdf => 'ಅಧಿಕೃತ ಮೂಲ (PDF)';
+
+  @override
+  String get course_programmeFamily => 'ಕಾರ್ಯಕ್ರಮಗಳ ಗುಂಪು';
+
+  @override
+  String get course_checkOfficial =>
+      'ಅರ್ಹತೆ, ಶುಲ್ಕ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಅಧಿಕೃತ ಪುಟದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get common_linkFailed =>
+      'ಈ ಲಿಂಕ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String institute_coursesForCareer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ಈ ವೃತ್ತಿಗೆ $count ಕೋರ್ಸ್‌ಗಳು',
+      one: 'ಈ ವೃತ್ತಿಗೆ $count ಕೋರ್ಸ್',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sub_institutesAndCourses => 'ಸಂಸ್ಥೆಗಳು ಮತ್ತು ಕೋರ್ಸ್‌ಗಳು';
+
+  @override
+  String get institute_searchHint => 'ಸಂಸ್ಥೆ ಅಥವಾ ಕೋರ್ಸ್ ಹುಡುಕಿ';
+
+  @override
+  String institute_stateChip(String state) {
+    return 'ರಾಜ್ಯ: $state';
+  }
+
+  @override
+  String get institute_studyLevel => 'ಅಧ್ಯಯನ ಹಂತ';
+
+  @override
+  String institute_shownOfTotal(int shown, int total) {
+    return '$total ರಲ್ಲಿ $shown ಸಂಸ್ಥೆಗಳು';
+  }
+
+  @override
+  String institute_withCourses(int count) {
+    return 'ಕೋರ್ಸ್ ವಿವರಗಳೊಂದಿಗೆ ($count)';
+  }
+
+  @override
+  String institute_withoutCourses(int count) {
+    return 'ಈ ವೃತ್ತಿಗೆ ಇನ್ನೂ ಯಾವುದೇ ಕೋರ್ಸ್ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ ($count)';
+  }
+
+  @override
+  String institute_noneInState(String state) {
+    return '$state ನಲ್ಲಿ ಯಾವುದೇ ಸಂಸ್ಥೆ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ';
+  }
+
+  @override
+  String institute_noneInStateHint(int count) {
+    return 'ಈ ವೃತ್ತಿಗೆ ಇತರ ರಾಜ್ಯಗಳಲ್ಲಿ $count ಸಂಸ್ಥೆಗಳು ಪಟ್ಟಿಯಲ್ಲಿವೆ.';
+  }
+
+  @override
+  String get institute_showAllIndia => 'ಭಾರತದಾದ್ಯಂತ ತೋರಿಸಿ';
+
+  @override
+  String get institute_clearFilters => 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ';
+
+  @override
+  String institute_ladderForDomain(String domain) {
+    return '$domain ಕಾಲೇಜುಗಳು, ಗುಂಪು ಮತ್ತು ಶ್ರೇಯಾಂಕದ ಪ್ರಕಾರ';
+  }
+
+  @override
+  String institute_noneInStateLadderHint(int count) {
+    return 'ಇತರ ರಾಜ್ಯಗಳಲ್ಲಿ $count ಕಾಲೇಜುಗಳು ಪಟ್ಟಿಯಲ್ಲಿವೆ.';
+  }
+
+  @override
+  String get institute_heading => 'ಸಂಸ್ಥೆಗಳು';
+
+  @override
+  String get ai_openInstitute => 'ಸಂಸ್ಥೆಯ ಪುಟ ತೆರೆಯಿರಿ';
+
+  @override
+  String get app_dataOpenFailed =>
+      'CareerPath ತನ್ನ ಡೇಟಾವನ್ನು ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಂಗ್ರಹಣೆಯನ್ನು ಖಾಲಿ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 }

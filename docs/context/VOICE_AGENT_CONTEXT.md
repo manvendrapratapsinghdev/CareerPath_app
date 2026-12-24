@@ -195,7 +195,8 @@ Keyword step details:
    **Every** course is searched (name + specialization). Broad institute searches return only the first result in the
    data-defined top-to-bottom order; a specific institute name, place, course or level widens the result list. A level word (UG/PG/bachelor/masters/PhD/diploma/certificate/integrated,
    `course_levels.dart` `CourseLevels`) keeps only institutes with a course at that level; stored `level` strings are reduced by
-   `CourseLevels.ofCourse` (mixed ones like "postgraduate_diploma" name several). With a place named, colleges that match none of the
+   `CourseLevels.ofCourse` (mixed ones like "postgraduate_diploma" name several; 18 of 9,985 name none). What the student reads
+   (title, level heading, mode, duration, eligibility) comes from `course_display.dart` `CourseDisplay`, not the raw text. With a place named, colleges that match none of the
    other (subject) words are dropped once any college does — a place word inside a name ("Delhi School of…") is not a subject.
    A state-less record still matches a state whose name is in its city (New Delhi → Delhi).
    `describe(record, matched:)` lists "Matching courses (n)" first, then "Other courses: n".
@@ -209,12 +210,15 @@ Keyword step details:
    The text opens with `MATCH SUMMARY:` ("10 institutes in Jaipur match, with 10 matching courses; showing 8." / "N books match; showing K.")
    so the guide can say how many matched. When a named place yields no institute, a `COVERAGE:` note says so ("CareerPath has no
    institutes in Goa yet. It lists institutes in: Rajasthan (123), …" — states computed from the catalog — or "lists N in Indore, but
-   none offer what was asked") and no college from elsewhere is cited. Place matching in `find`: mapped campuses decide
-   first; if none is in the place, the stored city/district/state text of campus-less institutes is used
+   has no course data there for what was asked") and no college from elsewhere is cited. Place matching in `find`: an institute
+   with a mapped campus is placed by it; the others by their stored city/district/state text; `ladderSearch` uses the same rule
    (`ResolvedPlace.matchesStoredText`; `InstituteMatches.unreviewedLocation`, `describe` prints "Listed location (… not
-   reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in that fallback lists
-   nothing. A campus-less institute named by a word of its name is found even where others are mapped. An empty domain ladder
-   falls back to `find` before the "does not currently list matching institutes" note.
+   reviewed)", and the `COVERAGE:` note says the place is unreviewed). A subject nobody matched in a named place lists
+   nothing, so words that only surround a question ("near", "after", "fees") must be in the catalog's stop words. No `MATCH SUMMARY`
+   for a ranking without a place. The institution type ("engineering", "iit") is searched with the name, not as a place. A ranking
+   question gets the domain-ladder institutes first (minus those whose known courses are all at another level), then the other
+   `find` hits, up to one limit, without repeats (a department counts as its institute; family and hidden rows are left out); every one carries its matching courses and the source id `institute:<id>`. The
+   "does not currently list matching institutes" note appears only when both are empty.
    Empty → `AiGroundingContext(text: <coverage note or ''>, sources:[])` → `noRecordsFound`; voice then sends
    `NO RECORDS FOUND\n<note>`. `merge` keeps a keyword-side note even when only semantic search found records.
 
@@ -238,15 +242,17 @@ Order of construction: `SharedPreferences` → repositories/services (bookmarks,
 
 `DataSource` interface (`lib/services/data_source.dart`) has two impls: `ApiClient` (legacy REST, 30-min cache) and `LocalDataSource` (active).
 `LocalDatabase` query methods: `getStreams`, `getStreamRootNodes(streamId)`, `getNodeChildren(nodeId)`, `getNodeDetails(nodeId)`,
-`getInstituteCatalog()` (5 parallel queries, joined in Dart), `getAllNodes()`, private `_buildChildMap`.
+`getInstituteCatalog()` (5 parallel queries, joined in Dart). `getNodeDetails` holds the one rule for "institutes of this career":
+no family summaries, no `listed = 0` rows, a department counts as its parent, no institute whose only courses are low-confidence
+links; each row carries `course_ids` for that career. Also `getAllNodes()`, private `_buildChildMap`.
 
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
-Row counts verified 2026-10-02: streams 3 · career_nodes 380 · books 1 111 · institutes 951 · job_sectors 476 ·
-institute_courses 8 376 · node_books 2 751 · node_institutes 6 204 · node_job_sectors 1 375 · course_career_nodes 9 495
-· institute_categories 409 · institute_rankings 576 · institution_groups 13 · families 114 · institute_classification
-708 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 784 · places 100 ·
-place_aliases 3 · campuses 231 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 600.
+Row counts verified 2026-12-24: streams 3 · career_nodes 380 · books 1 111 · institutes 1 008 · job_sectors 476 ·
+institute_courses 9 985 · node_books 2 751 · node_institutes 6 880 · node_job_sectors 1 375 · course_career_nodes 10 962
+· institute_categories 526 · institute_rankings 597 · institution_groups 13 · families 114 · institute_classification
+744 · institute_verifications 433 · institute_accreditations 0 · countries 1 · states 36 · districts 785 · places 118 ·
+place_aliases 3 · campuses 252 · domains 27 · domain_nodes 90 · domain_tiers 278 · institute_domain_tiers 1 164.
 
 ### 8.1 Tables (DDL, condensed from `sqlite3 .schema`)
 
@@ -384,9 +390,8 @@ streams 1───∞ career_nodes ∞───1 career_nodes (parent_id, self-t
 - **Streams:** 1 science, 2 commerce, 3 art.
 - **Tree depth:** L1 = 17 roots, L2 = 84, L3 = 241, L4 = 38 → **275 leaves**, 17 root nodes.
   Books/institutes/sectors hang off nodes (mostly leaves) via junction tables.
-- **institutes.state:** filled for 926 of 951 legacy institute rows. This is not the same as having a resolved campus:
-  only 231 institutes currently link to campus/place/district records, across Rajasthan (117), Madhya Pradesh (70), and
-  Uttar Pradesh (44). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
+- **institutes.state:** filled for 983 of 1,008 institute rows. This is not the same as having a resolved campus:
+  only 252 institutes link to campus/place/district records (Rajasthan 117, Madhya Pradesh 70, Uttar Pradesh 43, Dadra and Nagar Haveli and Daman and Diu 4, Tamil Nadu 3, Puducherry 3, Kerala 3, Chhattisgarh 3, Chandigarh 3, Uttarakhand 1, Meghalaya 1, Ladakh 1). Another 667 physical institute rows need location review (`research/location_review.csv`); 658 lack
   an explicit district and 9 district labels do not match LGD. No districts are inferred. Campus citations are NULL because
   the legacy records have no location-specific source URLs.
 - **institutes.institution_type:** ~119 NULL. Values include government_college, specialized, state_university, central_institute,
@@ -484,7 +489,16 @@ Services on top (wired in `main.dart`):
   `resolve(text)` → state, district, or city. It prefers exact LGD/place identity, uses unique place/district aliases, and preserves
   ambiguous city matches rather than silently selecting one. `districtsIn`, `placesInDistrict`, `matchesFilter`, and `matchesRecord`
   back the cascading picker and shared chat/voice matching. The legacy city list remains a fallback for resolving text, but does not
-  create a campus link for an unresolved institute.
+  create a campus link for an unresolved institute. In `matchesFilter` a **state** also matches the stored `institutes.state` of an
+  institute without a campus; district and city stay campus-only.
+- `SearchScreen` lists careers, then institutes: the query is expanded with `SearchAliases`, every `ladderSearch` then `find` match goes through
+  `publicInstituteId` (no family, hidden or department rows, each institute once), and only then is cut to 20 (5 shown, "Show more").
+  That filter is in the screen, so AI answers do not change.
+- Screens: a career page opens `CareerInstitutesScreen`; it, the ladder cards and AI Guide sources (`AiChatSource.instituteId`, read
+  from `institute:<id>…` / `ranking:<id>:…`) open `InstituteDetailScreen`. The list and the ladder share the saved state
+  (`institute_location_filter`).
+- `InstituteCatalogService.careerInstitutes(institutes, domainSlug:)` → ranked `CareerInstitute` cards with that career's courses;
+  `coursesOf(id)` includes departments; `publicInstituteId(id)` is the page to open (parent, or null for family/unlisted rows).
 - **`RouteService(localDb)`**: `routeForNode(id)` / `routeForDomain(slug)` → `CareerRoute` (domain, `RouteType` degree /
   professionalBody / exam / mixed, tiers top first, entry exams: the domain's, then tier-only ones).
 Service tests use `test/support/taxonomy_db.dart` (`openTaxonomyDb(seed)`, in-memory sqflite_ffi DB with taxonomy + catalog tables).
@@ -530,10 +544,19 @@ refuses on a name, place or course mismatch and on any institute-referencing tab
 verification and tier rows: 714's courses and career-node links stay, 51 blank specializations are copied from 674, its categories and NIRF
 matches move over, its node links and campus are dropped. The two rows had mapped 24 courses to different career nodes; 714's were kept, so
 the three Community Science courses 674 had left unmapped on purpose are now mapped to "Common Paths" (low). Re-running the UP NIRF import for
-674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` in the asset is stale (600 rows; `assign_tiers` now gives ~1,170);
-refreshing it changes the ladders, so it was left alone.
+674's source id would recreate the row. T4 is now clean. `institute_domain_tiers` was rebuilt on 2026-12-24 (600 → 1 164 rows, 391 → 553 institutes on a ladder); every importer that writes
+links or groups now calls `assign_tiers`, and audit T13 fails when the stored rows are stale.
+On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
+1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
+(`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
+`tooling/hide_training_centres.py` then hid 37 coaching/training centres (`G10b`, `listed = 0`, ownership NULL) by the owner's decision; ITC
+Sangeet Research Academy, KM Music Conservatory, BSE Institute and INIFD stay visible. The AI Guide can still name the hidden ones.
+The six `state_institute_*` research review tables left the shipped file the same day (30 MB → 11 MB, `user_version` still 9). The full
+database is `career_path_full_2026-12-24.db`, one folder above this project and not in git: only read it, and give the two importers that need
+those tables a copy (`--database`; they refuse the shipped file). Audit findings S1 and S2 flag review tables and contact-like text.
 When a merge drops an "X (ABBR)" name, re-check `build_search_aliases.py`'s output and hand-write lost short forms.
-The app **overwrites its on-device copy from the asset on every start** → shipping a new `.db` asset is the only way to change data;
+The app **replaces its on-device copy from the asset on every start** (temporary file, then rename; if that fails it opens the previous copy, and with none
+`openDataOrAskToRetry` in `main.dart` shows a retry screen) → shipping a new `.db` asset is the only way to change data;
 bump the version in `pubspec.yaml` when you do. Schema changes require matching edits in `LocalDatabase` queries + models + tests.
 
 ## 9. Tests covering the voice path (all under `test/`)
@@ -563,10 +586,10 @@ Fakes: the controller accepts injected `client` (`GeminiLiveClient`) and `audio`
 - Gemini Live model is a **preview** (`gemini-3.1-flash-live-preview`) on `v1beta` — expect API drift.
 - `search_careers` sets `_holdSpeech`; changing tool order/names requires updating `LiveVoicePrompts` **and** controller hold/discard logic **and** tests.
 - Prompt says the model must never speak before `format_answer`; the controller is the safety net if it does.
-- Search assets must be rebuilt when their sources change: DB → `build_search_aliases.py`; never edit `search_aliases.json` by hand. The current generated asset rebuilds to 573 keys / 690 expansions with no diff. SQLite place aliases resolve during location matching but are not added to the spelling-correction vocabulary, so typo correction for a place alias remains a follow-up.
+- Search assets must be rebuilt when their sources change: DB → `build_search_aliases.py`; never edit `search_aliases.json` by hand. The current generated asset rebuilds to 588 keys / 713 expansions with no diff. SQLite place aliases resolve during location matching but are not added to the spelling-correction vocabulary, so typo correction for a place alias remains a follow-up.
 - Keyword grounding drops stop-words and only matches node names/intros: a sentence like "what can I do after twelfth" leaves just `twelfth` (0 matches). Retrieval therefore uses `search_keywords`, `broad: true` for overview/advice intents, and `10th/12th/tenth/twelfth/graduation` count as career-intent words (→ stream roots).
 - Both prompts tell the model to say the `MATCH SUMMARY` count and, on a `COVERAGE` note, to say plainly what CareerPath does not list (and which states it does) without naming colleges from elsewhere.
-- Coverage limits to expect in answers: courses exist only for the researched Rajasthan/MP/UP institutes, so level/course questions elsewhere get the "lists N institutes in <place>, but none offer…" note; districts are NULL outside those states.
+- Coverage limits to expect in answers: courses exist only for the researched Rajasthan/MP/UP institutes, so level/course questions elsewhere get the "lists N institutes in <place>, but has no course data there…" note; districts are NULL outside those states.
 - Data-quality traps: messy `level`/`mode`/`relation` strings (compare via `CourseLevels`); NULL `institution_type`; 25 institutes (city "Various"/"Online") have no state; node ids are ints in SQLite but slugs (strings) in Dart models.
 - **Measured retrieval gap, found and fixed (2026-11-03, `docs/research/EVALUATION_RESULTS.md`):** the place filter used only campus records (231 of 951 institutes), so "colleges in Mumbai" got the "no institutes in Mumbai yet" COVERAGE note although 61 are listed, named institutes with a place in the name were dropped, and a domain word from alias expansion (B.Tech → engineering) could switch on an empty ladder. On the committed 198-question set (same scoring) the full-pipeline gold-record hit rate went 0.671 → 0.961 with 0 off-place citations either way; the fix was tuned on that set, so confirm on a held-out set. The earlier "20/20 vs 8/20" figure above could not be reproduced; `research/eval/` holds the committed question set that supersedes it.
 - Project rules (from `CLAUDE.md`): no new state-management libs; manual DI in `main.dart`; URLs only in `ApiUrls`; new services need tests; new models need `fromJson/toJson`; run `flutter analyze` + `flutter test` before commit.
@@ -581,7 +604,7 @@ Tables the app never queries (build-time/taxonomy work, found by `tooling/audit_
 `v_institute_taxonomy`, `v_institute_profiles`) · `nirf_2025_source_records` 1 866 · `nirf_2025_institute_matches` 514 ·
 `countries` 1. `institute_accreditations` is empty, so NAAC grades never show.
 For a full integrity/coverage/quality pass run `python3 tooling/audit_database.py` (read-only; writes `research/audit/`).
-Audit rules worth knowing: T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
+Audit rules worth knowing: T13 lists `institute_domain_tiers` rows a rebuild would change (0 today; fix with `assign_tiers`); T9 lists only unmapped courses with **no** `mapping_gap` reason (0 today); T12 (info) lists the 193 courses left unmapped
 on purpose, each with its reason (35 library science, 25 generic Ph.D./M.Phil., 16 home science, 12 generic B.A./B.Sc./M.Sc., 11 yoga, 8 public
 health, 8 geography/GIS, 7 astrology, 4 beauty and wellness, 67 one-offs). C8 skips institutes whose city is a placeholder ("Various", "Online"), which Q8 lists.
 **Fees, NGOs, scholarships (plan: `docs/plans/DATA_EXPANSION_PLAN.md`) — code is in, tables are NOT in the shipped asset yet.**

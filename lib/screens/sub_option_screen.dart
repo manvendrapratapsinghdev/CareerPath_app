@@ -6,6 +6,7 @@ import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/breadcrumb_entry.dart';
 import '../models/career_node.dart';
+import '../models/institute.dart';
 import '../models/leaf_details.dart';
 import '../services/analytics_service.dart';
 import '../services/api_client.dart';
@@ -23,6 +24,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/page_transitions.dart';
 import '../widgets/resource_tiles.dart';
 import '../widgets/shimmer_loading.dart';
+import 'career_institutes_screen.dart';
 import 'resource_filter_screen.dart';
 import 'resource_list_screen.dart';
 import 'institute_ladder_screen.dart';
@@ -71,6 +73,7 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
     super.initState();
     _currentNode = widget.careerDataService.getNodeById(widget.nodeId);
     _childrenFuture = _loadChildren();
+    _leafDetailsFuture = _loadLeafDetails(false);
     widget.bookmarkService?.addListener(_onBookmarkChanged);
     widget.explorationService?.markVisited(widget.nodeId);
     widget.recentlyViewedService?.addVisit(widget.nodeId);
@@ -103,10 +106,7 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
       forceRefresh: forceRefresh,
     );
     if (children.isEmpty && mounted) {
-      setState(() {
-        _isLeaf = true;
-        _leafDetailsFuture = _loadLeafDetails(forceRefresh);
-      });
+      setState(() => _isLeaf = true);
     }
     return children;
   }
@@ -134,13 +134,14 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
 
   void _shareCareerPath() {
     final name = _currentNode?.name ?? '';
+    final l10n = AppLocalizations.of(context)!;
     final buffer = StringBuffer('Career Path: $name\n');
     if (_currentNode?.intro != null && _currentNode!.intro!.isNotEmpty) {
       buffer.writeln('\n${_currentNode.intro}');
     }
     if (_leafDetails != null) {
       if (_leafDetails!.institutes.isNotEmpty) {
-        buffer.writeln('\nTop Institutes:');
+        buffer.writeln('\n${l10n.institute_heading}:');
         for (final inst in _leafDetails!.institutes.take(3)) {
           buffer.write('- ${inst.name}');
           if (inst.city != null) buffer.write(' (${inst.city})');
@@ -154,14 +155,14 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
         }
       }
     }
-    buffer.writeln('\n${AppLocalizations.of(context)!.sub_shareFooter}');
+    buffer.writeln('\n${l10n.sub_shareFooter}');
     widget.analyticsService?.logShareCareerPath(name);
     SharePlus.instance.share(ShareParams(text: buffer.toString()));
   }
 
   Future<void> _refreshData() async {
     setState(() {
-      _leafDetailsFuture = null;
+      _leafDetailsFuture = _loadLeafDetails(true);
       _childrenFuture = _loadChildren(forceRefresh: true);
     });
   }
@@ -283,26 +284,39 @@ class _SubOptionScreenState extends State<SubOptionScreen> {
     ColorScheme colorScheme,
   ) {
     final l = AppLocalizations.of(context)!;
+    final catalog = widget.instituteCatalog;
+    final institutes = _leafDetails?.institutes ?? const [];
+    final header = [
+      if (institutes.isNotEmpty)
+        _InstitutesCard(
+          nodeId: widget.nodeId,
+          careerName: _currentNode?.name ?? '',
+          institutes: institutes,
+          catalog: catalog,
+          locations: widget.locationService,
+          routes: widget.routeService,
+          prefs: widget.prefs,
+        ),
+      if (catalog != null && widget.routeService != null)
+        _DomainRouteCard(
+          nodeId: widget.nodeId,
+          routes: widget.routeService!,
+          catalog: catalog,
+          locations: widget.locationService,
+          prefs: widget.prefs,
+        ),
+    ];
     return ListView.builder(
       padding: AppSpacing.pagePadding,
-      itemCount: children.length + (widget.routeService == null ? 0 : 1),
+      itemCount: children.length + header.length,
       itemBuilder: (context, index) {
-        if (widget.routeService != null && index == 0) {
-          final catalog = widget.instituteCatalog;
-          if (catalog == null) return const SizedBox.shrink();
+        if (index < header.length) {
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _DomainRouteCard(
-              nodeId: widget.nodeId,
-              routes: widget.routeService!,
-              catalog: catalog,
-              locations: widget.locationService,
-              prefs: widget.prefs,
-            ),
+            child: header[index],
           );
         }
-        final childIndex = index - (widget.routeService == null ? 0 : 1);
-        final child = children[childIndex];
+        final child = children[index - header.length];
         return AnimatedListItem(
           index: index,
           child: Padding(
@@ -537,81 +551,6 @@ class _LeafView extends StatelessWidget {
     );
   }
 
-  Future<void> _openInstitutes(BuildContext context, AppLocalizations l) async {
-    final routeService = routes;
-    final catalogService = catalog;
-    final locationService = locations;
-    if (routeService != null &&
-        catalogService != null &&
-        locationService != null) {
-      final route = await routeService.routeForNodeKey(nodeId);
-      if (route != null && context.mounted) {
-        await Navigator.push(
-          context,
-          SmoothPageRoute(
-            page: InstituteLadderScreen(
-              domainSlug: route.domain.slug,
-              catalog: catalogService,
-              locations: locationService,
-              routes: routeService,
-              prefs: prefs,
-            ),
-          ),
-        );
-        return;
-      }
-    }
-    if (!context.mounted) return;
-    final locationCounts = <String, int>{};
-    for (final institute in details!.institutes) {
-      final location = institute.district ?? institute.city;
-      if (location != null && location.trim().isNotEmpty) {
-        locationCounts.update(
-          location,
-          (count) => count + 1,
-          ifAbsent: () => 1,
-        );
-      }
-    }
-    final locationOptions =
-        locationCounts.entries
-            .map(
-              (entry) => ResourceFilterOption(
-                id: entry.key,
-                label: entry.key,
-                count: entry.value,
-              ),
-            )
-            .toList()
-          ..sort((a, b) => a.label.compareTo(b.label));
-
-    Navigator.push(
-      context,
-      SmoothPageRoute(
-        page: ResourceListScreen(
-          title: l.sub_topInstitutes,
-          searchHint: l.home_searchTooltip,
-          noResultsTitle: l.search_noResultsTitle,
-          noResultsSubtitle: l.search_noResultsSubtitle,
-          items: details!.institutes,
-          searchableText: (institute) => [
-            institute.name,
-            institute.city,
-            institute.district,
-            institute.state,
-            institute.description,
-          ].whereType<String>().join(' '),
-          itemBuilder: (institute) => InstituteTile(institute: institute),
-          filterOptions: locationOptions,
-          filterPredicate: (institute, selectedLocations) {
-            final location = institute.district ?? institute.city;
-            return location != null && selectedLocations.contains(location);
-          },
-        ),
-      ),
-    );
-  }
-
   void _openJobSectors(BuildContext context, AppLocalizations l) {
     Navigator.push(
       context,
@@ -681,16 +620,18 @@ class _LeafView extends StatelessWidget {
               color: const Color(0xFFF59E0B),
               onTap: () => _openJobSectors(context, l),
             ),
-            const SizedBox(height: AppSpacing.md),
-            ResourceSection(
-              title: l.sub_topInstitutes,
-              subtitle: details!.institutes.isEmpty
-                  ? l.sub_noInstitutesAvailable
-                  : l.sub_institutesCount(details!.institutes.length),
-              icon: Icons.school_rounded,
-              color: const Color(0xFF14B8A6),
-              onTap: () => _openInstitutes(context, l),
-            ),
+            if (details!.institutes.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              _InstitutesCard(
+                nodeId: nodeId,
+                careerName: node?.name ?? '',
+                institutes: details!.institutes,
+                catalog: catalog,
+                locations: locations,
+                routes: routes,
+                prefs: prefs,
+              ),
+            ],
             if (catalog != null && routes != null) ...[
               const SizedBox(height: AppSpacing.md),
               _DomainRouteCard(
@@ -777,6 +718,116 @@ class _LeafView extends StatelessWidget {
   }
 }
 
+/// "Institutes and courses" on a career's page. The counts are the full list.
+class _InstitutesCard extends StatelessWidget {
+  final String nodeId;
+  final String careerName;
+  final List<Institute> institutes;
+  final InstituteCatalogService? catalog;
+  final LocationService? locations;
+  final RouteService? routes;
+  final SharedPreferences? prefs;
+
+  const _InstitutesCard({
+    required this.nodeId,
+    required this.careerName,
+    required this.institutes,
+    this.catalog,
+    this.locations,
+    this.routes,
+    this.prefs,
+  });
+
+  Future<void> _open(BuildContext context, AppLocalizations l) async {
+    final catalog = this.catalog;
+    if (catalog != null) {
+      final route = await routes?.routeForNodeKey(nodeId);
+      if (!context.mounted) return;
+      await Navigator.push(
+        context,
+        SmoothPageRoute(
+          page: CareerInstitutesScreen(
+            careerName: careerName,
+            institutes: institutes,
+            catalog: catalog,
+            locations: locations,
+            prefs: prefs,
+            domainSlug: route?.domain.slug,
+          ),
+        ),
+      );
+      return;
+    }
+    final locationCounts = <String, int>{};
+    for (final institute in institutes) {
+      final location = institute.district ?? institute.city;
+      if (location != null && location.trim().isNotEmpty) {
+        locationCounts.update(
+          location,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+      }
+    }
+    final locationOptions =
+        locationCounts.entries
+            .map(
+              (entry) => ResourceFilterOption(
+                id: entry.key,
+                label: entry.key,
+                count: entry.value,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.label.compareTo(b.label));
+
+    Navigator.push(
+      context,
+      SmoothPageRoute(
+        page: ResourceListScreen(
+          title: l.sub_institutesAndCourses,
+          searchHint: l.home_searchTooltip,
+          noResultsTitle: l.search_noResultsTitle,
+          noResultsSubtitle: l.search_noResultsSubtitle,
+          items: institutes,
+          searchableText: (institute) => [
+            institute.name,
+            institute.city,
+            institute.district,
+            institute.state,
+            institute.description,
+          ].whereType<String>().join(' '),
+          itemBuilder: (institute) => InstituteTile(institute: institute),
+          filterOptions: locationOptions,
+          filterPredicate: (institute, selectedLocations) {
+            final location = institute.district ?? institute.city;
+            return location != null && selectedLocations.contains(location);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final courses = institutes.fold(
+      0,
+      (total, institute) => total + institute.courseIds.length,
+    );
+    return ResourceSection(
+      title: l.sub_institutesAndCourses,
+      subtitle: [
+        l.sub_institutesCount(institutes.length),
+        if (courses > 0) l.institute_courseCount(courses),
+      ].join(' · '),
+      icon: Icons.school_rounded,
+      color: const Color(0xFF14B8A6),
+      onTap: () => _open(context, l),
+    );
+  }
+}
+
 class _DomainRouteCard extends StatefulWidget {
   final String nodeId;
   final RouteService routes;
@@ -816,7 +867,7 @@ class _DomainRouteCardState extends State<_DomainRouteCard> {
           ? l10n.institute_ladderTitle
           : l10n.institute_stepsTitle;
       final subtitle = route.hasCollegeLadder
-          ? l10n.institute_collegeLadderSubtitle(route.tiers.length)
+          ? l10n.institute_ladderForDomain(route.domain.name)
           : '${l10n.institute_entryRoutesSummary}${route.entryExams.isEmpty ? '' : ' · ${route.entryExams.take(2).join(', ')}'}';
       return Card(
         clipBehavior: Clip.antiAlias,

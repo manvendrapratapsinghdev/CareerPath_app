@@ -26,6 +26,7 @@ void main() {
       }, reason: level);
     }
     expect(CourseLevels.ofCourse('certificate'), {CourseLevels.certificate});
+    expect(CourseLevels.ofCourse('Teachers Training Programmes'), isEmpty);
     expect(CourseLevels.ofCourse('skill-development'), {
       CourseLevels.certificate,
     });
@@ -44,6 +45,25 @@ void main() {
     });
     expect(CourseLevels.ofCourse('mixed'), isEmpty);
     expect(CourseLevels.ofCourse(''), isEmpty);
+  });
+
+  test('names a level for the spellings the later imports added', () {
+    for (final (stored, level) in [
+      ('MASTER', CourseLevels.pg),
+      ("Master's", CourseLevels.pg),
+      ('BACHELOR', CourseLevels.ug),
+      ('Professional doctorate', CourseLevels.doctoral),
+      ('super_specialty', CourseLevels.pg),
+      ('Short-term', CourseLevels.certificate),
+      ('add-on', CourseLevels.certificate),
+      ('Value-added', CourseLevels.certificate),
+      ('executive education', CourseLevels.certificate),
+      ('bridge course', CourseLevels.certificate),
+      ('Non-degree', CourseLevels.certificate),
+      ('Postgraduate executive', CourseLevels.pg),
+    ]) {
+      expect(CourseLevels.ofCourse(stored), {level}, reason: stored);
+    }
   });
 
   test('reads the level a student asks for', () {

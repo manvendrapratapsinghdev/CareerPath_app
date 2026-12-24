@@ -68,7 +68,7 @@ void main() {
   tearDown(() => local.close());
 
   test(
-    'resolves canonical/alias places and matches mapped campuses only',
+    'resolves canonical/alias places, the same way for search and ladder',
     () async {
       await catalog.ensureLoaded();
       await catalog.ensureLocationsLoaded();
@@ -77,24 +77,39 @@ void main() {
       expect(bombay?.district, 'Mumbai Suburban');
       expect(bombay?.state?.code, 'IN-MH');
 
-      final matches = catalog.find('engineering colleges in Bombay');
-      // College ladder queries share the same mapped-campus place contract.
+      final matches = catalog.find('colleges in Bombay');
       final ladder = await catalog.ladderSearch(
         'top engineering colleges in Bombay',
       );
-      expect(ladder?.map((item) => item.instituteId), [1]);
+      expect(ladder?.map((item) => item.instituteId), [1, 2]);
       expect(matches.place, 'Mumbai');
-      expect(matches.hits.map((hit) => hit.record.institute.id), [1]);
+      // 2 has no campus, only a stored city; 4 is mapped to the other Mumbai.
+      expect(matches.hits.map((hit) => hit.record.institute.id).toSet(), {
+        1,
+        2,
+      });
 
       final familyAliasLadder = await catalog.ladderSearch(
         'top IIT colleges in Bombay',
       );
-      expect(familyAliasLadder?.map((item) => item.instituteId), [1]);
+      expect(familyAliasLadder?.map((item) => item.instituteId), [1, 2]);
     },
   );
 
+  test('a saved state works before anything else loaded the states', () async {
+    final listings = await catalog.filter(
+      const InstituteFilter(
+        locationFilter: InstituteLocationFilter(
+          stateCode: 'IN-MH',
+          stateName: 'Maharashtra',
+        ),
+      ),
+    );
+    expect(listings.map((item) => item.instituteId), [1, 2, 4]);
+  });
+
   test(
-    'cascading state/district/city filters exclude unmapped legacy rows',
+    'a state filter uses stored text without a campus; district and city do not',
     () async {
       await locations.ensureLoaded();
       expect(
@@ -111,7 +126,7 @@ void main() {
           ),
         ),
       );
-      expect(byState.map((item) => item.instituteId), [1, 4]);
+      expect(byState.map((item) => item.instituteId), [1, 2, 4]);
 
       final byDistrict = await catalog.filter(
         const InstituteFilter(
@@ -153,10 +168,10 @@ void main() {
       );
       expect(sameNameDifferentPlace.map((item) => item.instituteId), [1]);
 
-      // An unmapped row does not inherit the old city/state strings.
+      // A row without a campus still shows where its record places it.
       final legacy = await catalog.displayInfo(2);
-      expect(legacy?.city, isNull);
-      expect(legacy?.state, isNull);
+      expect(legacy?.city, 'Mumbai');
+      expect(legacy?.state, 'Maharashtra');
     },
   );
 }
