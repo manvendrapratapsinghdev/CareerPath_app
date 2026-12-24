@@ -195,7 +195,8 @@ Keyword step details:
    **Every** course is searched (name + specialization). Broad institute searches return only the first result in the
    data-defined top-to-bottom order; a specific institute name, place, course or level widens the result list. A level word (UG/PG/bachelor/masters/PhD/diploma/certificate/integrated,
    `course_levels.dart` `CourseLevels`) keeps only institutes with a course at that level; stored `level` strings are reduced by
-   `CourseLevels.ofCourse` (mixed ones like "postgraduate_diploma" name several). With a place named, colleges that match none of the
+   `CourseLevels.ofCourse` (mixed ones like "postgraduate_diploma" name several; 18 of 9,985 name none). What the student reads
+   (title, level heading, mode, duration, eligibility) comes from `course_display.dart` `CourseDisplay`, not the raw text. With a place named, colleges that match none of the
    other (subject) words are dropped once any college does — a place word inside a name ("Delhi School of…") is not a subject.
    A state-less record still matches a state whose name is in its city (New Delhi → Delhi).
    `describe(record, matched:)` lists "Matching courses (n)" first, then "Other courses: n".
@@ -238,7 +239,9 @@ Order of construction: `SharedPreferences` → repositories/services (bookmarks,
 
 `DataSource` interface (`lib/services/data_source.dart`) has two impls: `ApiClient` (legacy REST, 30-min cache) and `LocalDataSource` (active).
 `LocalDatabase` query methods: `getStreams`, `getStreamRootNodes(streamId)`, `getNodeChildren(nodeId)`, `getNodeDetails(nodeId)`,
-`getInstituteCatalog()` (5 parallel queries, joined in Dart), `getAllNodes()`, private `_buildChildMap`.
+`getInstituteCatalog()` (5 parallel queries, joined in Dart). `getNodeDetails` holds the one rule for "institutes of this career":
+no family summaries, no `listed = 0` rows, a department counts as its parent, no institute whose only courses are low-confidence
+links; each row carries `course_ids` for that career. Also `getAllNodes()`, private `_buildChildMap`.
 
 ## 8. DATABASE SCHEMA — `assets/data/career_path.db` (SQLite, read-only in app)
 
@@ -484,7 +487,10 @@ Services on top (wired in `main.dart`):
   `resolve(text)` → state, district, or city. It prefers exact LGD/place identity, uses unique place/district aliases, and preserves
   ambiguous city matches rather than silently selecting one. `districtsIn`, `placesInDistrict`, `matchesFilter`, and `matchesRecord`
   back the cascading picker and shared chat/voice matching. The legacy city list remains a fallback for resolving text, but does not
-  create a campus link for an unresolved institute.
+  create a campus link for an unresolved institute. In `matchesFilter` a **state** also matches the stored `institutes.state` of an
+  institute without a campus; district and city stay campus-only.
+- `InstituteCatalogService.careerInstitutes(institutes, domainSlug:)` → ranked `CareerInstitute` cards with that career's courses;
+  `coursesOf(id)` includes departments; `publicInstituteId(id)` is the page to open (parent, or null for family/unlisted rows).
 - **`RouteService(localDb)`**: `routeForNode(id)` / `routeForDomain(slug)` → `CareerRoute` (domain, `RouteType` degree /
   professionalBody / exam / mixed, tiers top first, entry exams: the domain's, then tier-only ones).
 Service tests use `test/support/taxonomy_db.dart` (`openTaxonomyDb(seed)`, in-memory sqflite_ffi DB with taxonomy + catalog tables).

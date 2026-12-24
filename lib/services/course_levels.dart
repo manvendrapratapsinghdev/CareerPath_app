@@ -22,11 +22,17 @@ class CourseLevels {
     'undergraduate': ug,
     'graduate': ug,
     'graduation': ug,
+    'bachelor': ug,
+    'bachelors': ug,
     'pg': pg,
     'postgraduate': pg,
     'postgraduation': pg,
+    'master': pg,
+    'masters': pg,
     'speciality': pg,
+    'specialty': pg,
     'doctoral': doctoral,
+    'doctorate': doctoral,
     'postdoctoral': doctoral,
     'phd': doctoral,
     'fellowship': doctoral,
@@ -35,8 +41,24 @@ class CourseLevels {
     'certificate': certificate,
     'skill': certificate,
     'vocational': certificate,
+    // "Short-term", "add-on", "value-added".
+    'short': certificate,
+    'add': certificate,
+    'added': certificate,
     'integrated': integrated,
     'dual': integrated,
+  };
+
+  /// Words that mean a certificate only when no [_levelWords] word is there:
+  /// "executive education" is one, "postgraduate executive" is not.
+  static const _certificateWords = {
+    'executive',
+    'training',
+    'bridge',
+    'career',
+    'minor',
+    'non',
+    'preparatory',
   };
 
   /// Words a student uses to ask for a level. "Graduation" is left out: it
@@ -59,7 +81,7 @@ class CourseLevels {
   };
 
   /// The levels a stored level string names; empty when it names none
-  /// ("mixed", "bridge course"). "Postgraduate diploma" names both PG and
+  /// ("mixed", "lateral_entry"). "Postgraduate diploma" names both PG and
   /// diploma, so it answers a question about either.
   static Set<String> ofCourse(String level) {
     final words = level
@@ -71,7 +93,10 @@ class CourseLevels {
           (m) => '${m[1]}${m[2]}',
         )
         .split(_separators);
-    return {for (final word in words) ?_levelWords[word]};
+    final levels = {for (final word in words) ?_levelWords[word]};
+    return levels.isEmpty && words.any(_certificateWords.contains)
+        ? const {certificate}
+        : levels;
   }
 
   /// The levels a student asked for among [tokens] (lowercase words).
