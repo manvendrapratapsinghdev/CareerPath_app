@@ -61,10 +61,14 @@ class ExportDatasetTest(unittest.TestCase):
     def test_exports_every_existing_table_and_skips_missing_ones(self) -> None:
         manifest = export_dataset(self.db_path, self.out_dir, "test")
         target = self.out_dir / "career_path_test"
+        db = sqlite3.connect(self.db_path)
+        institutes = db.execute("select count(*) from institutes").fetchone()[0]
+        db.close()
 
-        self.assertEqual(manifest["tables"]["institutes"]["rows"], 950)
-        self.assertEqual(len(_read_csv(target / "institutes.csv")), 950)
-        self.assertEqual(len(json.loads((target / "institutes.json").read_text())), 950)
+        self.assertGreater(institutes, 0)
+        self.assertEqual(manifest["tables"]["institutes"]["rows"], institutes)
+        self.assertEqual(len(_read_csv(target / "institutes.csv")), institutes)
+        self.assertEqual(len(json.loads((target / "institutes.json").read_text())), institutes)
         self.assertIn("course_fees", manifest["skipped_tables"])
         self.assertIn("ngos", manifest["skipped_tables"])
         self.assertTrue((target / "README.md").exists())

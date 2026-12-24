@@ -31,6 +31,19 @@ class VerifiedInstitutionImportTest(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_imports_only_verified_records_and_is_idempotent(self) -> None:
+        # The shipped database already holds this import, so importing again
+        # must not add or lose any row.
+        connection = sqlite3.connect(self.database)
+        before = connection.execute(
+            """
+            SELECT (SELECT COUNT(*) FROM institutes WHERE source_id IS NOT NULL),
+                   (SELECT COUNT(*) FROM institute_courses),
+                   (SELECT COUNT(*) FROM institute_courses
+                    WHERE mapping_gap IS NOT NULL)
+            """
+        ).fetchone()
+        connection.close()
+
         first = import_verified(
             self.database, DEFAULT_VERIFICATIONS, DEFAULT_INVENTORY
         )
@@ -90,11 +103,9 @@ class VerifiedInstitutionImportTest(unittest.TestCase):
         finally:
             connection.close()
 
-        self.assertEqual(verified_institutes, 239)
-        self.assertEqual(courses, 8274)
+        self.assertEqual((verified_institutes, courses, mapping_gaps), before)
         self.assertEqual(missing_locations, 0)
         self.assertEqual(unverified_courses, 0)
-        self.assertEqual(mapping_gaps, 190)
         self.assertEqual(imported_foreign_key_errors, [])
 
     def test_location_and_ranking_indexes_are_queryable(self) -> None:
