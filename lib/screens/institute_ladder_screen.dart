@@ -3,18 +3,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
-import '../models/domain_tier.dart';
 import '../models/institute_location_filter.dart';
 import '../models/institution_group.dart';
 import '../models/institution_family.dart';
 import '../services/institute_catalog_service.dart';
 import '../services/location_service.dart';
 import '../services/route_service.dart';
+import '../widgets/choice_sheet.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/institute_listing_card.dart';
 import '../widgets/page_transitions.dart';
+import '../widgets/shimmer_loading.dart';
 import 'institute_detail_screen.dart';
 import 'institute_location_filter_sheet.dart';
+import 'resource_list_screen.dart';
 
 class InstituteLadderScreen extends StatefulWidget {
   final String domainSlug;
@@ -119,48 +121,93 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
     );
   }
 
-  Future<void> _showFilterSheet(_LadderData data) async {
-    final selection = await Navigator.of(context).push<_LadderFilterSelection>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => _LadderFilterPage(
-          data: data,
-          locations: widget.locations,
-          initialLocation: _locationFilter,
-          initialGroupCode: _groupCode,
+  Future<void> _chooseState() async {
+    final next = await showStateSheet(
+      context,
+      locations: widget.locations,
+      selected: _locationFilter,
+    );
+    if (next != null) await _setFilters(next, _groupCode);
+  }
+
+  Future<void> _chooseGroup(List<InstitutionGroup> groups) async {
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showChoiceSheet<String?>(
+      context,
+      title: l10n.institute_groupLabel,
+      selected: _groupCode,
+      choices: [
+        (
+          key: const Key('ladder-group-all'),
+          value: null,
+          label: l10n.institute_allLabel(l10n.institute_groupLabel),
+        ),
+        for (final group in groups)
+          (
+            key: Key('ladder-group-option-${group.code}'),
+            value: group.code,
+            label: group.name,
+          ),
+      ],
+    );
+    if (choice != null) await _setFilters(_locationFilter, choice.value);
+  }
+
+  Future<void> _setFilters(
+    InstituteLocationFilter location,
+    String? groupCode,
+  ) async {
+    if (!mounted) return;
+    setState(() {
+      _locationFilter = location;
+      _groupCode = groupCode;
+      _data = _load();
+    });
+    final prefs = widget.prefs ?? await SharedPreferences.getInstance();
+    await prefs.setString(instituteLocationPreferenceKey, location.encode());
+  }
+
+  void _clearFilters() => _setFilters(const InstituteLocationFilter(), null);
+
+  void _showAll(LadderTier rung) {
+    final l10n = AppLocalizations.of(context)!;
+    Navigator.push(
+      context,
+      SmoothPageRoute(
+        page: ResourceListScreen<InstituteListing>(
+          title: rung.tier.label,
+          searchHint: l10n.home_searchTooltip,
+          noResultsTitle: l10n.search_noResultsTitle,
+          noResultsSubtitle: '',
+          items: rung.institutes,
+          searchableText: (listing) => [
+            listing.name,
+            listing.city,
+            listing.state,
+          ].whereType<String>().join(' '),
+          itemBuilder: (listing) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _row(listing),
+          ),
         ),
       ),
     );
-    if (selection == null || !mounted) return;
-    final preferences = widget.prefs ?? await SharedPreferences.getInstance();
-    await preferences.setString(
-      instituteLocationPreferenceKey,
-      selection.location.encode(),
-    );
-    setState(() {
-      _locationFilter = selection.location;
-      _groupCode = selection.groupCode;
-      _data = _load();
-    });
   }
 
-  Future<void> _clearFilters() async {
-    final preferences = widget.prefs ?? await SharedPreferences.getInstance();
-    await preferences.setString(
-      instituteLocationPreferenceKey,
-      const InstituteLocationFilter().encode(),
-    );
-    if (!mounted) return;
-    setState(() {
-      _locationFilter = const InstituteLocationFilter();
-      _groupCode = null;
-      _data = _load();
-    });
-  }
+  InstituteListingCard _row(
+    InstituteListing listing, {
+    bool isFirst = true,
+    bool isLast = true,
+  }) => InstituteListingCard(
+    listing: listing,
+    showGroup: false,
+    isFirst: isFirst,
+    isLast: isLast,
+    onTap: () => _openInstitute(listing),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
@@ -172,173 +219,188 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
                 : l10n.institute_ladderTitle,
           ),
         ),
-        actions: [
-          IconButton(
-            key: const Key('ladder-filter-control'),
-            tooltip: l10n.resource_filterTooltip,
-            onPressed: () async {
-              final snapshot = await _data;
-              if (mounted) _showFilterSheet(snapshot);
-            },
-            icon: const Icon(Icons.tune_rounded),
-          ),
-        ],
       ),
       body: FutureBuilder<_LadderData>(
         future: _data,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
           if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: AppSpacing.pagePadding,
-                child: Text(l10n.institute_ladderLoadError),
-              ),
+            return ErrorState(
+              message: l10n.institute_ladderLoadError,
+              onRetry: () => setState(() {
+                _data = _load();
+              }),
             );
           }
-          final data = snapshot.data!;
+          const loading = Padding(
+            padding: AppSpacing.pagePadding,
+            child: SkeletonList(itemCount: 4),
+          );
+          // Kept from the last load, so the filters stay while a new one runs.
+          final data = snapshot.data;
+          if (data == null) return loading;
           final route = data.route;
           if (route == null) {
             return Center(child: Text(l10n.institute_noRouteData));
           }
           if (!route.hasCollegeLadder) return _buildSteps(route);
-          return _buildLadder(data, colorScheme);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildFilters(data),
+              Expanded(
+                child: snapshot.connectionState == ConnectionState.waiting
+                    ? loading
+                    : _buildLadder(data),
+              ),
+            ],
+          );
         },
       ),
     );
   }
 
-  Widget _buildLadder(_LadderData data, ColorScheme colorScheme) {
+  Widget _buildFilters(_LadderData data) {
     final l10n = AppLocalizations.of(context)!;
-    final familiesBySlug = {
-      for (final family in data.families) family.slug: family,
-    };
-    final listedCount = data.ladder.fold<int>(
-      0,
-      (total, rung) => total + rung.institutes.length,
-    );
-    return ListView(
-      padding: AppSpacing.pagePadding,
-      children: [
-        Card(
-          key: const Key('ladder-overview'),
-          child: ListTile(
-            leading: const Icon(Icons.account_balance_outlined),
-            isThreeLine: true,
-            title: Text(data.route!.domain.name),
-            subtitle: Text(
-              l10n.institute_collegeLadderSubtitle(data.ladder.length),
-            ),
-            trailing: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: AppRadius.pillAll,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
-                child: Text(
-                  l10n.institute_coverageListed(listedCount),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: AppSpacing.xs,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        children: [
+          _FilterChip(
+            key: const Key('ladder-state'),
+            icon: Icons.location_on_outlined,
+            label: _locationFilter.stateName ?? l10n.institute_allIndia,
+            chooseLabel: l10n.institute_stateOrUnionTerritory,
+            onChoose: _chooseState,
+            clearLabel: l10n.institute_showAllIndia,
+            onClear: _locationFilter.isAllIndia
+                ? null
+                : () =>
+                      _setFilters(const InstituteLocationFilter(), _groupCode),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _FilterSummary(
-          location: _locationFilter,
-          groupName: _groupName(data),
-          onClear: _locationFilter.isAllIndia && _groupCode == null
-              ? null
-              : _clearFilters,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.layers_outlined),
-            title: Text(l10n.institute_groupLabel),
-            subtitle: Text(
-              l10n.institute_showingFilters(_activeFilterSummary(data)),
-            ),
+          _FilterChip(
+            key: const Key('ladder-group'),
+            icon: Icons.layers_outlined,
+            label: _groupName(data) ?? l10n.institute_groupLabel,
+            chooseLabel: l10n.institute_groupLabel,
+            onChoose: () => _chooseGroup(data.groups),
+            clearLabel: l10n.institute_clear,
+            onClear: _groupCode == null
+                ? null
+                : () => _setFilters(_locationFilter, null),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ..._groupCards(data, familiesBySlug),
-      ],
+        ],
+      ),
     );
   }
 
-  List<Widget> _groupCards(
-    _LadderData data,
-    Map<String, InstitutionFamily> familiesBySlug,
-  ) {
+  Widget _buildLadder(_LadderData data) {
     final l10n = AppLocalizations.of(context)!;
-    final counts = <String, int>{};
-    for (final rung in data.ladder) {
-      for (final listing in rung.institutes) {
-        final code = listing.classification?.groupCode;
-        if (code != null) counts[code] = (counts[code] ?? 0) + 1;
-      }
-    }
-    final groups = [
-      for (final group in data.groups)
-        if ((counts[group.code] ?? 0) > 0) group,
+    final theme = Theme.of(context);
+    final rungs = [
+      for (final rung in data.ladder)
+        if (rung.institutes.isNotEmpty) rung,
     ];
-    if (groups.isEmpty) {
-      final stateName = _locationFilter.stateName;
-      return [
-        if (stateName != null && _groupCode == null && data.listedInIndia > 0)
-          EmptyState(
-            icon: Icons.location_off_outlined,
-            title: l10n.institute_noneInState(stateName),
-            subtitle: l10n.institute_noneInStateLadderHint(data.listedInIndia),
-            actionLabel: l10n.institute_showAllIndia,
-            onAction: _clearFilters,
-          )
-        else
-          EmptyState(
-            icon: Icons.search_off_rounded,
-            title: l10n.institute_noListedInTier,
-            actionLabel: l10n.institute_clearFilters,
-            onAction: _locationFilter.isAllIndia && _groupCode == null
-                ? null
-                : _clearFilters,
-          ),
-      ];
-    }
-    return [
-      for (final group in groups)
-        _GroupCard(
-          key: Key('ladder-group-${group.code}'),
-          group: group,
-          listedCount: counts[group.code]!,
-          tiers: [
-            for (final rung in data.ladder)
-              if (rung.institutes.any(
-                (listing) => listing.classification?.groupCode == group.code,
-              ))
-                (
-                  tier: rung.tier,
-                  institutes: rung.institutes
-                      .where(
-                        (listing) =>
-                            listing.classification?.groupCode == group.code,
-                      )
-                      .toList(growable: false),
-                ),
+    if (rungs.isEmpty) return _buildEmpty(data);
+    final familiesBySlug = {
+      for (final family in data.families) family.slug: family,
+    };
+    // Built only when scrolled to.
+    final rows = <Widget Function()>[
+      () => Padding(
+        key: const Key('ladder-overview'),
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                data.route!.domain.name,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            Text(
+              l10n.sub_institutesCount(
+                rungs.fold(0, (total, rung) => total + rung.institutes.length),
+              ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
-          familiesBySlug: familiesBySlug,
-          onOpen: _openInstitute,
         ),
+      ),
+      for (final rung in rungs) ...[
+        () => _RungHeader(rung: rung, familiesBySlug: familiesBySlug),
+        // A rung on its own is shown whole.
+        for (final (index, listing) in _shownOf(rung, rungs.length).indexed)
+          () => _row(
+            listing,
+            isFirst: index == 0,
+            isLast: index == _shownOf(rung, rungs.length).length - 1,
+          ),
+        if (_shownOf(rung, rungs.length).length < rung.institutes.length)
+          () => Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: Key('ladder-all-${rung.tier.tier}'),
+              onPressed: () => _showAll(rung),
+              child: Text(l10n.institute_showAll(rung.institutes.length)),
+            ),
+          ),
+      ],
+      () => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xl),
+        child: Text(
+          l10n.institute_mappedLocationDisclaimer,
+          style: theme.textTheme.bodySmall,
+        ),
+      ),
     ];
+    return ListView.builder(
+      key: const Key('ladder-list'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        0,
+        AppSpacing.base,
+        AppSpacing.xxl,
+      ),
+      itemCount: rows.length,
+      itemBuilder: (_, index) => rows[index](),
+    );
+  }
+
+  static const _firstInstitutes = 3;
+
+  static List<InstituteListing> _shownOf(LadderTier rung, int rungCount) =>
+      rungCount == 1 || rung.institutes.length <= _firstInstitutes + 1
+      ? rung.institutes
+      : rung.institutes.sublist(0, _firstInstitutes);
+
+  Widget _buildEmpty(_LadderData data) {
+    final l10n = AppLocalizations.of(context)!;
+    final stateName = _locationFilter.stateName;
+    if (stateName != null && _groupCode == null && data.listedInIndia > 0) {
+      return EmptyState(
+        icon: Icons.location_off_outlined,
+        title: l10n.institute_noneInState(stateName),
+        subtitle: l10n.institute_noneInStateLadderHint(data.listedInIndia),
+        actionLabel: l10n.institute_showAllIndia,
+        onAction: _clearFilters,
+      );
+    }
+    return EmptyState(
+      icon: Icons.search_off_rounded,
+      title: l10n.institute_noListedInTier,
+      actionLabel: l10n.institute_clearFilters,
+      onAction: _locationFilter.isAllIndia && _groupCode == null
+          ? null
+          : _clearFilters,
+    );
   }
 
   String? _groupName(_LadderData data) {
@@ -347,18 +409,6 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
       if (group.code == _groupCode) return group.name;
     }
     return _groupCode;
-  }
-
-  String _activeFilterSummary(_LadderData data) {
-    final l10n = AppLocalizations.of(context)!;
-    final labels = <String>[
-      if (_locationFilter.isAllIndia)
-        l10n.institute_allIndia
-      else if (_locationFilter.stateName != null)
-        _locationFilter.stateName!,
-      ?_groupName(data),
-    ];
-    return labels.join(' · ');
   }
 
   Widget _buildSteps(CareerRoute route) {
@@ -408,514 +458,95 @@ class _InstituteLadderScreenState extends State<InstituteLadderScreen> {
   }
 }
 
-class _FilterSummary extends StatelessWidget {
-  final InstituteLocationFilter location;
-  final String? groupName;
+/// Opens a list of choices; a chosen one can be cleared on the chip.
+class _FilterChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String chooseLabel;
+  final VoidCallback onChoose;
+  final String clearLabel;
+
+  /// Null when nothing is chosen.
   final VoidCallback? onClear;
 
-  const _FilterSummary({required this.location, this.groupName, this.onClear});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final labels = <String>[
-      if (location.onlineOnly) l10n.institute_online,
-      if (location.placeName != null) location.placeName!,
-      if (location.districtName != null && location.placeName == null)
-        location.districtName!,
-      if (location.stateName != null && location.districtName == null)
-        location.stateName!,
-      if (location.isAllIndia) l10n.institute_allIndia,
-      ?groupName,
-    ];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.base,
-          vertical: AppSpacing.xs,
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.filter_alt_outlined),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                l10n.institute_showingFilters(labels.join(' · ')),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (onClear != null)
-              TextButton(onPressed: onClear, child: Text(l10n.institute_clear)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GroupCard extends StatelessWidget {
-  final InstitutionGroup group;
-  final int listedCount;
-  final List<LadderTier> tiers;
-  final Map<String, InstitutionFamily> familiesBySlug;
-  final ValueChanged<InstituteListing> onOpen;
-
-  const _GroupCard({
+  const _FilterChip({
     super.key,
-    required this.group,
-    required this.listedCount,
-    required this.tiers,
-    required this.familiesBySlug,
-    required this.onOpen,
+    required this.icon,
+    required this.label,
+    required this.chooseLabel,
+    required this.onChoose,
+    required this.clearLabel,
+    required this.onClear,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        title: Text(group.name),
-        subtitle: Text(l10n.institute_coverageListed(listedCount)),
-        leading: CircleAvatar(
-          backgroundColor: colorScheme.primaryContainer,
-          child: const Icon(Icons.account_balance_outlined),
-        ),
-        children: [
-          for (final rung in tiers)
-            _TierCard(
-              tier: rung.tier,
-              institutes: rung.institutes,
-              familiesBySlug: familiesBySlug,
-              onOpen: onOpen,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LadderFilterPage extends StatefulWidget {
-  final _LadderData data;
-  final LocationService locations;
-  final InstituteLocationFilter initialLocation;
-  final String? initialGroupCode;
-
-  const _LadderFilterPage({
-    required this.data,
-    required this.locations,
-    required this.initialLocation,
-    required this.initialGroupCode,
-  });
-
-  @override
-  State<_LadderFilterPage> createState() => _LadderFilterPageState();
-}
-
-class _LadderFilterPageState extends State<_LadderFilterPage> {
-  late InstituteLocationFilter _location;
-  late String? _groupCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _location = widget.initialLocation;
-    _groupCode = widget.initialGroupCode;
-  }
-
-  Future<void> _chooseLocation() async {
-    final next = await Navigator.of(context).push<InstituteLocationFilter>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) =>
-            StateFilterPage(locations: widget.locations, initial: _location),
-      ),
-    );
-    if (next != null && mounted) setState(() => _location = next);
-  }
-
-  Future<void> _chooseGroup() async {
-    final selection = await Navigator.of(context).push<_GroupFilterSelection>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => _GroupFilterPage(
-          groups: widget.data.groups,
-          initialGroupCode: _groupCode,
-        ),
-      ),
-    );
-    if (selection != null && mounted) {
-      setState(() => _groupCode = selection.groupCode);
-    }
-  }
-
-  void _apply() => Navigator.pop(
-    context,
-    _LadderFilterSelection(location: _location, groupCode: _groupCode),
+  Widget build(BuildContext context) => InputChip(
+    avatar: Icon(icon),
+    showCheckmark: false,
+    selected: onClear != null,
+    label: Text(label),
+    onPressed: onChoose,
+    onDeleted: onClear ?? onChoose,
+    deleteIcon: Icon(
+      onClear == null ? Icons.arrow_drop_down_rounded : Icons.close_rounded,
+      size: 18,
+    ),
+    deleteButtonTooltipMessage: onClear == null ? chooseLabel : clearLabel,
   );
-
-  void _clear() => setState(() {
-    _location = const InstituteLocationFilter();
-    _groupCode = null;
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.resource_filterTooltip),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('ladder-filter-apply'),
-            onPressed: _apply,
-            child: Text(l10n.resource_filterApply),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: AppSpacing.pagePadding,
-        children: [
-          Card(
-            child: ListTile(
-              key: const Key('ladder-location-filter'),
-              leading: const Icon(Icons.location_on_outlined),
-              title: Text(_locationLabel(l10n)),
-              subtitle: Text(l10n.institute_stateOrUnionTerritory),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _chooseLocation,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Card(
-            child: ListTile(
-              key: const Key('ladder-group-filter'),
-              leading: const Icon(Icons.layers_outlined),
-              title: Text(_groupLabel(l10n)),
-              subtitle: Text(l10n.institute_groupLabel),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _chooseGroup,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _clear,
-                  child: Text(l10n.resource_filterClear),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: FilledButton(
-                  key: const Key('ladder-filter-apply-bottom'),
-                  onPressed: _apply,
-                  child: Text(l10n.resource_filterApply),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _locationLabel(AppLocalizations l10n) {
-    if (_location.stateName != null) return _location.stateName!;
-    return l10n.institute_allIndia;
-  }
-
-  String _groupLabel(AppLocalizations l10n) {
-    if (_groupCode == null) {
-      return l10n.institute_allLabel(l10n.institute_groupLabel);
-    }
-    for (final group in widget.data.groups) {
-      if (group.code == _groupCode) return group.name;
-    }
-    return _groupCode!;
-  }
 }
 
-/// Lets the student pick a state or all India. Returns the choice; the caller
-/// saves it.
-class StateFilterPage extends StatefulWidget {
-  final LocationService locations;
-  final InstituteLocationFilter initial;
+/// The step of the ladder a list of colleges stands on.
+class _RungHeader extends StatelessWidget {
+  final LadderTier rung;
+  final Map<String, InstitutionFamily> familiesBySlug;
 
-  const StateFilterPage({
-    super.key,
-    required this.locations,
-    required this.initial,
-  });
+  const _RungHeader({required this.rung, required this.familiesBySlug});
 
-  @override
-  State<StateFilterPage> createState() => _StateFilterPageState();
-}
-
-class _StateFilterPageState extends State<StateFilterPage> {
-  late String? _stateCode;
-  late Future<void> _load;
-
-  @override
-  void initState() {
-    super.initState();
-    _stateCode = widget.initial.stateCode;
-    _load = widget.locations.ensureLoaded();
-  }
-
-  void _reset() => setState(() => _stateCode = null);
-
-  void _apply() {
-    final state = _stateCode == null
-        ? null
-        : widget.locations.stateByCode(_stateCode!);
-    Navigator.pop(
-      context,
-      InstituteLocationFilter(stateCode: state?.code, stateName: state?.name),
-    );
+  String _countLabel(AppLocalizations l10n) {
+    final slugs = rung.tier.familySlugList;
+    final family = slugs.length == 1 ? familiesBySlug[slugs.single] : null;
+    if (family?.nationalCount case final count?) {
+      return l10n.institute_coverageInIndia(count, rung.institutes.length);
+    }
+    return l10n.institute_coverageListed(rung.institutes.length);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.institute_stateOrUnionTerritory),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('ladder-location-reset'),
-            onPressed: _reset,
-            child: Text(l10n.resource_filterClear),
-          ),
-        ],
-      ),
-      body: FutureBuilder<void>(
-        future: _load,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text(l10n.institute_locationUnavailable));
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final theme = Theme.of(context);
+    return Padding(
+      key: Key('ladder-tier-${rung.tier.tier}'),
+      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.sm),
+      child: MergeSemantics(
+        child: Semantics(
+          header: true,
+          child: Row(
             children: [
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: theme.colorScheme.primaryContainer,
+                child: Text(
+                  '${rung.tier.tier}',
+                  textScaler: TextScaler.noScaling,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: ListView(
-                  padding: AppSpacing.pagePadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Card(
-                      child: ListTile(
-                        key: const Key('ladder-location-all-india'),
-                        title: Text(l10n.institute_allIndia),
-                        selected: _stateCode == null,
-                        trailing: _stateCode == null
-                            ? const Icon(Icons.check_circle)
-                            : null,
-                        onTap: _reset,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (final state in widget.locations.states)
-                      Card(
-                        child: ListTile(
-                          key: Key('ladder-location-${state.code}'),
-                          title: Text(state.name),
-                          selected: _stateCode == state.code,
-                          trailing: _stateCode == state.code
-                              ? const Icon(Icons.check_circle)
-                              : null,
-                          onTap: () => setState(() => _stateCode = state.code),
-                        ),
-                      ),
+                    Text(rung.tier.label, style: theme.textTheme.titleLarge),
+                    Text(_countLabel(l10n), style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
-              // Outside the list: always in view, however long the list is.
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.all(AppSpacing.base),
-                child: FilledButton(
-                  key: const Key('ladder-location-apply'),
-                  onPressed: _apply,
-                  child: Text(l10n.institute_applyLocation),
-                ),
-              ),
             ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _GroupFilterPage extends StatefulWidget {
-  final List<InstitutionGroup> groups;
-  final String? initialGroupCode;
-
-  const _GroupFilterPage({
-    required this.groups,
-    required this.initialGroupCode,
-  });
-
-  @override
-  State<_GroupFilterPage> createState() => _GroupFilterPageState();
-}
-
-class _GroupFilterPageState extends State<_GroupFilterPage> {
-  late String? _groupCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _groupCode = widget.initialGroupCode;
-  }
-
-  void _reset() => setState(() => _groupCode = null);
-
-  void _apply() =>
-      Navigator.pop(context, _GroupFilterSelection(groupCode: _groupCode));
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.institute_groupLabel),
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close),
+          ),
         ),
-        actions: [
-          TextButton(
-            key: const Key('ladder-group-reset'),
-            onPressed: _reset,
-            child: Text(l10n.resource_filterClear),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: AppSpacing.pagePadding,
-        children: [
-          Card(
-            child: ListTile(
-              key: const Key('ladder-group-all'),
-              title: Text(l10n.institute_allLabel(l10n.institute_groupLabel)),
-              selected: _groupCode == null,
-              trailing: _groupCode == null
-                  ? const Icon(Icons.check_circle)
-                  : null,
-              onTap: _reset,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final group in widget.groups)
-            Card(
-              child: ListTile(
-                key: Key('ladder-group-option-${group.code}'),
-                title: Text(group.name),
-                selected: _groupCode == group.code,
-                trailing: _groupCode == group.code
-                    ? const Icon(Icons.check_circle)
-                    : null,
-                onTap: () => setState(() => _groupCode = group.code),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-          FilledButton(
-            key: const Key('ladder-group-apply'),
-            onPressed: _apply,
-            child: Text(l10n.resource_filterApply),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TierCard extends StatelessWidget {
-  final DomainTier tier;
-  final List<InstituteListing> institutes;
-  final Map<String, InstitutionFamily> familiesBySlug;
-  final ValueChanged<InstituteListing> onOpen;
-
-  const _TierCard({
-    required this.tier,
-    required this.institutes,
-    required this.familiesBySlug,
-    required this.onOpen,
-  });
-
-  String _coverageLabel(AppLocalizations l10n) {
-    final familySlugs = tier.familySlugList;
-    if (familySlugs.length == 1) {
-      final family = familiesBySlug[familySlugs.single];
-      if (family?.nationalCount != null) {
-        final listed = institutes
-            .where((item) => item.classification?.familySlug == family!.slug)
-            .length;
-        return l10n.institute_coverageInIndia(family!.nationalCount!, listed);
-      }
-    }
-    return l10n.institute_coverageListed(institutes.length);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        key: Key('ladder-tier-${tier.tier}'),
-        initiallyExpanded: tier.tier == 1,
-        leading: CircleAvatar(
-          backgroundColor: colorScheme.primaryContainer,
-          child: Text('T${tier.tier}'),
-        ),
-        title: Text(tier.label),
-        subtitle: Text(_coverageLabel(l10n)),
-        children: [
-          if (institutes.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(AppSpacing.base),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(l10n.institute_noListedInTier),
-              ),
-            )
-          else
-            for (final listing in institutes)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  0,
-                  AppSpacing.sm,
-                  AppSpacing.sm,
-                ),
-                child: InstituteListingCard(
-                  listing: listing,
-                  onTap: () => onOpen(listing),
-                ),
-              ),
-        ],
       ),
     );
   }
@@ -955,22 +586,6 @@ class _RouteStepCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _LadderFilterSelection {
-  final InstituteLocationFilter location;
-  final String? groupCode;
-
-  const _LadderFilterSelection({
-    required this.location,
-    required this.groupCode,
-  });
-}
-
-class _GroupFilterSelection {
-  final String? groupCode;
-
-  const _GroupFilterSelection({required this.groupCode});
 }
 
 class _LadderData {

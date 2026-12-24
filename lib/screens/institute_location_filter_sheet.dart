@@ -5,8 +5,40 @@ import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/institute_location_filter.dart';
 import '../services/location_service.dart';
+import '../widgets/choice_sheet.dart';
 
 const instituteLocationPreferenceKey = 'institute_location_filter';
+
+/// Lets the student pick a state or all India; the caller saves it. Null when
+/// closed without a choice.
+Future<InstituteLocationFilter?> showStateSheet(
+  BuildContext context, {
+  required LocationService locations,
+  required InstituteLocationFilter selected,
+}) async {
+  await locations.ensureLoaded();
+  if (!context.mounted) return null;
+  final l10n = AppLocalizations.of(context)!;
+  final choice = await showChoiceSheet<String?>(
+    context,
+    title: l10n.institute_stateOrUnionTerritory,
+    selected: selected.stateCode,
+    choices: [
+      (
+        key: const Key('state-all-india'),
+        value: null,
+        label: l10n.institute_allIndia,
+      ),
+      for (final state in locations.states)
+        (key: Key('state-${state.code}'), value: state.code, label: state.name),
+    ],
+  );
+  if (choice == null) return null;
+  return InstituteLocationFilter(
+    stateCode: choice.value,
+    stateName: choice.value == null ? null : choice.label,
+  );
+}
 
 Future<InstituteLocationFilter?> showInstituteLocationFilterSheet(
   BuildContext context, {

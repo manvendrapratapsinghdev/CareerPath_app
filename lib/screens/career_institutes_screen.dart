@@ -14,7 +14,6 @@ import '../widgets/institute_listing_card.dart';
 import '../widgets/page_transitions.dart';
 import '../widgets/shimmer_loading.dart';
 import 'institute_detail_screen.dart';
-import 'institute_ladder_screen.dart' show StateFilterPage;
 import 'institute_location_filter_sheet.dart';
 
 /// Every institute of one career, those with a course for it first.
@@ -87,13 +86,10 @@ class _CareerInstitutesScreenState extends State<CareerInstitutesScreen> {
   }
 
   Future<void> _chooseState() async {
-    final next = await Navigator.push<InstituteLocationFilter>(
+    final next = await showStateSheet(
       context,
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) =>
-            StateFilterPage(locations: widget.locations!, initial: _location),
-      ),
+      locations: widget.locations!,
+      selected: _location,
     );
     if (next != null && mounted) await _setLocation(next);
   }
@@ -235,15 +231,13 @@ class _CareerInstitutesScreenState extends State<CareerInstitutesScreen> {
               child: Text(title, style: theme.textTheme.titleMedium),
             ),
           ),
-          for (final item in items)
-            () => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: InstituteListingCard(
-                listing: item.listing,
-                courseCount: item.courses.length,
-                showLocationNote: false,
-                onTap: () => _open(item),
-              ),
+          for (final (index, item) in items.indexed)
+            () => InstituteListingCard(
+              listing: item.listing,
+              courseCount: item.courses.length,
+              isFirst: index == 0,
+              isLast: index == items.length - 1,
+              onTap: () => _open(item),
             ),
         ],
     ];

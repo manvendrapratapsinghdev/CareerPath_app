@@ -141,14 +141,10 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  Widget _instituteCard(
-    InstituteListing listing, {
-    bool showLocationNote = true,
-  }) => Padding(
+  Widget _instituteCard(InstituteListing listing) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
     child: InstituteListingCard(
       listing: listing,
-      showLocationNote: showLocationNote,
       onTap: () => Navigator.push(
         context,
         SmoothPageRoute(
@@ -278,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           for (final listing in _institutes.take(_firstInstitutes))
-            _instituteCard(listing, showLocationNote: false),
+            _instituteCard(listing),
           if (_institutes.length > _firstInstitutes)
             TextButton(
               onPressed: () => _showMoreInstitutes(l),

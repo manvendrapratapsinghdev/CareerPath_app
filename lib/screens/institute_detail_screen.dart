@@ -42,7 +42,15 @@ class InstituteDetailScreen extends StatefulWidget {
 class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
   static const _firstCourses = 5;
 
+  final _nameScrolledOff = ValueNotifier(false);
+
   late Future<InstituteListing?> _listing = _load();
+
+  @override
+  void dispose() {
+    _nameScrolledOff.dispose();
+    super.dispose();
+  }
 
   Future<InstituteListing?> _load() => widget.catalog.displayInfo(
     widget.instituteId,
@@ -81,7 +89,21 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
     builder: (context, snapshot) {
       final listing = snapshot.data;
       return Scaffold(
-        appBar: AppBar(title: Text(listing?.name ?? '')),
+        appBar: AppBar(
+          // The page starts with the name; the bar takes over once it is gone.
+          title: ValueListenableBuilder(
+            valueListenable: _nameScrolledOff,
+            builder: (_, scrolledOff, _) => AnimatedOpacity(
+              opacity: scrolledOff ? 1 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: ExcludeSemantics(
+                excluding: !scrolledOff,
+                child: Text(listing?.name ?? ''),
+              ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: listing == null ? null : _websiteBar(context),
         body: snapshot.connectionState == ConnectionState.waiting
             ? const Padding(
                 padding: AppSpacing.pagePadding,
@@ -93,10 +115,51 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                   _listing = _load();
                 }),
               )
-            : _buildPage(context, listing),
+            : NotificationListener<ScrollNotification>(
+                onNotification: (scroll) {
+                  if (scroll.depth == 0) {
+                    _nameScrolledOff.value = scroll.metrics.pixels > 56;
+                  }
+                  return false;
+                },
+                child: _buildPage(context, listing),
+              ),
       );
     },
   );
+
+  Widget? _websiteBar(BuildContext context) {
+    final website = widget.catalog
+        .recordById(widget.instituteId)
+        ?.institute
+        .website;
+    if (webUri(website) == null) return null;
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: theme.colorScheme.outline)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.base,
+            AppSpacing.md,
+            AppSpacing.base,
+            0,
+          ),
+          child: FilledButton.icon(
+            key: const Key('institute-website'),
+            onPressed: () => _openWebsite(website!),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: Text(AppLocalizations.of(context)!.common_visitWebsite),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildPage(BuildContext context, InstituteListing listing) {
     final l10n = AppLocalizations.of(context)!;
@@ -108,10 +171,6 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
     for (final course in courses) {
       (byLevel[CourseDisplay.levelGroup(course)] ??= []).add(course);
     }
-    final website = widget.catalog
-        .recordById(widget.instituteId)
-        ?.institute
-        .website;
 
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.sm),
@@ -128,19 +187,8 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
           header: true,
           child: Text(listing.name, style: theme.textTheme.headlineSmall),
         ),
+        const SizedBox(height: AppSpacing.base),
         InstituteFacts(listing: listing),
-        if (webUri(website) != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              key: const Key('institute-website'),
-              onPressed: () => _openWebsite(website!),
-              icon: const Icon(Icons.language_rounded, size: 18),
-              label: Text(l10n.common_visitWebsite),
-            ),
-          ),
-        ],
         if (career != null && careerCourses.isNotEmpty) ...[
           heading(l10n.institute_forCareer(career, careerCourses.length)),
           for (final course in careerCourses.take(_firstCourses))
@@ -166,26 +214,29 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                 ? l10n.institute_partialCourses(courses.length)
                 : l10n.institute_allCourses(courses.length),
           ),
-          for (final group in CourseLevelGroup.values)
-            if (byLevel[group] case final levelCourses?)
-              Card(
-                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                clipBehavior: Clip.antiAlias,
-                child: MergeSemantics(
-                  child: ListTile(
-                    key: Key('course-level-${group.name}'),
-                    title: Text(courseLevelLabel(l10n, group)),
-                    subtitle: Text(
-                      l10n.institute_courseCount(levelCourses.length),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final group in CourseLevelGroup.values)
+                  if (byLevel[group] case final levelCourses?)
+                    MergeSemantics(
+                      child: ListTile(
+                        key: Key('course-level-${group.name}'),
+                        title: Text(courseLevelLabel(l10n, group)),
+                        subtitle: Text(
+                          l10n.institute_courseCount(levelCourses.length),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _openCourses(
+                          courseLevelLabel(l10n, group),
+                          levelCourses,
+                        ),
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => _openCourses(
-                      courseLevelLabel(l10n, group),
-                      levelCourses,
-                    ),
-                  ),
-                ),
-              ),
+              ],
+            ),
+          ),
         ],
       ],
     );

@@ -497,6 +497,8 @@ Services on top (wired in `main.dart`):
 - `SearchScreen` lists careers, then institutes: the query is expanded with `SearchAliases`, every `ladderSearch` then `find` match goes through
   `publicInstituteId` (no family, hidden or department rows, each institute once), and only then is cut to 20 (5 shown, "Show more").
   That filter is in the screen, so AI answers do not change.
+- `InstituteLadderScreen` shows each tier once with its first 3 institutes and "Show all N" (`ResourceListScreen`); state and group are chips that
+  open `showChoiceSheet` (`lib/widgets/choice_sheet.dart`; states through `showStateSheet`), and one tap applies. Every list uses `InstituteListingCard` rows.
 - Screens: a career page opens `CareerInstitutesScreen`; it, the ladder cards and AI Guide sources (`AiChatSource.instituteId`, read
   from `institute:<id>…` / `ranking:<id>:…`) open `InstituteDetailScreen`. The list and the ladder share the saved state
   (`institute_location_filter`).
