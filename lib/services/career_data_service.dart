@@ -195,6 +195,8 @@ class CareerDataService {
   }
 
   // ── lazy loaders ───────────────────────────────────────────────────────────
+  // The bundled database cannot change while the app runs, and its per-node
+  // queries return no child ids, so local mode never refetches loaded nodes.
 
   final Set<String> _fetchedStreamCategories = {};
   final Set<String> _fetchedChildren = {};
@@ -205,7 +207,7 @@ class CareerDataService {
     String streamSlug, {
     bool forceRefresh = false,
   }) async {
-    if (!forceRefresh && _fetchedStreamCategories.contains(streamSlug)) {
+    if ((isLocal || !forceRefresh) && _fetchedStreamCategories.contains(streamSlug)) {
       return getCategoriesForStream(streamSlug);
     }
     _fetchedStreamCategories.remove(streamSlug);
@@ -255,7 +257,7 @@ class CareerDataService {
     String nodeSlug, {
     bool forceRefresh = false,
   }) async {
-    if (!forceRefresh && _fetchedChildren.contains(nodeSlug)) {
+    if ((isLocal || !forceRefresh) && _fetchedChildren.contains(nodeSlug)) {
       return getChildrenOf(nodeSlug);
     }
     _fetchedChildren.remove(nodeSlug);
