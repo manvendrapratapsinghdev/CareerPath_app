@@ -53,12 +53,20 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: InstituteListingCard(listing: listing)),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              InstituteListingCard(listing: listing),
+              InstituteFacts(listing: listing),
+            ],
+          ),
+        ),
       ),
     );
 
     expect(find.text('IIT Bombay'), findsOneWidget);
-    expect(find.text('Mumbai, Maharashtra'), findsOneWidget);
+    expect(find.text('Mumbai, Maharashtra'), findsNWidgets(2));
+    expect(find.text('#3'), findsOneWidget);
     expect(
       find.text(
         'Mapped from existing institute records; not independently verified.',
@@ -68,7 +76,7 @@ void main() {
     expect(find.text('NIRF 2025 Engineering #3'), findsOneWidget);
     expect(find.text('NAAC A++'), findsNothing);
     expect(find.text('Top 10 · NIRF 2025 Engineering'), findsOneWidget);
-    expect(find.text('UGC verified ✓'), findsNothing);
+    expect(find.textContaining('UGC'), findsNothing);
   });
 
   testWidgets('private card distinguishes ranking from accreditations', (
@@ -106,14 +114,21 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: InstituteListingCard(listing: listing)),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              InstituteListingCard(listing: listing),
+              InstituteFacts(listing: listing),
+            ],
+          ),
+        ),
       ),
     );
 
     expect(find.text('Not ranked'), findsNothing);
-    expect(find.text('NAAC A'), findsOneWidget);
+    expect(find.text('NAAC A'), findsNWidgets(2));
     expect(find.text('NBA · LLB · accredited'), findsOneWidget);
-    expect(find.text('Not UGC verified'), findsOneWidget);
+    expect(find.text('Not UGC verified'), findsNWidgets(2));
   });
 
   testWidgets('private card shows unknown UGC status as pending', (
@@ -134,11 +149,18 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: InstituteListingCard(listing: listing)),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              InstituteListingCard(listing: listing),
+              InstituteFacts(listing: listing),
+            ],
+          ),
+        ),
       ),
     );
 
-    expect(find.text('UGC verification pending'), findsOneWidget);
+    expect(find.text('UGC verification pending'), findsNWidgets(2));
     expect(find.text('Not UGC verified'), findsNothing);
   });
 
@@ -152,10 +174,17 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: InstituteListingCard(listing: listing)),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              InstituteListingCard(listing: listing),
+              InstituteFacts(listing: listing),
+            ],
+          ),
+        ),
       ),
     );
 
-    expect(find.text('Location data is unavailable.'), findsOneWidget);
+    expect(find.text('Location data is unavailable.'), findsNWidgets(2));
   });
 }

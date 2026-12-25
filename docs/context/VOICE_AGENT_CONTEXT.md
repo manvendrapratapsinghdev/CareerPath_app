@@ -497,6 +497,8 @@ Services on top (wired in `main.dart`):
 - `SearchScreen` lists careers, then institutes: the query is expanded with `SearchAliases`, every `ladderSearch` then `find` match goes through
   `publicInstituteId` (no family, hidden or department rows, each institute once), and only then is cut to 20 (5 shown, "Show more").
   That filter is in the screen, so AI answers do not change.
+- `InstituteLadderScreen` shows each tier once with its first 3 institutes and "Show all N" (`ResourceListScreen`); state and group are chips that
+  open `showChoiceSheet` (`lib/widgets/choice_sheet.dart`; states through `showStateSheet`), and one tap applies. Every list uses `InstituteListingCard` rows.
 - Screens: a career page opens `CareerInstitutesScreen`; it, the ladder cards and AI Guide sources (`AiChatSource.instituteId`, read
   from `institute:<id>…` / `ranking:<id>:…`) open `InstituteDetailScreen`. The list and the ladder share the saved state
   (`institute_location_filter`).
@@ -563,7 +565,8 @@ import, the new ones, and two at ids 1062 and 1110) and gave 30 others a reason.
 `research/release_c_courses.json` and run `import_reviewed_courses.py --apply` again: it updates courses it added earlier.
 On 2026-12-24 the same tool folded six institutes the 2026-11 import had added again (`REIMPORTED`: 1069→175, 1070→148, 1071→768,
 1088→209, 1095→1033, 1111→987; all courses moved, the older row took the research source id) and corrected two imported names
-(`CLEANED`). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
+(`CLEANED`; on 2026-12-25 two more, 576 and 1078, and a phone number left the 19 course source ids of 685; run `VACUUM` after removing
+text like that, or SQLite keeps it in unused pages). Both importers now print a WARNING when a new row nearly matches one in the same city (`load_family_batch.near_matches`).
 `tooling/hide_training_centres.py` then hid 37 coaching/training centres (`G10b`, `listed = 0`, ownership NULL) by the owner's decision; ITC
 Sangeet Research Academy, KM Music Conservatory, BSE Institute and INIFD stay visible. The AI Guide can still name the hidden ones.
 The six `state_institute_*` research review tables left the shipped file the same day (30 MB → 11 MB, `user_version` still 9). The full

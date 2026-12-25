@@ -95,55 +95,122 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('College ladder'), findsOneWidget);
-    expect(find.byKey(const Key('ladder-overview')), findsOneWidget);
-    expect(find.textContaining('institution tiers'), findsOneWidget);
-    expect(find.byKey(const Key('ladder-group-G1')), findsOneWidget);
-    expect(find.byKey(const Key('institute-card-1')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('ladder-group-G1')));
-    await tester.pumpAndSettle();
+    expect(find.text('Engineering'), findsOneWidget);
+    expect(find.text('Institutes of National Importance'), findsOneWidget);
     expect(find.text('IIT Bombay'), findsOneWidget);
-    expect(find.text('NIRF 2025 Engineering #3'), findsOneWidget);
+    expect(find.text('#3'), findsOneWidget);
+    expect(find.text('NIRF 2025 Engineering'), findsOneWidget);
+    // Said once for the list, not on every college.
+    expect(find.textContaining('not independently verified'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('ladder-filter-control')));
-    await tester.pumpAndSettle();
-    expect(find.text('Filter'), findsOneWidget);
-    expect(find.byKey(const Key('ladder-location-filter')), findsOneWidget);
-    expect(find.byKey(const Key('ladder-group-filter')), findsOneWidget);
-    expect(find.byKey(const Key('ladder-filter-apply')), findsOneWidget);
-    expect(find.byKey(const Key('ugc-verified-only')), findsNothing);
-    expect(find.byKey(const Key('ladder-family-filter')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('ladder-location-filter')));
-    await pumpUntilFound(
-      tester,
-      find.byKey(const Key('ladder-location-apply')),
-    );
-    expect(find.text('State / Union Territory'), findsAtLeastNWidgets(1));
-    expect(find.byKey(const Key('ladder-location-reset')), findsOneWidget);
-    expect(find.byKey(const Key('ladder-location-apply')), findsOneWidget);
-    expect(find.byKey(const Key('location-district')), findsNothing);
-    expect(find.byKey(const Key('location-city')), findsNothing);
-    await tester.tap(find.byKey(const Key('ladder-location-IN-MH')));
-    await tester.tap(find.byKey(const Key('ladder-location-apply')));
-    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ladder-state')));
+    await pumpLoaded(tester);
+    await tester.tap(find.byKey(const Key('state-IN-MH')));
+    await pumpLoaded(tester);
     expect(find.text('Maharashtra'), findsOneWidget);
+    expect(
+      prefs.getString(instituteLocationPreferenceKey),
+      contains('Maharashtra'),
+    );
 
-    await tester.tap(find.byKey(const Key('ladder-group-filter')));
+    await tester.tap(find.byKey(const Key('ladder-group')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('ladder-group-reset')), findsOneWidget);
-    expect(find.byKey(const Key('ladder-group-apply')), findsOneWidget);
-    expect(find.byKey(const Key('ladder-group-option-G1')), findsOneWidget);
     await tester.tap(find.byKey(const Key('ladder-group-option-G1')));
-    await tester.tap(find.byKey(const Key('ladder-group-apply')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('ladder-filter-apply')));
-    await pumpUntilFound(tester, find.byKey(const Key('ladder-group-G1')));
-    expect(find.byKey(const Key('ladder-group-G1')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('ladder-group-G1')));
-    await tester.pump();
+    await pumpLoaded(tester);
+    expect(find.text('National flagship'), findsOneWidget);
     expect(find.byKey(const Key('institute-card-1')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show all India'));
+    await pumpLoaded(tester);
+    expect(find.text('All India'), findsOneWidget);
+    expect(find.text('National flagship'), findsOneWidget);
+  });
+
+  group('a long ladder', () {
+    setUp(() async {
+      await local.close();
+      local = await openTaxonomyDb([
+        ..._seed,
+        "INSERT INTO domain_tiers VALUES ('engineering', 2, 'State public universities', 'G4', NULL, NULL)",
+        "INSERT INTO institution_groups VALUES ('G4', 'State', NULL, 4)",
+        for (var id = 11; id <= 16; id++) ...[
+          "INSERT INTO institutes (id, name, city, state) VALUES ($id, 'State College $id', 'Pune', 'Maharashtra')",
+          "INSERT INTO institute_classification (institute_id, group_code, ownership, confidence) VALUES ($id, 'G4', 'state_govt', 'high')",
+          "INSERT INTO institute_domain_tiers VALUES ($id, 'engineering', 2)",
+        ],
+      ]);
+      locations = LocationService(
+        loadStates: local.getStates,
+        loadCities: local.getInstituteCities,
+      );
+      catalog = InstituteCatalogService(
+        local.getInstituteCatalog,
+        taxonomy: local,
+        locations: locations,
+      );
+      routes = RouteService(local);
+    });
+
+    InstituteLadderScreen ladder() => InstituteLadderScreen(
+      domainSlug: 'engineering',
+      catalog: catalog,
+      locations: locations,
+      routes: routes,
+      prefs: prefs,
+    );
+
+    testWidgets('shows the first three of a step, then all with search', (
+      tester,
+    ) async {
+      await pumpApp(tester, ladder());
+      await pumpLoaded(tester);
+      expect(find.textContaining('State College'), findsNWidgets(3));
+      await tester.tap(find.text('Show all 6'));
+      await pumpLoaded(tester);
+      expect(find.textContaining('State College'), findsNWidgets(6));
+      await tester.enterText(
+        find.byKey(const Key('resource-list-search')),
+        '14',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('State College'), findsOneWidget);
+    });
+
+    testWidgets('a step chosen on its own is shown whole', (tester) async {
+      await pumpApp(tester, ladder());
+      await pumpLoaded(tester);
+      await tester.tap(find.byKey(const Key('ladder-group')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('ladder-group-option-G4')));
+      await pumpLoaded(tester);
+      expect(find.textContaining('State College'), findsNWidgets(6));
+      expect(find.textContaining('Show all'), findsNothing);
+    });
+
+    for (final layout in strictLayouts) {
+      testWidgets('fits 360 dp in $layout', (tester) async {
+        await pumpApp(
+          tester,
+          ladder(),
+          language: layout.language,
+          dark: layout.dark,
+          textScale: layout.textScale,
+          size: const Size(360, 640),
+        );
+        await pumpLoaded(tester);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('ladder-all-2')),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.tap(find.byKey(const Key('ladder-group')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('ladder-group-option-G1')).hitTestable(),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   testWidgets('a card opens the institute page', (tester) async {
@@ -157,9 +224,7 @@ void main() {
         prefs: prefs,
       ),
     );
-    await pumpUntilFound(tester, find.byKey(const Key('ladder-group-G1')));
-    await tester.tap(find.byKey(const Key('ladder-group-G1')));
-    await tester.pumpAndSettle();
+    await pumpUntilFound(tester, find.byKey(const Key('institute-card-1')));
     await tester.tap(find.byKey(const Key('institute-card-1')));
     await pumpLoaded(tester);
     expect(find.byType(InstituteDetailScreen), findsOneWidget);
@@ -186,8 +251,8 @@ void main() {
     await pumpUntilFound(tester, find.text('No institutes listed in Goa'));
     expect(find.text('1 college is listed in another state.'), findsOneWidget);
     await tester.tap(find.text('Show all India'));
-    await pumpUntilFound(tester, find.byKey(const Key('ladder-group-G1')));
-    expect(find.byKey(const Key('ladder-group-G1')), findsOneWidget);
+    await pumpUntilFound(tester, find.byKey(const Key('institute-card-1')));
+    expect(find.byKey(const Key('institute-card-1')), findsOneWidget);
   });
 
   testWidgets(

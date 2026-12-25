@@ -154,6 +154,7 @@ void main() {
     final launched = mockUrlLauncher(tester, opens: false);
     await open(tester, 1, career: true);
     await tester.scrollUntilVisible(find.byKey(const Key('course-1')), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('course-1')));
     await tester.pumpAndSettle();
 
@@ -172,6 +173,7 @@ void main() {
     final launched = mockUrlLauncher(tester);
     await open(tester, 1, career: true);
     await tester.scrollUntilVisible(find.byKey(const Key('course-2')), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('course-2')));
     await tester.pumpAndSettle();
     expect(find.text('Official source (PDF)'), findsOneWidget);
@@ -207,6 +209,7 @@ void main() {
         textScale: layout.textScale,
       );
       await tester.scrollUntilVisible(find.byKey(const Key('course-1')), 200);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('course-1')));
       await tester.pumpAndSettle();
       expect(

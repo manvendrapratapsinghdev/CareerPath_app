@@ -4,7 +4,8 @@ import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../services/institute_catalog_service.dart';
 
-/// One institute on the ladder and on a career's list.
+/// One institute in a list: rank, name, place and approval. Rows of one list
+/// touch and share their outer corners.
 class InstituteListingCard extends StatelessWidget {
   final InstituteListing listing;
   final VoidCallback? onTap;
@@ -12,59 +13,131 @@ class InstituteListingCard extends StatelessWidget {
   /// Courses for the career whose list this is; null when there is no career.
   final int? courseCount;
 
-  /// False when the list already says once that locations are not verified.
-  final bool showLocationNote;
+  /// Names the group of an unranked institute. False under a heading that
+  /// already does.
+  final bool showGroup;
+  final bool isFirst;
+  final bool isLast;
 
   const InstituteListingCard({
     super.key,
     required this.listing,
     this.onTap,
     this.courseCount,
-    this.showLocationNote = true,
+    this.showGroup = true,
+    this.isFirst = true,
+    this.isLast = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final courseCount = this.courseCount ?? 0;
+    final rank = listing.ranking;
+    final place = _placeOf(listing);
+    final group = listing.familyName ?? listing.groupName;
+    final approval = _approvalOf(l10n, listing);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    const corner = Radius.circular(AppRadius.lg);
     return Card(
       key: Key('institute-card-${listing.instituteId}'),
-      color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.outline, width: 0.5),
+        borderRadius: BorderRadius.vertical(
+          top: isFirst ? corner : Radius.zero,
+          bottom: isLast ? corner : Radius.zero,
+        ),
+      ),
       child: MergeSemantics(
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.base),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
+                _RankBox(listing: listing),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(listing.name, style: theme.textTheme.titleMedium),
-                      InstituteFacts(
-                        listing: listing,
-                        showLocationNote: showLocationNote,
+                      Text(
+                        listing.name,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        place.isEmpty
+                            ? l10n.institute_locationUnavailable
+                            : place,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      ),
+                      if (rank != null || listing.naacGrade != null)
+                        Text(
+                          rank?.label ?? 'NAAC ${listing.naacGrade}',
+                          // The badge shows the number; this says it in full.
+                          semanticsLabel: rank == null
+                              ? null
+                              : '${rank.label} #${rank.rankLabel}',
+                          style: muted,
+                        ),
+                      if (showGroup && rank == null && group != null)
+                        Text(
+                          group,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted,
+                        ),
+                      if (approval != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          children: [
+                            Icon(
+                              approval.icon,
+                              size: 16,
+                              color: approval.color(scheme),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: Text(
+                                approval.label,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       if (courseCount > 0) ...[
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           l10n.institute_coursesForCareer(courseCount),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.primary,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                if (onTap != null)
+                if (onTap != null) ...[
+                  const SizedBox(width: AppSpacing.xs),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
+                ],
               ],
             ),
           ),
@@ -74,35 +147,73 @@ class InstituteListingCard extends StatelessWidget {
   }
 }
 
-/// Where an institute is, its group, rank and approval, in words.
-class InstituteFacts extends StatelessWidget {
+/// The NIRF rank, filled for the top 10, or an icon when there is none.
+class _RankBox extends StatelessWidget {
   final InstituteListing listing;
-  final bool showLocationNote;
 
-  const InstituteFacts({
-    super.key,
-    required this.listing,
-    this.showLocationNote = true,
-  });
+  const _RankBox({required this.listing});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final rank = listing.ranking;
+    final (background, foreground) = switch (listing.highlight) {
+      RankHighlight.top10 => (scheme.primary, scheme.onPrimary),
+      RankHighlight.top100 => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+      ),
+      RankHighlight.none => (
+        scheme.surfaceContainerHighest,
+        rank == null ? scheme.onSurfaceVariant : scheme.onSurface,
+      ),
+    };
+    return ExcludeSemantics(
+      child: Container(
+        width: 48,
+        height: 48,
+        padding: const EdgeInsets.all(6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: AppRadius.mdAll,
+        ),
+        child: rank == null
+            ? Icon(Icons.account_balance_outlined, size: 22, color: foreground)
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  // A band ("151-200") is readable only over two lines.
+                  rank.rank == null
+                      ? rank.rankLabel.replaceFirst('-', '-\n')
+                      : '#${rank.rankLabel}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// Where an institute is, its group, rank and approval, for its own page.
+class InstituteFacts extends StatelessWidget {
+  final InstituteListing listing;
+
+  const InstituteFacts({super.key, required this.listing});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final rank = listing.ranking;
-    final private = listing.classification?.isPrivate ?? false;
-    final location = listing.campuses.isNotEmpty
-        ? listing.campuses
-              .map((campus) => campus.placeLabel)
-              .toSet()
-              .join(' · ')
-        : [listing.city, listing.state]
-              .whereType<String>()
-              .where((part) => part.trim().isNotEmpty)
-              .toSet()
-              .join(', ');
+    final place = _placeOf(listing);
+    final approval = _approvalOf(l10n, listing);
     final hasUnverifiedLocation = listing.campuses.isEmpty
-        ? location.isNotEmpty
+        ? place.isNotEmpty
         : listing.campuses.any(
             (campus) =>
                 campus.sourceUrl?.trim().isNotEmpty != true ||
@@ -119,94 +230,113 @@ class InstituteFacts extends StatelessWidget {
           ].join(' · '),
         )
         .toSet();
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AppSpacing.xs),
-        if (location.isNotEmpty) ...[
-          Text(location, style: theme.textTheme.bodySmall),
-          if (hasUnverifiedLocation && showLocationNote) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.institute_mappedLocationDisclaimer, style: muted),
-          ],
-        ] else
-          Text(l10n.institute_locationUnavailable, style: muted),
-        if (listing.groupName != null || listing.familyName != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            [
-              listing.familyName,
-              listing.groupName,
-            ].whereType<String>().join(' · '),
-            style: theme.textTheme.bodySmall,
+    final facts = <({IconData icon, Color? color, String title, String? note})>[
+      (
+        icon: Icons.location_on_outlined,
+        color: null,
+        title: place.isEmpty ? l10n.institute_locationUnavailable : place,
+        note: hasUnverifiedLocation
+            ? l10n.institute_mappedLocationDisclaimer
+            : null,
+      ),
+      (
+        icon: Icons.emoji_events_outlined,
+        color: listing.highlight == RankHighlight.none ? null : scheme.primary,
+        title: rank != null
+            ? '${rank.label} #${rank.rankLabel}'
+            : listing.naacGrade != null
+            ? 'NAAC ${listing.naacGrade}'
+            : l10n.institute_notRanked,
+        note: switch (listing.highlight) {
+          RankHighlight.top10 when rank != null => l10n.institute_top10(
+            rank.label,
           ),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            _InfoBadge(
-              key: Key('ranking-${listing.instituteId}'),
-              label: rank != null
-                  ? '${rank.label} #${rank.rankLabel}'
-                  : listing.naacGrade != null
-                  ? 'NAAC ${listing.naacGrade}'
-                  : l10n.institute_notRanked,
-              emphasis: listing.highlight != RankHighlight.none,
-            ),
-            if (listing.highlight == RankHighlight.top10 && rank != null)
-              _InfoBadge(
-                label: l10n.institute_top10(rank.label),
-                emphasis: true,
-              ),
-            if (listing.highlight == RankHighlight.top100 && rank != null)
-              _InfoBadge(
-                label: l10n.institute_nirfTop100(rank.year),
-                emphasis: true,
-              ),
-            ...accreditationLines.map((line) => _InfoBadge(label: line)),
-            if (private && listing.ugcBadge == UgcBadge.verified)
-              _InfoBadge(label: l10n.institute_ugcVerified, emphasis: true),
-            if (private && listing.ugcBadge == UgcBadge.notVerified)
-              _InfoBadge(label: l10n.institute_ugcNotVerified),
-            if (private && listing.ugcBadge == UgcBadge.pending)
-              _InfoBadge(label: l10n.institute_ugcPending),
-            if (listing.classification == null)
-              _InfoBadge(label: l10n.institute_approvalNotChecked),
-          ],
+          RankHighlight.top100 when rank != null => l10n.institute_nirfTop100(
+            rank.year,
+          ),
+          _ => null,
+        },
+      ),
+      if (listing.familyName ?? listing.groupName case final title?)
+        (
+          icon: Icons.account_balance_outlined,
+          color: null,
+          title: title,
+          note: listing.familyName == null ? null : listing.groupName,
         ),
-      ],
+      if (approval != null)
+        (
+          icon: approval.icon,
+          color: approval.color(scheme),
+          title: approval.label,
+          note: null,
+        ),
+      for (final line in accreditationLines)
+        (
+          icon: Icons.workspace_premium_outlined,
+          color: null,
+          title: line,
+          note: null,
+        ),
+    ];
+    return Card(
+      child: Column(
+        children: [
+          for (final fact in facts)
+            ListTile(
+              leading: Icon(
+                fact.icon,
+                color: fact.color ?? scheme.onSurfaceVariant,
+              ),
+              title: Text(fact.title),
+              subtitle: fact.note == null ? null : Text(fact.note!),
+            ),
+        ],
+      ),
     );
   }
 }
 
-class _InfoBadge extends StatelessWidget {
-  final String label;
-  final bool emphasis;
+String _placeOf(InstituteListing listing) => listing.campuses.isNotEmpty
+    ? listing.campuses.map((campus) => campus.placeLabel).toSet().join(' · ')
+    : [listing.city, listing.state]
+          .whereType<String>()
+          .where((part) => part.trim().isNotEmpty)
+          .toSet()
+          .join(', ');
 
-  const _InfoBadge({super.key, required this.label, this.emphasis = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: emphasis ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(40),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: emphasis ? scheme.onPrimaryContainer : scheme.onSurface,
-          ),
-        ),
-      ),
+/// What is known about the approval of a private or unchecked institute.
+/// Null for a government one, which needs none.
+({IconData icon, String label, Color Function(ColorScheme) color})? _approvalOf(
+  AppLocalizations l10n,
+  InstituteListing listing,
+) {
+  final classification = listing.classification;
+  if (classification == null) {
+    return (
+      icon: Icons.help_outline_rounded,
+      label: l10n.institute_approvalNotChecked,
+      color: (scheme) => scheme.onSurfaceVariant,
     );
   }
+  if (!classification.isPrivate) return null;
+  return switch (listing.ugcBadge) {
+    UgcBadge.verified => (
+      icon: Icons.verified_rounded,
+      // The icon is the tick.
+      label: l10n.institute_ugcVerified.replaceFirst(' ✓', ''),
+      color: (scheme) => scheme.primary,
+    ),
+    UgcBadge.notVerified => (
+      icon: Icons.error_outline_rounded,
+      label: l10n.institute_ugcNotVerified,
+      color: (scheme) => scheme.error,
+    ),
+    UgcBadge.pending => (
+      icon: Icons.schedule_rounded,
+      label: l10n.institute_ugcPending,
+      color: (scheme) => scheme.onSurfaceVariant,
+    ),
+    UgcBadge.notApplicable => null,
+  };
 }

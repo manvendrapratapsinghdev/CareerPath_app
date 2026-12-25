@@ -204,9 +204,7 @@ void main() {
     await openList(tester);
     await tester.tap(find.byKey(const Key('career-institutes-state')));
     await pumpLoaded(tester);
-    await tester.tap(find.byKey(const Key('ladder-location-IN-KA')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ladder-location-apply')));
+    await tester.tap(find.byKey(const Key('state-IN-KA')));
     await pumpLoaded(tester);
     expect(find.text('2 of 3 institutes'), findsOneWidget);
     expect(

@@ -60,6 +60,10 @@ regression check, not a held-out result.
 * Gold comes from SQL over the database or hand-written intent, never from retriever output. `hand_curated` questions
   are written by intent ("pilot banne ke liye kya padhe") and resolved to exact database names; the build fails if a name is missing.
 
+On 2026-12-25 one college's phone number was removed from its name in the 2026-11-03 context files and in
+`heldout/gemini/answers.jsonl` and `ratings.csv`. Nothing else in them changed; `run_meta.json` keeps the hashes from the
+run as `*_sha256_as_run`.
+
 ## What still needs a person or a key
 
 1. **Grounded vs ungrounded Gemini** (needs `GEMINI_API_KEY`; sends question text and CareerPath records to Google):
